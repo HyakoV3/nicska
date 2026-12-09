@@ -1,0 +1,259 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`armazenamento de vídeos (caracterização) > cada método, na ordem de uma vida inteira de vídeos 1`] = `
+[
+  [
+    "iniciar a",
+    undefined,
+  ],
+  [
+    "iniciar b",
+    undefined,
+  ],
+  [
+    "pedaço a0",
+    undefined,
+  ],
+  [
+    "pedaço a1",
+    undefined,
+  ],
+  [
+    "pedaço a2",
+    undefined,
+  ],
+  [
+    "pedaço b fora de ordem",
+    undefined,
+  ],
+  [
+    "pedaço b1",
+    undefined,
+  ],
+  [
+    "pedaço sem iniciar",
+    "erro: vídeo não iniciado",
+  ],
+  [
+    "finalizar a",
+    undefined,
+  ],
+  [
+    "finalizar b parcial",
+    undefined,
+  ],
+  [
+    "finalizar x",
+    undefined,
+  ],
+  [
+    "zero a",
+    undefined,
+  ],
+  [
+    "zero x",
+    undefined,
+  ],
+  [
+    "fixar b",
+    undefined,
+  ],
+  [
+    "fixar x",
+    undefined,
+  ],
+  [
+    "meta a",
+    {
+      "atualizadoEm": 86400001035,
+      "bytes": 303,
+      "finalizado": true,
+      "fixado": false,
+      "inicioDoVideoMs": 0,
+      "parcial": false,
+      "pedacos": 3,
+      "tipo": "video/webm",
+      "zeroNoAudioMs": 1234.5,
+    },
+  ],
+  [
+    "meta x",
+    null,
+  ],
+  [
+    "vídeo b",
+    [
+      14,
+      "video/mp4",
+    ],
+  ],
+  [
+    "vídeo x",
+    null,
+  ],
+  [
+    "resumo",
+    {
+      "bytes": 317,
+      "videos": 2,
+    },
+  ],
+  [
+    "lojas depois de gravar",
+    {
+      "pedacos": [
+        [
+          [
+            "a",
+            0,
+          ],
+          100,
+        ],
+        [
+          [
+            "a",
+            1,
+          ],
+          101,
+        ],
+        [
+          [
+            "a",
+            2,
+          ],
+          102,
+        ],
+        [
+          [
+            "b",
+            1,
+          ],
+          5,
+        ],
+        [
+          [
+            "b",
+            4,
+          ],
+          9,
+        ],
+      ],
+      "videos": [
+        [
+          "a",
+          {
+            "atualizadoEm": 86400001035,
+            "bytes": 303,
+            "finalizado": true,
+            "fixado": false,
+            "inicioDoVideoMs": 0,
+            "parcial": false,
+            "pedacos": 3,
+            "tipo": "video/webm",
+            "zeroNoAudioMs": 1234.5,
+          },
+        ],
+        [
+          "b",
+          {
+            "atualizadoEm": 86400001035,
+            "bytes": 14,
+            "finalizado": true,
+            "fixado": true,
+            "inicioDoVideoMs": 340,
+            "parcial": true,
+            "pedacos": 5,
+            "tipo": "video/mp4",
+          },
+        ],
+      ],
+    },
+  ],
+  [
+    "iniciar c",
+    undefined,
+  ],
+  [
+    "pedaço c",
+    undefined,
+  ],
+  [
+    "limpar (espaço)",
+    [
+      "a",
+    ],
+  ],
+  [
+    "limpar (prazo, preservando c)",
+    [],
+  ],
+  [
+    "reiniciar b",
+    undefined,
+  ],
+  [
+    "apagar c",
+    undefined,
+  ],
+  [
+    "lojas depois de limpar",
+    {
+      "pedacos": [],
+      "videos": [
+        [
+          "b",
+          {
+            "atualizadoEm": 86572801035,
+            "bytes": 0,
+            "finalizado": false,
+            "fixado": false,
+            "inicioDoVideoMs": 0,
+            "parcial": false,
+            "pedacos": 0,
+            "tipo": "video/webm",
+          },
+        ],
+      ],
+    },
+  ],
+]
+`;
+
+exports[`armazenamento de vídeos (caracterização) > limparOrfaos em mais de um lote, com protegidos e pedaços soltos 1`] = `
+{
+  "lojas": {
+    "pedacos": [
+      [
+        [
+          "v05",
+          0,
+        ],
+        15,
+      ],
+    ],
+    "videos": [
+      [
+        "v05",
+        {
+          "atualizadoEm": 86572801035,
+          "bytes": 15,
+          "finalizado": true,
+          "fixado": true,
+          "inicioDoVideoMs": 0,
+          "parcial": false,
+          "pedacos": 1,
+          "tipo": "video/webm",
+        },
+      ],
+    ],
+  },
+  "r1": {
+    "bytes": 331,
+    "n": 20,
+  },
+  "r2": {
+    "bytes": 17,
+    "n": 2,
+  },
+}
+`;
