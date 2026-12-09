@@ -29,7 +29,7 @@
     let d = "";
     const x0 = Math.max(0, Math.floor((zeroS * 1000 + janela.iniMs) * porMs));
     const x1 = Math.min(envelope.length, Math.ceil((zeroS * 1000 + janela.fimMs) * porMs));
-    for (const { indice, pico } of decimarEnvelope(envelope, x0, x1)) {
+    for (const { indice, pico } of decimarEnvelope(envelope, { ini: x0, fim: x1 })) {
       const x = posicaoNaLinha(indice / porMs - zeroS * 1000, janela) * LARGURA;
       const h = Math.min(1, pico * 1.6) * (ALTURA / 2 - 6);
       d += `M${x.toFixed(1)} ${(ALTURA / 2 - h).toFixed(1)}V${(ALTURA / 2 + h).toFixed(1)}`;

@@ -50,7 +50,7 @@ export function nomeDoRelatorio(quando: Date): string {
 }
 
 /** "nicska-spike-MODO-AAAAMMDD-HHMMSS.ext" para o vídeo de teste. */
-export function nomeDoVideoDeTeste(modo: string, quando: Date, extensao: string): string {
+export function nomeDoVideoDeTeste({ modo, quando, extensao }: { modo: string; quando: Date; extensao: string }): string {
   const d = (n: number) => String(n).padStart(2, "0");
   const data = `${quando.getFullYear()}${d(quando.getMonth() + 1)}${d(quando.getDate())}-${d(quando.getHours())}${d(quando.getMinutes())}${d(quando.getSeconds())}`;
   return `nicska-spike-${modo}-${data}.${extensao}`;

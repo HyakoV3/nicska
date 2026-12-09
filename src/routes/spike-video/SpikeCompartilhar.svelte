@@ -16,7 +16,7 @@
 
   /** Entrega o vídeo com o nome do teste e devolve a entrada do relatório. */
   async function enviar(blob: Blob): Promise<Entrada> {
-    const nome = nomeDoVideoDeTeste(ultimoVideo.modo, new Date(), extensaoDoMime(blob.type));
+    const nome = nomeDoVideoDeTeste({ modo: ultimoVideo.modo, quando: new Date(), extensao: extensaoDoMime(blob.type) });
     const ponteNativaExiste = !!ponte();
     const envio = await compartilharVideoDeTeste(blob, { nome });
     return { passo: "compartilhar", ponteNativaExiste, ...envio };
