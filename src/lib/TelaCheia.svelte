@@ -19,7 +19,7 @@
   import { chaveDoSemVideo } from "./video/avisos";
   import { MedidorDeDesempenho, type ContextoDoRelatorio } from "./video/desempenho";
   import { ambienteDoNavegador, depsDoNavegador } from "./video/desempenhoNavegador";
-  import type { GravadorDeVideo } from "./video/gravadorDeVideo";
+  import { ouvirPedacosDoVideo, type GravadorDeVideo } from "./video/gravadorDeVideo";
   import { acaoDoBotao, acaoDoVoltar, type AcaoDoVoltar, type FaseDaTelaCheia } from "./video/telaCheia";
   import { aoFecharMedicao, comecarMedicao, criarDica, liberarToques, soltarJuntos } from "./video/telaCheiaEfeitos";
 
@@ -132,7 +132,7 @@
     if (!medidor || enquadrar) return;
     untrack(() => comecarMedicao(medidor, contextoDaMedicao));
     // Os pedaços do gravador são ligados FORA do `untrack` (como antes): o efeito acompanha o `gravador`.
-    return aoFecharMedicao(medidor, { soltarPedacos: gravador?.()?.ouvirPedacos(() => medidor.registrarPedaco()), guardar: guardarRelatorioDeDesempenho });
+    return aoFecharMedicao(medidor, { soltarPedacos: ouvirPedacosDoVideo(gravador?.(), () => medidor.registrarPedaco()), guardar: guardarRelatorioDeDesempenho });
   });
   $effect(() => {
     // `medindo` não é reativo: ler `fase` e `enquadrar` ANTES de qualquer retorno, para o efeito rodar de novo quando elas mudam (a fase "correndo" depende disso).

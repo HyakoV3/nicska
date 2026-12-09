@@ -29,6 +29,17 @@ export type PedidoDeVideo = { id: string; audio: MediaStream | null; camera: Cam
 /** A tentativa a confirmar: `id`, os limites de retenção de Ajustes e o zero no áudio da Revisão (em segundos, se houver). */
 export type PedidoDeConfirmacao = { id: string; limites: LimitesDeVideo; zeroNoAudioS?: number | null };
 
+/** Os avisos de pedaço de cada gravador: o `ouvirPedacosDoVideo` lê daqui, fora da classe. */
+const avisosDoGravador = new WeakMap<GravadorDeVideo, ReturnType<typeof avisoDePedacos>>();
+
+/** Assina o aviso de pedaço chegado (o medidor de desempenho, video/desempenho.ts: só observa; uma falha do ouvinte é ignorada); devolve como cancelar. Sem gravador, nada a ouvir: devolve nulo. */
+export function ouvirPedacosDoVideo(gravador: GravadorDeVideo, ouvinte: () => void): () => void;
+export function ouvirPedacosDoVideo(gravador: GravadorDeVideo | null | undefined, ouvinte: () => void): (() => void) | undefined;
+export function ouvirPedacosDoVideo(gravador: GravadorDeVideo | null | undefined, ouvinte: () => void): (() => void) | undefined {
+  if (!gravador) return undefined;
+  return avisosDoGravador.get(gravador)!.ouvir(ouvinte);
+}
+
 export class GravadorDeVideo {
   private readonly sessao: SessaoDoVideo = { gravacao: null, parada: null };
   /** Muda a cada `iniciar` e `cancelar`: uma câmera que chega depois de cancelada é solta e esquecida. */
@@ -43,15 +54,11 @@ export class GravadorDeVideo {
     esperaDaFaxinaMs?: number,
   ) {
     this.guarda = new GuardaDoVideo(loja, esperaDaFaxinaMs);
+    avisosDoGravador.set(this, this.avisos);
   }
 
   get gravando(): boolean {
     return this.sessao.gravacao !== null;
-  }
-
-  /** Assina o aviso de pedaço chegado (o medidor de desempenho, video/desempenho.ts: só observa; uma falha do ouvinte é ignorada); devolve como cancelar. */
-  ouvirPedacos(ouvinte: () => void): () => void {
-    return this.avisos.ouvir(ouvinte);
   }
 
   /** Abre a câmera e começa a gravar. Devolve nulo se gravando, ou o motivo de seguir só com áudio (nunca lança). Descarta um vídeo anterior não salvo. */

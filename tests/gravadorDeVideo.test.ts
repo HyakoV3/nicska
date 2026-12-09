@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { LIMITE_DA_CAMERA_MS, type LojaDeVideos } from "../src/lib/video/gravadorDeVideo";
+import { LIMITE_DA_CAMERA_MS, ouvirPedacosDoVideo, type LojaDeVideos } from "../src/lib/video/gravadorDeVideo";
 import { qualidadePadrao } from "../src/lib/video/formato";
 import { Faixa, Fluxo, erro, montar, texto } from "./gravadorDeVideoFalsos";
 
@@ -64,8 +64,8 @@ describe("GravadorDeVideo: gravar", () => {
   it("o gancho dos pedaços avisa a cada pedaço com dados (o vazio não conta), cancela e não atrapalha se o ouvinte falhar", async () => {
     const { v, gravadores, banco, pedido } = montar();
     const avisos: number[] = [];
-    const soltar = v.ouvirPedacos(() => void avisos.push(1));
-    v.ouvirPedacos(() => {
+    const soltar = ouvirPedacosDoVideo(v, () => void avisos.push(1));
+    ouvirPedacosDoVideo(v, () => {
       throw new Error("ouvinte com defeito");
     });
     expect(await v.iniciar(pedido)).toBeNull();
