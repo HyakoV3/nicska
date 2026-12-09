@@ -1,6 +1,7 @@
 <script lang="ts">
   import Barras from "./Barras.svelte";
   import Grafico from "./Grafico.svelte";
+  import TabelaDeDados from "./TabelaDeDados.svelte";
   import { agruparEmSessoes, type TentativaGuardada } from "./documento";
   import { distribuicao, resumoDaSessao } from "./estatisticas";
   import { i18n } from "./i18n/index.svelte";
@@ -126,17 +127,13 @@
     {#if doComparar.length === 0}
       <p class="meta">{t("graficos.marque")}</p>
     {:else}
-      <div class="rolagem">
-        <table>
-          <caption class="so-leitor">{t("graficos.comparar")}</caption>
-          <thead><tr><th scope="col">{t("graficos.col_medida")}</th>{#each doComparar as s (s.dia)}<th scope="col">{rotuloSessao(s)}</th>{/each}</tr></thead>
-          <tbody>
-            {#each medidas as [chave, f] (chave)}
-              <tr><th scope="row">{t(`graficos.${chave}`)}</th>{#each doComparar as s (s.dia)}<td>{f(s)}</td>{/each}</tr>
-            {/each}
-          </tbody>
-        </table>
-      </div>
+      <TabelaDeDados legenda={t("graficos.comparar")}>
+        <thead><tr><th scope="col">{t("graficos.col_medida")}</th>{#each doComparar as s (s.dia)}<th scope="col">{rotuloSessao(s)}</th>{/each}</tr></thead><tbody>
+          {#each medidas as [chave, f] (chave)}
+            <tr><th scope="row">{t(`graficos.${chave}`)}</th>{#each doComparar as s (s.dia)}<td>{f(s)}</td>{/each}</tr>
+          {/each}
+        </tbody>
+      </TabelaDeDados>
       <Grafico
         titulo={t("graficos.acumulado")}
         unidadeY="s"
@@ -172,9 +169,4 @@
   .sessoes .ativo span::before { content: "✓ "; white-space: pre; }
   .sessoes input:focus-visible + span { outline: 0.1875rem solid var(--foco); outline-offset: 0.125rem; }
   .sessoes input:disabled + span { opacity: 0.55; }
-  .rolagem { overflow-x: auto; }
-  table { border-collapse: collapse; font-variant-numeric: tabular-nums; width: 100%; }
-  th, td { padding: 0.35rem 0.5rem; text-align: right; border-top: 0.0625rem solid var(--borda); }
-  td { white-space: nowrap; }
-  th[scope="row"], thead th:first-child { text-align: left; }
 </style>

@@ -15,7 +15,7 @@
   import Barra from "$lib/Barra.svelte";
   import { IDIOMAS, i18n, type Idioma } from "$lib/i18n/index.svelte";
   import { usarVoltar } from "$lib/navegacao";
-  import { ESTILOS, TEMAS, estilo, tema } from "$lib/tema.svelte";
+  import { ESTILOS, TEMAS, estilo, tema, type Estilo, type Tema } from "$lib/tema.svelte";
   import { CREDITOS, semLicenca, textoDaLicenca } from "$lib/licencas";
   import { lerAjustes, lerRegistro, salvarAjustes } from "$lib/preferencias";
 
@@ -42,14 +42,61 @@
   let overlayAberto = $state(false);
   let laboratorioAberto = $state(false);
   let desempenhoAberto = $state(false);
-  let sobreAberto = $state(false);
-  let creditosAberto = $state(false);
+
+  const SOBRE = [
+    ["sobre.como_titulo", "sobre.como"],
+    ["sobre.privacidade_titulo", "sobre.privacidade"],
+    ["sobre.codigo_titulo", "sobre.codigo"],
+    ["sobre.nome_titulo", "sobre.nome"],
+  ] as const;
 
   const resumoAparencia = $derived(
     // O Alto contraste tem paleta própria e ignora o estilo: só ele aparece.
     tema.atual === "alto-contraste" ? t("tema.alto-contraste") : `${t(`tema.${tema.atual}`)} · ${t(`estilo.${estilo.atual}`)}`,
   );
 </script>
+
+<!-- Os rádios de um grupo da Aparência (modo ou estilo de cor): a opção escolhida tem "✓", negrito e borda de acento. -->
+{#snippet opcoes(nome: string, ids: readonly string[], atual: string, escolher: (id: string) => void, texto: (id: string) => string)}
+  {#each ids as id}
+    <label class:ativo={atual === id}>
+      <input type="radio" name={nome} value={id} checked={atual === id} onchange={() => escolher(id)} />
+      <span class="opcao-tema">{#if atual === id}<Icone nome="ok" tamanho={18} />{/if}{texto(id)}</span>
+    </label>
+  {/each}
+{/snippet}
+
+<!-- Os textos de Sobre e de Créditos, cada um num cartão que abre sempre fechado. -->
+{#snippet sobre()}
+  <p>{t("sobre.intro")}</p>
+  {#each SOBRE as [titulo, texto] (titulo)}
+    <h3>{t(titulo)}</h3>
+    <p>{t(texto)}</p>
+  {/each}
+{/snippet}
+
+{#snippet creditos()}
+  <p>{t("creditos.intro")}</p>
+  <p>{t("creditos.marcas")}</p>
+  <p>{t("creditos.nao_oficial")}</p>
+  <ul class="creditos">
+    {#each CREDITOS as c (c.id)}
+      <li>
+        <strong>{c.nome}</strong>
+        <span class="meta">{t("creditos.por", { autor: c.autoria })}</span>
+        <span>{t(`creditos.uso.${c.id}` as Chave)}</span>
+        <span class="meta">{t("creditos.licenca", { licenca: semLicenca(c) ? t("creditos.reservado") : c.licenca })}</span>
+        {#if c.url}<span class="meta url">{c.url}</span>{/if}
+        <details class="licenca">
+          <summary>{t(semLicenca(c) ? "creditos.ver_direitos" : "creditos.ver")}</summary>
+          {#each c.textos as tx}
+            <pre>{textoDaLicenca(tx)}</pre>
+          {/each}
+        </details>
+      </li>
+    {/each}
+  </ul>
+{/snippet}
 
 <svelte:head><title>{t("ajustes.titulo")} · Nicska</title></svelte:head>
 
@@ -66,22 +113,12 @@
            ao grupo (aria-labelledby), então texto visível e nome acessível são sempre o mesmo. -->
       <p class="rotulo-grupo" id="rotulo-modo">{t("ajustes.modo")}</p>
       <fieldset class="segmentos modo" aria-labelledby="rotulo-modo">
-        {#each TEMAS as id}
-          <label class:ativo={tema.atual === id}>
-            <input type="radio" name="tema" value={id} checked={tema.atual === id} onchange={() => (tema.atual = id)} />
-            <span class="opcao-tema">{#if tema.atual === id}<Icone nome="ok" tamanho={18} />{/if}{t(`tema.${id}`)}</span>
-          </label>
-        {/each}
+        {@render opcoes("tema", TEMAS, tema.atual, (id) => (tema.atual = id as Tema), (id) => t(`tema.${id as Tema}`))}
       </fieldset>
       <p class="rotulo-grupo" id="rotulo-estilo">{t("ajustes.estilo")}</p>
       <!-- O Alto contraste tem paleta própria: com ele o estilo não vale, então o grupo fica desativado e uma nota diz por quê. -->
       <fieldset class="segmentos" aria-labelledby="rotulo-estilo" disabled={tema.atual === "alto-contraste"}>
-        {#each ESTILOS as id}
-          <label class:ativo={estilo.atual === id}>
-            <input type="radio" name="estilo" value={id} checked={estilo.atual === id} onchange={() => (estilo.atual = id)} />
-            <span class="opcao-tema">{#if estilo.atual === id}<Icone nome="ok" tamanho={18} />{/if}{t(`estilo.${id}`)}</span>
-          </label>
-        {/each}
+        {@render opcoes("estilo", ESTILOS, estilo.atual, (id) => (estilo.atual = id as Estilo), (id) => t(`estilo.${id as Estilo}`))}
       </fieldset>
       {#if tema.atual === "alto-contraste"}<p class="meta">{t("ajustes.estilo_alto_contraste")}</p>{/if}
     </Cartao>
@@ -152,52 +189,13 @@
     </Cartao>
   </section>
 
-  <section>
-    <Cartao titulo={t("ajustes.sobre")} bind:aberto={sobreAberto}>
-      <div class="sobre">
-        <p>{t("sobre.intro")}</p>
-
-        <h3>{t("sobre.como_titulo")}</h3>
-        <p>{t("sobre.como")}</p>
-
-        <h3>{t("sobre.privacidade_titulo")}</h3>
-        <p>{t("sobre.privacidade")}</p>
-
-        <h3>{t("sobre.codigo_titulo")}</h3>
-        <p>{t("sobre.codigo")}</p>
-
-        <h3>{t("sobre.nome_titulo")}</h3>
-        <p>{t("sobre.nome")}</p>
-      </div>
-    </Cartao>
-  </section>
-
-  <section>
-    <Cartao titulo={t("ajustes.creditos")} bind:aberto={creditosAberto}>
-      <div class="sobre">
-        <p>{t("creditos.intro")}</p>
-        <p>{t("creditos.marcas")}</p>
-        <p>{t("creditos.nao_oficial")}</p>
-        <ul class="creditos">
-          {#each CREDITOS as c (c.id)}
-            <li>
-              <strong>{c.nome}</strong>
-              <span class="meta">{t("creditos.por", { autor: c.autoria })}</span>
-              <span>{t(`creditos.uso.${c.id}` as Chave)}</span>
-              <span class="meta">{t("creditos.licenca", { licenca: semLicenca(c) ? t("creditos.reservado") : c.licenca })}</span>
-              {#if c.url}<span class="meta url">{c.url}</span>{/if}
-              <details class="licenca">
-                <summary>{t(semLicenca(c) ? "creditos.ver_direitos" : "creditos.ver")}</summary>
-                {#each c.textos as tx}
-                  <pre>{textoDaLicenca(tx)}</pre>
-                {/each}
-              </details>
-            </li>
-          {/each}
-        </ul>
-      </div>
-    </Cartao>
-  </section>
+  {#each [{ id: "sobre", titulo: t("ajustes.sobre"), corpo: sobre }, { id: "creditos", titulo: t("ajustes.creditos"), corpo: creditos }] as c (c.id)}
+    <section>
+      <Cartao titulo={c.titulo}>
+        <div class="sobre">{@render c.corpo()}</div>
+      </Cartao>
+    </section>
+  {/each}
 
   <!-- "Apoie o desenvolvedor": fora de card, logo acima da versão. -->
 

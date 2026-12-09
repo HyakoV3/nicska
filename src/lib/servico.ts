@@ -10,6 +10,15 @@ const ponte = (): Ponte | null => (globalThis as { NkServico?: Ponte }).NkServic
 type Globais = { __nkParadoPelaNotificacao?: () => void; __nkServicoFalhou?: () => void };
 const globais = () => globalThis as Globais;
 
+/** Põe `quando` na global que o Android chama e devolve a função que a tira (só se ainda for o mesmo `quando`). */
+function avisarPelaGlobal(chave: keyof Globais, quando: () => void): () => void {
+  const g = globais();
+  g[chave] = quando;
+  return () => {
+    if (g[chave] === quando) delete g[chave];
+  };
+}
+
 /**
  * Arma o serviço. Devolve `true` se o Android o assumiu (aí o app NÃO deve parar de escutar ao sair da tela); fora do Android, ou se a ponte falhar,
  * devolve `false` e o app continua parando ao ir para segundo plano (o navegador tira o microfone da página escondida).
@@ -37,11 +46,7 @@ export function desarmarServico(): void {
 
 /** O botão "Parar" da notificação: `quando` deve parar de verdade. Devolve a função que remove o aviso. */
 export function aoPararPelaNotificacao(quando: () => void): () => void {
-  const g = globais();
-  g.__nkParadoPelaNotificacao = quando;
-  return () => {
-    if (g.__nkParadoPelaNotificacao === quando) delete g.__nkParadoPelaNotificacao;
-  };
+  return avisarPelaGlobal("__nkParadoPelaNotificacao", quando);
 }
 
 /**
@@ -49,11 +54,7 @@ export function aoPararPelaNotificacao(quando: () => void): () => void {
  * plano, parar, porque o microfone se foi). Devolve a função que remove o aviso.
  */
 export function aoFalharServico(quando: () => void): () => void {
-  const g = globais();
-  g.__nkServicoFalhou = quando;
-  return () => {
-    if (g.__nkServicoFalhou === quando) delete g.__nkServicoFalhou;
-  };
+  return avisarPelaGlobal("__nkServicoFalhou", quando);
 }
 
 /**

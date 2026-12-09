@@ -47,11 +47,13 @@ export const FORMATOS_DE_VIDEO = [
   "video/mp4",
 ] as const;
 
-/** O primeiro formato que `aceita`, ou nulo se o aparelho não grava vídeo. */
-export function escolherFormatoDeVideo(aceita: (tipo: string) => boolean): string | null {
-  for (const tipo of FORMATOS_DE_VIDEO) if (aceita(tipo)) return tipo;
-  return null;
+/** O primeiro tipo da `lista` (em ordem de preferência) que o aparelho grava, ou nulo se nenhum. `aceita` é o `MediaRecorder.isTypeSupported`. */
+export function primeiroFormatoAceito(lista: readonly string[], aceita: (tipo: string) => boolean): string | null {
+  return lista.find((tipo) => aceita(tipo)) ?? null;
 }
+
+/** O primeiro formato que `aceita`, ou nulo se o aparelho não grava vídeo. */
+export const escolherFormatoDeVideo = (aceita: (tipo: string) => boolean): string | null => primeiroFormatoAceito(FORMATOS_DE_VIDEO, aceita);
 
 export type Camera = "traseira" | "frontal";
 

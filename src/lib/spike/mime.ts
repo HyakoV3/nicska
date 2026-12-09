@@ -1,4 +1,5 @@
 // SPIKE S1 (EXPERIMENTAL, descartável): a lista fixa de formatos que se testa e a escolha do formato do gravador de vídeo. Lógica pura.
+import { primeiroFormatoAceito } from "../video/formato";
 
 /** Os formatos que o relatório testa com `MediaRecorder.isTypeSupported`, sempre os mesmos, para comparar aparelhos. */
 export const MIMES_TESTADOS = [
@@ -29,11 +30,8 @@ export const MIMES_VIDEO_PREFERIDOS = [
   "video/webm",
 ] as const;
 
-/** A primeira entrada da preferência que o aparelho grava; nulo se nenhuma. `aceita` é o `MediaRecorder.isTypeSupported`. */
-export function escolherMimeVideo(aceita: (tipo: string) => boolean): string | null {
-  for (const tipo of MIMES_VIDEO_PREFERIDOS) if (aceita(tipo)) return tipo;
-  return null;
-}
+/** A primeira entrada da preferência que o aparelho grava; nulo se nenhuma (a escolha é a mesma do app, com a lista do spike). */
+export const escolherMimeVideo = (aceita: (tipo: string) => boolean): string | null => primeiroFormatoAceito(MIMES_VIDEO_PREFERIDOS, aceita);
 
 /** O resultado de `isTypeSupported` para cada formato da lista fixa. */
 export function tabelaDeSuporte(aceita: (tipo: string) => boolean): Record<string, boolean> {
