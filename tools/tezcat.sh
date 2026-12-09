@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# A catraca do Tezcat no perfil strict: falha em qualquer FAIL ou WARN (--fail-on warn); tezcat-baseline.json congela a dívida conhecida (os scripts Python de tools/ e o que sobrou de WARN): só passa quem não piora nada.
+# A catraca do Tezcat no perfil strict: falha em qualquer FAIL ou WARN (--fail-on warn); o tezcat-baseline.json está vazio (dívida zerada): qualquer aviso falha a catraca.
 # Roda no computador do responsável, onde o `tzt` está instalado (pipx install git+https://github.com/HyakoV3/tezcat.git); o repositório do Tezcat é
 # privado, então isto não roda no CI.
 #   tools/tezcat.sh                 confere: sai com erro se algo piorou
