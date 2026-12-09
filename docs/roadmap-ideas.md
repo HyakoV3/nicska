@@ -19,6 +19,11 @@ Ideias ainda não decididas ou só parcialmente feitas. Nada aqui está prometid
 | Nota de desempenho estilo fliperama (S, A, B, C, D) | aberta | derivar do HF ou dos seus tempos |
 | Parar a gravação sem segurar 1 s (ideia do mantenedor, 2026-11-24) | aberta, só ideia | hoje o botão exige segurar ~1 s para parar com a tentativa correndo (evita parar sem querer). A dúvida levantada: isso pesa na velocidade? Pelo código, não: o `Segurar` só roda com o dedo no botão e só mexe na barra dele. Alternativas a avaliar: toque duplo, deslizar para confirmar, ou toque simples com desfazer. Se o diagnóstico de desempenho mostrar travada só no fim da fase "correndo", reavaliar |
 | Detalhes de interface | abertos | trilha preenchida do slider; Salvar fixo embaixo; acordeão exclusivo no resultado (o `Cartao` já aceita `name`, falta usar); ícone monocromático do Android (**regrediu**: o `ic_launcher.xml` atual não tem `<monochrome>`); SVG da fase 4 e ícone da fase 3 em quadrado |
+| L-01 modo leve (do BibliotecaMusical) | aberta, **prioridade alta** (confirmada 2026-12-08) | interruptor só sugerido; núcleo = overlay ao vivo no essencial e `taxaHz` 10. Ver "Modo leve e desempenho de vídeo" no fim |
+| L-02 prévia sem imagem na corrida | aberta, **alta**, experimental | `srcObject = null` só com a tentativa correndo; exige medir no aparelho e ajustar a métrica de fps entregue |
+| L-03 memória no relatório de desempenho | aberta, média | versão mínima: RAM livre do aparelho; valor baixo para vídeo |
+| L-04 `docs/medicoes-desempenho.md` | aberta, **alta**, só documento | cenários de vídeo, relatório do Laboratório + adb |
+| L-05 `$state.raw` em `DetalhePercurso` | aberta, baixa | uma linha; ajuda as estatísticas |
 
 > **Revisão pedida ao Opus 5 (2026-11-23):** conferir cada ideia contra o código e as docs (já atendida, parcial ou do zero) e anotar o resultado na seção "Revisão das ideias (Opus 5, 2026-11-23)" no fim deste arquivo.
 
@@ -321,3 +326,46 @@ Cada ideia da tabela do topo conferida no **código** (não só nas docs). Estad
 ### Ordem sugerida (só o que não depende do aparelho)
 
 1. Ícone monocromático de volta (P). 2. Vídeos órfãos e retenção sem apagar o recém-salvo (P). 3. Tela cheia própria com overlay (P). 4. Registrar a taxa do `devicemotion` no diagnóstico (P). 5. Acordeão exclusivo e trilha preenchida do slider (P). 6. Medir o aliasing do `tanh` no Chrome (P). Depois do campo: importar vídeo (I-04, M) e trocar percurso no Histórico (M). Cortar: fala, "Reload and Standing By" e 4K (este até o S1 dizer o contrário).
+
+---
+
+## Modo leve e desempenho de vídeo (trazido do BibliotecaMusical, 2026-12-08)
+
+**Por quê.** Gravar com o celular de bateria baixa derrubava o fps. No Nicska só importam as estatísticas e o vídeo final (com ou sem overlay): vale tirar CPU da tela e do preview do WebView, mesmo que a imagem exibida fique pior. Um agente Opus 5 leu o BibliotecaMusical (que não tem nada de vídeo: o modo leve dele só mexe no som do hino) e outros cinco Opus 5 confirmaram cada item contra o código. O Nicska já tem medidor de quadros (`video/desempenho.ts`), energia (`energia.ts`), Laboratório e limites de 1080p/4K a 30 fps; isso **não** precisa vir.
+
+**Ordem:** L-04, depois L-01, depois L-02, depois L-03; L-05 a qualquer hora.
+
+### L-01 Modo leve (preferência + sugestão) — alta, esforço M, risco baixo
+- **Origem:** `BibliotecaMusical/src/lib/modoLeve.ts`, `CartaoModoLeve.svelte`, `tests/modoLeve.test.ts`.
+- **Padrão a copiar:** `{ligado, dispensado}`, desligado por padrão, com recuo para a memória da sessão quando o armazenamento falha.
+- **Preset (ajustado na confirmação):** overlay ao vivo no essencial (STAND BY e cronômetro; extrair o ramo `ligado: false` de `opcoesAoVivo` e forçar só no ao vivo, sem mexer em `prefs.videoOverlay`, que vale também para a exportação) e `taxaHz = 10`, ambos em `OverlayAoVivo.svelte`. Na prática, um atalho para chaves do Laboratório que já existem.
+- **Fica de fora:** "720p30" (já é o padrão; não sobrepor a escolha de Ajustes) e bitrate menor (não poupa CPU e piora o vídeo final).
+- **Sugestão:** RAM ≤ 4 GB (`deviceMemory`), sugerida uma vez. Por bateria ≤ 15% ou calor, só a faixa da tela cheia (`tela_video.aviso_energia`) cita o modo leve, **sem** gravar `dispensado` permanente: a bateria muda a cada sessão. O limiar térmico ≥ 2 é novo e precisa de calibração.
+- **Relatório:** gravar o modo leve e os valores efetivos em `RelatorioDeDesempenho`, senão os relatórios comparam coisas diferentes.
+- **Ressalva:** o ganho nunca foi medido nem na origem; a queda do edge 30 pro (§8b das pendências) foi com bateria < 10% e economia ligada, e pode ser limite do sistema na câmera.
+- **Arquivos:** `src/lib/modoLeve.ts` (novo), `preferencias.ts`, `OverlayAoVivo.svelte`, `TelaCheia.svelte`, `video/aoVivo.ts`, `video/desempenho.ts`, cartão em Ajustes, i18n pt/en/es, `tests/modoLeve.test.ts`.
+
+### L-02 Prévia sem imagem durante a corrida — alta, esforço M, risco médio (experimental)
+- Só `srcObject = null` com a tentativa correndo ajuda de fato; esconder atrás do overlay ou encolher quase não poupa nada, e baixar resolução/fps da prévia baixaria o vídeo gravado (o gravador usa o mesmo fluxo emprestado).
+- **Perigo:** zerar o `fluxo` ou chamar `previa.desligar()` termina a faixa (`ended`) e mata a gravação. Mexer só no `$effect` de `Previa.svelte` (`tela.srcObject = semImagem ? null : fluxo`), com uma prop nova passada por `TelaCheia.svelte` (`fase === "correndo"`).
+- **Métrica:** `observarQuadrosEntregues` e `qualidadeDoVideo` leem o `<video>`; sem imagem o fps entregue some e `fpsRealDaFase` cai num número enganoso. Opções: manter a prévia quando `medirDesempenho` estiver ligado; contar os quadros do arquivo gravado; ou `track.stats`/`MediaStreamTrackProcessor` (suporte incerto no WebView). Marcar no relatório que a prévia esteve desligada.
+- **Validar no aparelho:** 60 s ou mais com e sem prévia, bateria baixa, comparar o fps do arquivo (`ffprobe -count_frames`) e a CPU (`top`, `gfxinfo`); a faixa continua viva depois da tentativa; a prévia volta na tentativa seguinte. Sem imagem a pessoa não vê câmera congelada: ver se `snap.semVideo` cobre.
+
+### L-03 Memória no relatório de desempenho — média, esforço M, valor baixo para vídeo
+- **Origem:** `MemoriaDoAparelho.kt`, `MonitorDeMemoria.kt`, `servicoMemoria.ts`, `diagnosticoMemoria.ts`, com 18 testes.
+- Versão mínima: `PonteMemoria.kt` ao lado de `NkEnergia` (sem permissão nova), `memoria.ts` espelhando `energia.ts`, campo opcional `memoria?` no relatório (`versao` continua 1), uma linha em `DesempenhoRelatorios.svelte`. Só faixa de RAM (3/4/6/8 GB), RAM livre mínima e queda; nunca gravar o total cru.
+- **Limites:** a memória do processo da WebView (onde roda câmera e gravador) é inacessível; só a queda da RAM livre do aparelho enxerga isso, e é indício fraco. Sem o PSS do app. A contagem de `onTrimMemory` tende a ficar em 0 (targetSdk 37): não tratar como "sem pressão". A linha de base precisa ser lida antes do `getUserMedia`, ou o crescimento da câmera fica de fora. A tela não deve afirmar causa.
+- Parar o monitor em todo caminho (`parar()` com erro e `onDestroy`).
+
+### L-04 `docs/medicoes-desempenho.md` — alta, esforço P, só documento
+Esqueleto: objetivo e aparelho (modelo, RAM, WebView, commit do APK release); antes de medir (Laboratório com "medir desempenho", relatórios limpos, na tomada ou não); fonte principal = relatório exportado (campos a ler por cenário, link para `video/desempenho.ts`); complementos adb (`dumpsys meminfo` do app e do `sandboxed_process`, `top -H -p`, `dumpsys battery`/`thermalservice`, `batterystats` fora da tomada ou adb por Wi-Fi; build com `devtools` só se precisar de trace, nas duas pontas, nunca publicado); cenários V1 a V5: 720p30 com bateria > 80% × ≤ 15% com economia, 1080p30/720p60 carregado e sem economia (reavaliação do §8b), Laboratório A/B (overlay ao vivo, 60/30/10 Hz, gravar vídeo) e depois modo leve ligado × desligado, bloqueios de toque 0.1.2 × atual, 5 min gravando para o térmico; critério = S1 do `spike-video.md`; tabela de resultados. 3 a 5 gravações por condição bastam (o relatório já tem p50/p95; guarda só 10). Acrescentar um item de vídeo ao `roteiro-de-campo.md` e um adendo de vídeo à auditoria 17 (local, `docs/privado`). Não duplicar campos do relatório, spike nem §8b: só links.
+
+### L-05 `$state.raw` — baixa, uma linha
+`DetalhePercurso.svelte:37` (`todas`, alimenta três `<Graficos>`) é o único com ganho real, e ele cai nas estatísticas; opcionais `tentativas` (35), `Historico.svelte` (`percursos`, `resumos`) e `snap` do `Timer.svelte`. Antes, grep por mutação interna (`x.pontos =`).
+
+### Descartado na confirmação (não refazer)
+- **Suspender `AudioContext` ocioso:** o Nicska já fecha o contexto (`escuta.ts` `soltar()`); suspender só poria o `resume()` no caminho do apito.
+- **Idiomas sob demanda:** app local (Tauri, `ssr = false`), ~50 KB de strings; ganho < 1 ms e flash em português.
+- **`content-visibility: auto`:** listas paginadas (20) ou curtas; corta o anel de foco.
+- **Áudio a 24 kHz com `latencyHint: playback`:** pode prejudicar a detecção dos disparos.
+- Do hino/música: vozes gravadas, `smplr`/`Sampler`, janelas de agendamento, partituras no Rust, índice do hinário, karaokê, filtro de ruído, `--split-per-abi` (já é só arm64), diagnóstico de som e os cenários A a G de medição.

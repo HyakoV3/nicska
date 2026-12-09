@@ -96,6 +96,17 @@ Tudo o que é ideia (fala, V4, restos do vídeo, editar tentativa, nota S/A/B/C/
 - **Decisão do mantenedor (2026-11-25):** deixar o alerta ABERTO até o release do Tauri. Quando o Dependabot abrir o PR, rodar o CI e o release de teste antes de mesclar (é uma versão menor com recursos novos).
 - **Se demorar:** passando uma ou duas semanas sem release, dispensar o alerta como "código vulnerável não é usado" (com este texto como justificativa). Nada de `[patch.crates-io]` apontando para o `dev`: muda o Tauri que compila o APK.
 
+## 8d. Modo leve e desempenho de vídeo (do BibliotecaMusical, 2026-12-08)
+
+Detalhes e confirmação item a item em [`roadmap-ideas.md`](roadmap-ideas.md) (L-01 a L-05). Ordem: L-04, L-01, L-02, L-03.
+
+- [ ] [C] **L-04** escrever `docs/medicoes-desempenho.md` (cenários de vídeo; relatório do Laboratório + adb) e um item de vídeo no roteiro de campo.
+- [ ] [C] **L-01** modo leve: preferência, cartão em Ajustes, preset (overlay ao vivo essencial e `taxaHz` 10), sugestão por RAM, campo no relatório, testes.
+- [ ] [C] + [R] **L-02** prévia sem imagem na corrida (experimental): implementar atrás de chave do Laboratório; **[R]** medir no aparelho com bateria baixa antes de adotar.
+- [ ] [C] **L-03** memória no relatório (versão mínima).
+- [ ] [C] **L-05** `$state.raw` em `DetalhePercurso.svelte`.
+- [ ] [R] Decidir se o modo leve entra no padrão ou só como sugestão, depois de L-04 medir o ganho.
+
 ## 9. Decisões do mantenedor (registro)
 
 - **2026-11-24: zoom de pinça desabilitado em todo o app, a pedido do mantenedor** (`maximum-scale=1, user-scalable=no` em `src/app.html` e `touch-action: pan-x pan-y` no `html`; na tela cheia da gravação, `touch-action: none`). Motivo: a pinça mudava a escala da câmera e do overlay e atrapalhava os toques durante a tentativa. **Ressalva registrada:** isso contraria a WCAG 1.4.4 (redimensionar texto); fica mitigado porque o app segue o tamanho de fonte do sistema Android e usa `rem`. Se uma revisão de acessibilidade ou a Play Store questionar, a decisão foi do mantenedor, não uma omissão; reverter é voltar o viewport e tirar o `touch-action`.
