@@ -60,16 +60,16 @@ export type Camera = "traseira" | "frontal";
 
 /** O frameRate pedido: só o ideal ou, com `comMinimo` (A3), também o mínimo de 0,8x (fpsDaCamera.ts). */
 const frameRateDe = (fps: number, comMinimo: boolean): ConstrainDoubleRange => (comMinimo ? { ideal: fps, min: Math.round(fps * TOLERANCIA_DO_FPS) } : { ideal: fps });
+/** Um valor pedido como ideal (a câmera chega o mais perto que puder). */
+const ideal = <T>(valor: T): { ideal: T } => ({ ideal: valor });
 
 /**
  * As restrições do `getUserMedia` só de vídeo (a câmera tem fluxo próprio; o do microfone fica como está): a qualidade escolhida como ideal, sem áudio.
  * `comMinimo` (A3) pede também o fps mínimo (`TOLERANCIA_DO_FPS`); o aparelho que não o atende falha e `abrirCameraComRecuo` pede de novo sem ele.
  */
 export function restricoesDaCamera(camera: Camera, q: Qualidade = qualidadePadrao(), comMinimo = false): MediaStreamConstraints {
-  return {
-    audio: false,
-    video: { facingMode: { ideal: camera === "traseira" ? "environment" : "user" }, width: { ideal: LARGURAS[q.altura] }, height: { ideal: q.altura }, frameRate: frameRateDe(q.fps, comMinimo) },
-  };
+  const video = { facingMode: ideal(camera === "traseira" ? "environment" : "user"), width: ideal(LARGURAS[q.altura]), height: ideal(q.altura), frameRate: frameRateDe(q.fps, comMinimo) };
+  return { audio: false, video };
 }
 
 /** Tamanho esperado de um vídeo de `segundos` s (bytes): a base do aviso de espaço e da conta "cabem N vídeos". */

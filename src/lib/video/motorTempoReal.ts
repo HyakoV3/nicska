@@ -44,11 +44,13 @@ function abrirGravacao(canvas: CanvasComCaptura, v: VideoEscondido, c: { tipo: s
   return { gravador, pedacos, faixas: todas, audio, faixa };
 }
 
+const UMA_VEZ: AddEventListenerOptions = { once: true };
+
 /** Para o gravador e espera o último pedaço. */
 function pararGravador(g: MediaRecorder): Promise<void> {
   if (g.state === "inactive") return Promise.resolve();
   return new Promise((ok) => {
-    g.addEventListener("stop", () => ok(), { once: true });
+    g.addEventListener("stop", () => ok(), UMA_VEZ);
     g.stop();
   });
 }

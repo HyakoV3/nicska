@@ -25,10 +25,11 @@ export function criarDesenhista(tela: Tela, d: DesenhoDoOverlay): (fonte: Canvas
   const opcoes = { prefs: d.prefs, textos: d.textos, medir: medidorDe(tela.ctx, recursos), altoContraste: d.altoContraste };
   // Sem clarão e sem "ao vivo": o arquivo é uma reprodução, mas o clarão é só da tela (CONS-033), e quem pinta ignora o `clarao` do estado.
   const dados = { ...d.dados, aoVivo: false };
+  const pintor = { ctx: tela.ctx, recursos };
+  const pecasEm = (tempoS: number) => layoutDoOverlay({ largura: tela.largura, altura: tela.altura }, { estado: estadoDoOverlay(tempoS, dados), dados, opcoes });
   return (fonte, tempoS) => {
-    const { ctx, largura, altura } = tela;
-    ctx.globalAlpha = 1;
-    ctx.drawImage(fonte, 0, 0, largura, altura);
-    pintarOverlay({ ctx, recursos }, layoutDoOverlay({ largura, altura }, { estado: estadoDoOverlay(tempoS, dados), dados, opcoes }));
+    tela.ctx.globalAlpha = 1;
+    tela.ctx.drawImage(fonte, 0, 0, tela.largura, tela.altura);
+    pintarOverlay(pintor, pecasEm(tempoS));
   };
 }

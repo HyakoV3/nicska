@@ -63,15 +63,17 @@ export class PreviaDaCamera {
     } catch (e) {
       return minha === this.geracao ? motivoDaCamera(e) : null;
     }
+    this.assumir(aberta, minha);
+    return null;
+  }
+
+  /** Fica com a câmera que abriu, se este `ligar` (`minha`) ainda vale; desligada enquanto ela abria, é solta na hora (não pode ficar ligada). */
+  private assumir(aberta: CameraAberta, minha: number): void {
     const fluxo = aberta.fluxo;
-    if (minha !== this.geracao) {
-      pararFaixas(fluxo); // desligada enquanto a câmera abria: ela não pode ficar ligada
-      return null;
-    }
+    if (minha !== this.geracao) return pararFaixas(fluxo);
     this._fluxo = fluxo;
     this.recuouPara = aberta.recuou ? aberta.entregue.altura : null;
     fluxo.getVideoTracks().forEach((t) => t.addEventListener("ended", () => this.caiu(fluxo)));
-    return null;
   }
 
   /** Solta a câmera (pode ser chamado à vontade). */

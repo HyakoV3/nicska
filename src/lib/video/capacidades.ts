@@ -13,15 +13,18 @@ function temWebCodecs(): boolean {
   return ["VideoEncoder", "VideoFrame", "AudioEncoder", "AudioData", "OfflineAudioContext"].every((n) => typeof (globalThis as Record<string, unknown>)[n] === "function");
 }
 
+/** O gravador aceita o tipo? Um `isTypeSupported` que joga conta como "não". */
+function gravadorAceita(tipo: string): boolean {
+  try {
+    return MediaRecorder.isTypeSupported(tipo);
+  } catch {
+    return false;
+  }
+}
+
 function gravadorDoMotorB(): string | null {
   if (typeof MediaRecorder === "undefined" || !temFuncao(MediaRecorder, "isTypeSupported")) return null;
-  return formatoDoGravador((t) => {
-    try {
-      return MediaRecorder.isTypeSupported(t);
-    } catch {
-      return false;
-    }
-  });
+  return formatoDoGravador(gravadorAceita);
 }
 
 /** Lê o que o aparelho tem. */

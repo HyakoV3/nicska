@@ -27,16 +27,21 @@ export class ReproducaoDoVideo {
     this.fechar();
     const minha = ++this.geracao;
     try {
-      const [meta, blob] = await Promise.all([this.loja.metaDoVideo(id), this.loja.video(id)]);
-      if (!meta || !blob || minha !== this.geracao) return null;
-      const pronto = await this.preparar(blob);
-      if (minha !== this.geracao) return null;
-      this.url = this.urls.criar(pronto);
-      return { url: this.url, meta };
+      return await this.carregar(id, minha);
     } catch (e) {
       console.warn("video: não deu para abrir o vídeo da tentativa", e);
       return null;
     }
+  }
+
+  /** O vídeo pronto para tocar, ou nulo se não há vídeo ou se outro `abrir` ou `fechar` passou na frente deste (`minha`). */
+  private async carregar(id: string, minha: number): Promise<VideoParaTocar | null> {
+    const [meta, blob] = await Promise.all([this.loja.metaDoVideo(id), this.loja.video(id)]);
+    if (!meta || !blob || minha !== this.geracao) return null;
+    const pronto = await this.preparar(blob);
+    if (minha !== this.geracao) return null;
+    this.url = this.urls.criar(pronto);
+    return { url: this.url, meta };
   }
 
   /** Revoga a URL (se havia) e descarta um `abrir` em andamento. Pode ser chamado à vontade. */
