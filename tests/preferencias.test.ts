@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { LIMITES_TIMER, apagarRelatoriosDeDesempenho, guardarRelatorioDeDesempenho, laboratorioPadrao, lerLaboratorio, lerRelatoriosDeDesempenho, salvarLaboratorio, lerAvisoVideoVisto, lerOverlay, lerRegistro, registroPadrao, salvarAvisoVideoVisto, salvarRegistro, overlayPadrao, salvarOverlay, ajustesPadrao, lerAjustes, lerAvisoVozVisto, lerTimer, salvarAjustes, salvarAvisoVozVisto, salvarTimer, timerPadrao } from "../src/lib/preferencias";
+import { LIMITES_TIMER, apagarRelatoriosDeDesempenho, guardarRelatorioDeDesempenho, laboratorioPadrao, lerLaboratorio, lerRelatoriosDeDesempenho, salvarLaboratorio, lerAvisoVideoVisto, lerOverlay, lerRegistro, registroPadrao, salvarAvisoVideoVisto, salvarRegistro, overlayPadrao, salvarOverlay, ajustesPadrao, lerAjustes, lerAvisoVozVisto, lerTimer, salvarAjustes, salvarAvisoVozVisto, salvarTimer, timerPadrao, lerAvisoEnquadrarVisto, salvarAvisoEnquadrarVisto, lerPrimeiroStandbyFeito, salvarPrimeiroStandbyFeito, lerLimpezaDeOrfaos, salvarLimpezaDeOrfaos } from "../src/lib/preferencias";
 
 // localStorage simples, em memória.
 let mem: Record<string, string>;
@@ -213,5 +213,64 @@ describe("relatórios de desempenho guardados (diag.desempenho)", () => {
     mem["diag.desempenho"] = "###";
     expect(lerRelatoriosDeDesempenho()).toEqual([]);
     expect(guardarRelatorioDeDesempenho(rel("2026-11-24T10:00:00Z"))).toHaveLength(1);
+  });
+  it("grava a lista como JSON na chave diag.desempenho; apagar grava a lista vazia", () => {
+    guardarRelatorioDeDesempenho(rel("2026-11-24T10:00:00Z"));
+    expect(mem["diag.desempenho"]).toBe(JSON.stringify([rel("2026-11-24T10:00:00Z")]));
+    apagarRelatoriosDeDesempenho();
+    expect(mem["diag.desempenho"]).toBe("[]");
+  });
+});
+
+describe("caracterização: o que vai ao armazenamento (chaves e JSON)", () => {
+  it("avisos de uma vez só: falso até salvar; grava { visto | feito: true } na chave de cada um", () => {
+    const pares = [
+      [lerAvisoVozVisto, salvarAvisoVozVisto, "prefs.avisoVozVisto", '{"visto":true}'],
+      [lerAvisoVideoVisto, salvarAvisoVideoVisto, "prefs.avisoVideoVisto", '{"visto":true}'],
+      [lerAvisoEnquadrarVisto, salvarAvisoEnquadrarVisto, "prefs.avisoEnquadrarVisto", '{"visto":true}'],
+      [lerPrimeiroStandbyFeito, salvarPrimeiroStandbyFeito, "prefs.primeiroStandbyFeito", '{"feito":true}'],
+    ] as const;
+    for (const [ler, salvar, chave, json] of pares) {
+      expect(ler(), chave).toBe(false);
+      salvar();
+      expect(mem[chave], chave).toBe(json);
+      expect(ler(), chave).toBe(true);
+      mem[chave] = JSON.stringify({ visto: "sim", feito: 1 });
+      expect(ler(), chave).toBe(false);
+    }
+  });
+  it("a limpeza de órfãos: só com os três números; grava o objeto como veio", () => {
+    expect(lerLimpezaDeOrfaos()).toBeNull();
+    salvarLimpezaDeOrfaos({ n: 2, bytes: 1024, quando: 5 });
+    expect(mem["prefs.videoOrfaos"]).toBe('{"n":2,"bytes":1024,"quando":5}');
+    expect(lerLimpezaDeOrfaos()).toEqual({ n: 2, bytes: 1024, quando: 5 });
+    mem["prefs.videoOrfaos"] = JSON.stringify({ n: 2, bytes: "1", quando: 5 });
+    expect(lerLimpezaDeOrfaos()).toBeNull();
+  });
+  it("o laboratório: booleanos e a taxa válidos entram; o resto vale o padrão; grava o objeto", () => {
+    mem["prefs.laboratorio"] = JSON.stringify({ overlayAoVivo: false, taxaHz: 10, gravarVideo: "não", modoLeveComPrevia: true, extra: 1 });
+    expect(lerLaboratorio()).toEqual({ ...laboratorioPadrao(), overlayAoVivo: false, taxaHz: 10, modoLeveComPrevia: true });
+    mem["prefs.laboratorio"] = JSON.stringify({ taxaHz: 45 });
+    expect(lerLaboratorio().taxaHz).toBe(30);
+    mem["prefs.laboratorio"] = "[1]";
+    expect(lerLaboratorio()).toEqual(laboratorioPadrao());
+    salvarLaboratorio(laboratorioPadrao());
+    expect(mem["prefs.laboratorio"]).toBe(JSON.stringify(laboratorioPadrao()));
+  });
+  it("o armazenamento que lança: ler vale o padrão e salvar não quebra", () => {
+    vi.stubGlobal("localStorage", {
+      getItem: () => {
+        throw new Error("x");
+      },
+      setItem: () => {
+        throw new Error("y");
+      },
+    });
+    expect(lerTimer()).toEqual(timerPadrao());
+    expect(lerAvisoVozVisto()).toBe(false);
+    expect(lerRelatoriosDeDesempenho()).toEqual([]);
+    expect(() => salvarAvisoVozVisto()).not.toThrow();
+    expect(() => salvarLaboratorio(laboratorioPadrao())).not.toThrow();
+    expect(() => apagarRelatoriosDeDesempenho()).not.toThrow();
   });
 });
