@@ -54,6 +54,7 @@ Em casa (sons) antes do estande: 3 palmas espaçadas de cerca de 1 s no lugar de
 | 1.9 | Armar sem a notificação visível (negue a permissão de notificações nos Ajustes do Android, **só se for fácil**) e bloquear | O serviço roda, mas a notificação e o botão "Parar" não aparecem; a escuta funciona? **(conferir)** | | | |
 | 1.10 | Escuta longa: armar e deixar 3 min com a tela bloqueada (sons a cada 30 s) | Todos os sons marcados; anote bateria antes/depois e se o aparelho esquentou | | | |
 | 1.11 | **Sem** serviço: Cronômetro (**Começar**), bloquear a tela 30 s, voltar | Anotar se a gravação seguiu ouvindo ou parou (compara o motor do serviço com o da gravação) | | | |
+| 1.12 | Vídeo: gravar 60 s em 720p30 com bateria baixa e exportar o relatório do Diagnóstico de desempenho | Roteiro e critérios em [`medicoes-desempenho.md`](medicoes-desempenho.md); anote bateria, economia de energia e o fps entregue na fase "correndo" | | | |
 
 Se 1.2 ou 1.3 falharem (disparos faltando, tempo errado ou app armado mudo), **pare o roteiro e me avise**: é o resultado que decide o desenho do serviço (`ServicoAudio`, `onPause` da WebView; Fase 5B). Anote em que momento a captura parou (marque a hora e o que apareceu na tela).
 

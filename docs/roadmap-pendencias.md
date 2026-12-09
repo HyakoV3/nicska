@@ -100,11 +100,11 @@ Tudo o que é ideia (fala, V4, restos do vídeo, editar tentativa, nota S/A/B/C/
 
 Detalhes e confirmação item a item em [`roadmap-ideas.md`](roadmap-ideas.md) (L-01 a L-05). Ordem: L-04, L-01, L-02, L-03.
 
-- [ ] [C] **L-04** escrever `docs/medicoes-desempenho.md` (cenários de vídeo; relatório do Laboratório + adb) e um item de vídeo no roteiro de campo.
+- [x] [C] **L-04** (feito) escrever `docs/medicoes-desempenho.md` (cenários de vídeo; relatório do Laboratório + adb) e um item de vídeo no roteiro de campo.
 - [ ] [C] **L-01** modo leve: preferência, cartão em Ajustes, preset (overlay ao vivo essencial e `taxaHz` 10), sugestão por RAM, campo no relatório, testes.
 - [ ] [C] + [R] **L-02** prévia sem imagem na corrida (experimental): implementar atrás de chave do Laboratório; **[R]** medir no aparelho com bateria baixa antes de adotar.
 - [ ] [C] **L-03** memória no relatório (versão mínima).
-- [ ] [C] **L-05** `$state.raw` em `DetalhePercurso.svelte`.
+- [x] [C] **L-05** (feito) `$state.raw` em `DetalhePercurso.svelte`.
 - [ ] [R] Decidir se o modo leve entra no padrão ou só como sugestão, depois de L-04 medir o ganho.
 
 ## 9. Decisões do mantenedor (registro)
