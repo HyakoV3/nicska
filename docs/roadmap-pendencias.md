@@ -115,7 +115,8 @@ Detalhes e confirmação item a item em [`roadmap-ideas.md`](roadmap-ideas.md) (
 
 Plano completo em [`plano-qualidade-tezcat.md`](plano-qualidade-tezcat.md) (fases Q0 a Q8). Metas: 0 FAIL nos três escopos, metade ou menos dos WARN, e duplicação abaixo de 1% (CSS e marcação) e abaixo de 0,5% (JS/TS). **Só começa depois** das PRs de modo leve, medição de vídeo e `analisar-tentativas.py`.
 
-- [ ] [C] Q0 a Q8, uma PR por fase, com o Tezcat reexecutado e a contagem no corpo da PR.
+- [x] [C] Q0 a Q8 (feitas, 2026-12-09): 0 FAIL nos três escopos, WARN 255 para 116 (Svelte/TS) e 15 para 6 (Kotlin), duplicação 0% nas três famílias. Falta [R] conferir no aparelho (ver o plano).
+- [ ] [R] Decidir o `--baseline-write` e o passo `tzt --fail-on fail` no CI.
 
 ## 8f. Auditoria de vídeo, desempenho, memória e energia: rodada 1 (2026-12-08)
 

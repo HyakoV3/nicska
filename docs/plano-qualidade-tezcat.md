@@ -65,5 +65,21 @@ Regra de ouro: **refatoração sem mudar comportamento**. Cada fase é uma PR pr
 
 ## Andamento
 
-- [ ] Q0 · [ ] Q1 · [ ] Q2 · [ ] Q3 · [ ] Q4 · [ ] Q5 · [ ] Q6 · [ ] Q7 · [ ] Q8
-- Medição de partida: Svelte/TS 23 FAIL / 255 WARN, nota 97,7; Kotlin 1 FAIL / 15 WARN, nota 95,7; Rust 0 / 0, nota 100. Duplicação: CSS 18,4%, marcação 3,5%, JS/TS 0,88%.
+**Metas atingidas em 2026-12-09** (main `21db4d1`, cópia limpa do commit, `tzt` strict com `--dup --dup-profile strict --no-baseline`):
+
+| Medida | Partida (2026-12-08) | Agora | Meta |
+|---|---|---|---|
+| FAIL, Svelte e TS | 23 | **0** | 0 |
+| FAIL, Kotlin | 1 | **0** | 0 |
+| FAIL, Rust | 0 | 0 | 0 |
+| WARN, Svelte e TS | 255 | **116** (−55%) | 127 ou menos |
+| WARN, Kotlin | 15 | **6** (−60%) | 7 ou menos |
+| Duplicação CSS | 18,4% | **0,0%** | abaixo de 1% |
+| Duplicação marcação | 3,5% | **0,0%** | abaixo de 1% |
+| Duplicação JS/TS | 0,88% | **0,0%** | abaixo de 0,5% |
+| Duplicação Rust e Kotlin | 0% | 0% | 0% |
+
+- [x] Q0 (#52) · [x] Q1 (#65) · [x] Q2 (#59) · [x] Q3 (#68, #71) · [x] Q4 (#57, #61, #63, #66) · [x] Q5 (#56) · [x] Q6 (#53, #58, #60, #62, #64) · [x] Q7 (#54) · [x] Q8 (#67, #70, #72)
+- Notas: a refatoração do `gravadorDeVideo.ts` (SRP) entrou antes, junto das PRs da Q6; o que sobra de WARN são sobretudo contratos públicos de 3 parâmetros (mudar a assinatura obrigaria a mexer nos chamadores sem ganho), avisos de "10 métodos" por 1 ou 2 métodos acima do aviso e 3 WARN do `buildSrc` (gerado pelo Tauri). Duas supressões inline com motivo escrito (`ProxyHandler.set`, `EventTarget.addEventListener`: a plataforma impõe a assinatura).
+- **Falta (não é do plano, depende de aparelho):** conferir no aparelho o que as refatorações tocam em câmera, áudio e vídeo (exportação, escuta com a tela bloqueada, notificação do serviço, Voltar do Android, troca de tema do sistema com o app aberto), listado no corpo de cada PR.
+- **Próximo:** `tzt --baseline-write` para congelar o que sobrou e um passo no CI `tzt . --fail-on fail` (decidir com o mantenedor) para a dívida não voltar.
