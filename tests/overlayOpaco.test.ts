@@ -11,7 +11,8 @@ import type { DadosDoOverlay } from "../src/lib/video/overlay";
 // A4: no modo leve e na adaptação à energia, o overlay AO VIVO tem caixas opacas (sem a mistura translúcida com a câmera por baixo). A Revisão (que não
 // passa `opaco`) fica com a mesma marcação e o mesmo CSS de antes; a exportação desenha no canvas (overlayCanvas.ts, presa em overlayCaracterizacao.test.ts).
 
-const limpar = (html: string) => html.replace(/<!--[^]*?-->/g, "").replace(/\s*svelte-[a-z0-9]+/g, "");
+// Só tira o hash de escopo do Svelte; os marcadores de comentário do SSR são os mesmos nas duas renderizações e ficam.
+const limpar = (html: string) => html.replace(/\s*svelte-[a-z0-9]+/g, "");
 const dados: DadosDoOverlay = { zeroNoVideoS: 2, disparosMs: [1200, 1500], atirador: { id: "a1", nome: "Maria" }, percurso: "El Presidente", data: "2026-11-23T12:00:00Z" };
 const raiz = (html: string) => limpar(html).match(/<div class="([^"]*)" aria-hidden="true">/)?.[1].trim().split(/\s+/);
 
