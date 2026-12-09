@@ -40,6 +40,7 @@ jobs:
           python3 tools/contraste.py
           # a ferramenta de análise da calibração (Etapa 1) só usa a biblioteca padrão; os testes geram WAVs sintéticos
           python3 tools/test_analisar_tentativas.py
+          python3 tools/test_analisar_tentativas_saida.py
           # o bump de versão e a lista de mudanças do CHANGELOG
           python3 tools/test_bump.py
           python3 tools/test_mudancas.py

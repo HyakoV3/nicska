@@ -46,14 +46,21 @@ python3 tools/analisar-tentativas.py *.ogg --json backup.json
 python3 tools/analisar-tentativas.py *.wav --gabarito gabarito.csv --tolerancia-ms 20
 # os testes (WAVs sintéticos gerados na hora; rodam no CI)
 python3 tools/test_analisar_tentativas.py
+python3 tools/test_analisar_tentativas_saida.py   # a saída inteira (texto, JSON, códigos de saída), byte a byte
 ```
+
+`tools/analisar-tentativas.py` é só a linha de comando; o código mora ao lado, em `tools/tentativas_*.py` (`sinal`: constantes e Goertzel;
+`detector`, `envelope` e `tom`: a cópia do detector; `wav`: leitura do áudio; `medidas` e `disparos`: o apito e cada tiro; `referencia`: gabarito,
+documento do app e casamento; `analise`: o relatório de uma tentativa; `texto`: o relatório em texto). A saída esperada de
+`test_analisar_tentativas_saida.py` fica em `tools/test_analisar_tentativas_saida.json`; só regrave (`--regravar`) quando a saída mudar de
+propósito, revisando o diff.
 
 O `gabarito.csv` tem `arquivo;disparos_s` (ex.: `tentativa-01.wav;1,48 1,73 1,98`). A referência é o gabarito do arquivo, se houver; senão os
 `disparos_ms` da tentativa casada no JSON (o que o app guardou, já com as edições da revisão); senão nenhuma. O casamento pelo SHA-256 só funciona
 com o arquivo **exatamente** como o app o enviou (o `audio_sha256` é dos bytes do Opus guardado); um WAV convertido dele não casa, e aí vale o gabarito.
 O JSON sozinho, sem áudio, dá só o resumo do que foi guardado (contagem, splits, menor split).
 
-O detector da ferramenta é uma cópia em Python de `src/lib/detector.ts`, com as mesmas constantes e os mesmos padrões (sensibilidade 0,6, tempo morto
+O detector da ferramenta é uma cópia em Python de `src/lib/detector.ts` (em `tools/tentativas_detector.py`), com as mesmas constantes e os mesmos padrões (sensibilidade 0,6, tempo morto
 60 ms, apito em 2700 Hz de `src/lib/apitoSom.ts`). `tools/test_analisar_tentativas.py` lê as constantes do TypeScript e falha se divergirem: mudou o
 detector, muda a cópia. Conferido em 2026-12-08: nos dois vídeos de treino acima e num sinal sintético, a cópia dá **as mesmas amostras** de apito e
 de disparo que o `analisar()` do TypeScript.
