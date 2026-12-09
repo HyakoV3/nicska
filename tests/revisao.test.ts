@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { analisar, Detector } from "../src/lib/detector";
+import { analisar, Detector, type Evento } from "../src/lib/detector";
 import { FaseDeEscuta } from "../src/lib/timerFase";
 import { apagarDisparo, decimarEnvelope, disparoPerto, edicaoDe, envelopeParaTela, foiEditada, inserirDisparo, instanteNaLinha, janelaDaLinha, posicaoNaLinha, reprocessar } from "../src/lib/revisao";
 import { resumir } from "../src/lib/tentativa";
@@ -13,7 +13,7 @@ function ruidoFixo(semente = 1) {
   };
 }
 /** Apito em `apito` s e tiros nos instantes `tiros` (s). */
-function sinal(duracao: number, apito: number | null, tiros: number[]) {
+function sinal(duracao: number, { apito, tiros }: { apito: number | null; tiros: number[] }) {
   const x = new Float32Array(Math.round(duracao * SR));
   const r = ruidoFixo(5);
   for (let i = 0; i < x.length; i++) x[i] = 0.004 * r();
@@ -64,7 +64,7 @@ describe("apagar e inserir disparos", () => {
 });
 
 describe("reprocessar", () => {
-  const x = sinal(8, 1.0, [3.0, 3.25, 3.5, 5.0]);
+  const x = sinal(8, { apito: 1.0, tiros: [3.0, 3.25, 3.5, 5.0] });
 
   it("com os mesmos ajustes dá o mesmo resultado da escuta ao vivo (a mesma análise)", () => {
     const ao_vivo = analisar(x, SR);
@@ -77,13 +77,13 @@ describe("reprocessar", () => {
   });
 
   it("outros ajustes mudam o resultado: sensibilidade baixa perde o tiro fraco", () => {
-    const fraco = sinal(6, 1.0, [3.0]);
+    const fraco = sinal(6, { apito: 1.0, tiros: [3.0] });
     for (let i = Math.round(4.0 * SR); i < Math.round(4.0 * SR) + 4800; i++) fraco[i] += 0.12 * 2 * (((i * 2654435761) >>> 0) / 0xffffffff - 0.5);
     expect(reprocessar({ amostras: fraco, taxa: SR }, { opcoes: { sensibilidade: 0.95 }, zeroEstimadoS: null })!.disparosMs.length).toBeGreaterThan(reprocessar({ amostras: fraco, taxa: SR }, { opcoes: { sensibilidade: 0.2 }, zeroEstimadoS: null })!.disparosMs.length);
   });
 
   it("sem apito no áudio usa o zero estimado (e marca 'estimado'); sem ele, devolve null", () => {
-    const sem = sinal(6, null, [3.0]);
+    const sem = sinal(6, { apito: null, tiros: [3.0] });
     expect(reprocessar({ amostras: sem, taxa: SR }, { opcoes: {}, zeroEstimadoS: null })).toBeNull();
     const r = reprocessar({ amostras: sem, taxa: SR }, { opcoes: {}, zeroEstimadoS: 1.0 })!;
     expect(r.inicio).toBe("estimado");
@@ -91,14 +91,14 @@ describe("reprocessar", () => {
   });
 
   it("disparos antes do apito são descartados", () => {
-    const x2 = sinal(8, 2.0, [0.8, 4.0]);
+    const x2 = sinal(8, { apito: 2.0, tiros: [0.8, 4.0] });
     expect(reprocessar({ amostras: x2, taxa: SR }, { opcoes: {}, zeroEstimadoS: null })!.disparosMs).toHaveLength(1);
   });
 });
 
 describe("reprocessar repete o ao vivo (CONS-024)", () => {
   /** Um tom de 2700 Hz espúrio em 0,4 s (voz, timer da baia vizinha) antes do apito verdadeiro em 2,0 s. */
-  const x = sinal(8, 2.0, [4.0, 4.3]);
+  const x = sinal(8, { apito: 2.0, tiros: [4.0, 4.3] });
   for (let i = 0; i < SR / 2; i++) x[Math.round(0.4 * SR) + i] += 0.5 * Math.min(1, i / 96) * Math.sin((2 * Math.PI * 2700 * i) / SR);
 
   /** O ao vivo: o detector em blocos de 128 + a fase de escuta do Timer, com o apito agendado para 2,0 s. */
@@ -106,17 +106,18 @@ describe("reprocessar repete o ao vivo (CONS-024)", () => {
     const d = new Detector(SR, { esperarApito: !fone });
     const fase = new FaseDeEscuta();
     fase.definirApito(2.0, 0);
-    let zero: number | null = null;
+    const estado: { zero: number | null } = { zero: null };
+    const reagir = (e: Evento) => {
+      const a = fase.classificar({ tipo: e.tipo, tempo: e.amostra / SR }, estado.zero === null ? "atraso" : "escutando");
+      if (a?.acao === "reabrir") d.reabrirApito();
+      if (a?.acao === "comecar") estado.zero = a.tempo;
+    };
     const bloco = new Float32Array(128);
     for (let i = 0; i + 128 <= x.length; i += 128) {
       bloco.set(x.subarray(i, i + 128));
-      for (const e of d.processar(bloco)) {
-        const a = fase.classificar({ tipo: e.tipo, tempo: e.amostra / SR }, zero === null ? "atraso" : "escutando");
-        if (a?.acao === "reabrir") d.reabrirApito();
-        if (a?.acao === "comecar") zero = a.tempo;
-      }
+      d.processar(bloco).forEach(reagir);
     }
-    return zero;
+    return estado.zero;
   }
 
   it("o ao vivo descarta o tom espúrio e o reprocesso atual (sem janela) o aceitaria como apito", () => {
@@ -192,16 +193,18 @@ describe("linha do tempo", () => {
   });
 });
 
-// Equivalência da refatoração (trilha 8B): a implementação de ANTES (assinatura posicional) como referência; o resultado com as mesmas opções tem de ser idêntico.
+// Equivalência da refatoração (trilha 8B): a implementação de ANTES (o mesmo corpo de então; só a entrada vem agrupada) como referência; o resultado com as mesmas
+// opções tem de ser idêntico.
 describe("equivalência com a implementação anterior", () => {
-  const antigoReprocessar = (amostras: ArrayLike<number>, taxa: number, opcoes: Parameters<typeof analisar>[2], zeroEstimadoS: number | null) => {
+  type Gravacao = { amostras: ArrayLike<number>; taxa: number };
+  const antigoReprocessar = ({ amostras, taxa }: Gravacao, { opcoes, zeroEstimadoS }: { opcoes: Parameters<typeof analisar>[2]; zeroEstimadoS: number | null }) => {
     const r = analisar(amostras, taxa, opcoes);
     const zeroS = r.apito !== null ? r.apito / taxa : zeroEstimadoS;
     if (zeroS === null) return null;
     const disparosMs = r.disparos.map((a) => Math.round((a / taxa - zeroS) * 1000)).filter((ms) => ms >= 0);
     return { inicio: r.apito !== null ? "detectado" : "estimado", zeroS, disparosMs };
   };
-  const antigoEnvelope = (amostras: ArrayLike<number>, taxa: number, pps = 200) => {
+  const antigoEnvelope = ({ amostras, taxa }: Gravacao, pps = 200) => {
     const fatia = Math.max(1, Math.round(taxa / pps));
     const out = new Float32Array(Math.ceil(amostras.length / fatia));
     for (let p = 0; p < out.length; p++) {
@@ -212,24 +215,24 @@ describe("equivalência com a implementação anterior", () => {
     return out;
   };
   const casos: [string, Float32Array, number | null][] = [
-    ["com apito e 4 tiros", sinal(8, 1.0, [3.0, 3.25, 3.5, 5.0]), null],
-    ["sem apito, zero estimado", sinal(6, null, [3.0]), 1.0],
-    ["sem apito e sem zero", sinal(6, null, [3.0]), null],
-    ["tiro antes do apito", sinal(8, 2.0, [0.8, 4.0]), null],
+    ["com apito e 4 tiros", sinal(8, { apito: 1.0, tiros: [3.0, 3.25, 3.5, 5.0] }), null],
+    ["sem apito, zero estimado", sinal(6, { apito: null, tiros: [3.0] }), 1.0],
+    ["sem apito e sem zero", sinal(6, { apito: null, tiros: [3.0] }), null],
+    ["tiro antes do apito", sinal(8, { apito: 2.0, tiros: [0.8, 4.0] }), null],
   ];
   for (const [nome, x, zero] of casos) {
     for (const opcoes of [{}, { sensibilidade: 0.95 }, { sensibilidade: 0.2, tempoMortoMs: 120 }]) {
       it(`reprocessar: ${nome} ${JSON.stringify(opcoes)}`, () => {
-        expect(reprocessar({ amostras: x, taxa: SR }, { opcoes, zeroEstimadoS: zero })).toEqual(antigoReprocessar(x, SR, opcoes, zero));
+        expect(reprocessar({ amostras: x, taxa: SR }, { opcoes, zeroEstimadoS: zero })).toEqual(antigoReprocessar({ amostras: x, taxa: SR }, { opcoes, zeroEstimadoS: zero }));
       });
     }
     it(`envelopeParaTela: ${nome}`, () => {
-      expect(Array.from(envelopeParaTela({ amostras: x, taxa: SR }))).toEqual(Array.from(antigoEnvelope(x, SR)));
-      expect(Array.from(envelopeParaTela({ amostras: x, taxa: SR }, 50))).toEqual(Array.from(antigoEnvelope(x, SR, 50)));
+      expect(Array.from(envelopeParaTela({ amostras: x, taxa: SR }))).toEqual(Array.from(antigoEnvelope({ amostras: x, taxa: SR })));
+      expect(Array.from(envelopeParaTela({ amostras: x, taxa: SR }, 50))).toEqual(Array.from(antigoEnvelope({ amostras: x, taxa: SR }, 50)));
     });
   }
   it("reprocessar sem `opcoes` é o mesmo que `{}`", () => {
-    const x = sinal(8, 1.0, [3.0, 3.25]);
+    const x = sinal(8, { apito: 1.0, tiros: [3.0, 3.25] });
     expect(reprocessar({ amostras: x, taxa: SR }, { zeroEstimadoS: null })).toEqual(reprocessar({ amostras: x, taxa: SR }, { opcoes: {}, zeroEstimadoS: null }));
   });
   it("disparoPerto: em empate vale o último, como antes", () => {

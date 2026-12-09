@@ -11,6 +11,7 @@ class Alvo extends EventTarget {
   constructor(private readonly nome: string) {
     super();
   }
+  // tezcat:ignore Clean/Params assinatura imposta pelo EventTarget.addEventListener do DOM (tipo, ouvinte, opções)
   override addEventListener(tipo: string, f: EventListenerOrEventListenerObject | null, o?: AddEventListenerOptions | boolean): void {
     anota(this.nome, "add", tipo, typeof o === "object" ? !!o.once : false);
     super.addEventListener(tipo, f, o);

@@ -13,31 +13,40 @@ function ruidoFixo(semente = 1) {
   };
 }
 
-type Som = { t: number; tipo: "tiro" | "apito"; nivel?: number };
+type Som = { t: number; tipo: "tiro" | "apito"; nivel?: number; hz?: number };
+/** A gravação: duração (s) e amplitude do ruído de fundo. */
+type Cena = { duracao: number; fundo?: number };
+
+/** Tiro: estouro (decai em ~15 ms) + cauda de eco (decai em ~250 ms, bem mais baixa), com ruído próprio. */
+function somarTiro(x: Float32Array, s: Som): void {
+  const ini = amostras(s.t);
+  const nivel = s.nivel ?? 0.7;
+  const rr = ruidoFixo(Math.round(s.t * 1000) + 3);
+  for (let i = 0; i < amostras(1.0) && ini + i < x.length; i++) {
+    const t = i / SR;
+    const env = nivel * Math.exp(-t / 0.015) + 0.12 * nivel * Math.exp(-t / 0.25);
+    x[ini + i] += env * 2 * rr();
+  }
+}
+
+/** Apito: tom de 0,5 s (2700 Hz se o som não disser outro) com subida de 2 ms. */
+function somarApito(x: Float32Array, s: Som): void {
+  const ini = amostras(s.t);
+  const nivel = s.nivel ?? 0.7;
+  const hz = s.hz ?? 2700;
+  for (let i = 0; i < amostras(0.5) && ini + i < x.length; i++) {
+    const rampa = Math.min(1, i / amostras(0.002));
+    x[ini + i] += nivel * rampa * Math.sin((2 * Math.PI * hz * i) / SR);
+  }
+}
 
 /** Sinal sintético: ruído de fundo, tiros (estouro de ruído que sobe de uma vez e decai com cauda) e apito (tom). */
-function sinal(duracao: number, sons: Som[], fundo = 0.002, hz = 2700) {
-  const x = new Float32Array(amostras(duracao));
+function sinal(cena: Cena, sons: Som[]) {
+  const x = new Float32Array(amostras(cena.duracao));
+  const fundo = cena.fundo ?? 0.002;
   const r = ruidoFixo(7);
   for (let i = 0; i < x.length; i++) x[i] = fundo * 2 * r();
-  for (const s of sons) {
-    const ini = amostras(s.t);
-    const nivel = s.nivel ?? 0.7;
-    if (s.tipo === "tiro") {
-      const rr = ruidoFixo(Math.round(s.t * 1000) + 3);
-      for (let i = 0; i < amostras(1.0) && ini + i < x.length; i++) {
-        const t = i / SR;
-        // estouro (decai em ~15 ms) + cauda de eco (decai em ~250 ms, bem mais baixa)
-        const env = nivel * Math.exp(-t / 0.015) + 0.12 * nivel * Math.exp(-t / 0.25);
-        x[ini + i] += env * 2 * rr();
-      }
-    } else {
-      for (let i = 0; i < amostras(0.5) && ini + i < x.length; i++) {
-        const rampa = Math.min(1, i / amostras(0.002));
-        x[ini + i] += nivel * rampa * Math.sin((2 * Math.PI * hz * i) / SR);
-      }
-    }
-  }
+  for (const s of sons) (s.tipo === "tiro" ? somarTiro : somarApito)(x, s);
   return x;
 }
 
@@ -58,45 +67,45 @@ describe("fracaoDeTom", () => {
 describe("detectarDisparos", () => {
   it("cada disparo a ±1 ms do instante real", () => {
     const reais = [1.0, 1.5, 2.1, 3.0];
-    const x = sinal(5, reais.map((t) => ({ t, tipo: "tiro" })));
+    const x = sinal({ duracao: 5 }, reais.map((t) => ({ t, tipo: "tiro" })));
     const d = detectarDisparos(x, SR);
     expect(d).toHaveLength(reais.length);
     d.forEach((a, k) => expect(Math.abs(emSeg(a) - reais[k])).toBeLessThanOrEqual(0.001));
   });
 
   it("dois disparos a 100 ms contam como dois", () => {
-    const x = sinal(3, [{ t: 1.0, tipo: "tiro" }, { t: 1.1, tipo: "tiro" }]);
+    const x = sinal({ duracao: 3 }, [{ t: 1.0, tipo: "tiro" }, { t: 1.1, tipo: "tiro" }]);
     expect(detectarDisparos(x, SR)).toHaveLength(2);
   });
 
   it("splits rápidos de 120 ms sobre a cauda do tiro anterior contam todos", () => {
     const reais = [1.0, 1.12, 1.24, 1.36, 1.48, 1.6];
-    const x = sinal(4, reais.map((t) => ({ t, tipo: "tiro" })));
+    const x = sinal({ duracao: 4 }, reais.map((t) => ({ t, tipo: "tiro" })));
     expect(detectarDisparos(x, SR)).toHaveLength(6);
   });
 
   it("o eco 30 ms depois (mais baixo) não conta", () => {
-    const x = sinal(3, [{ t: 1.0, tipo: "tiro" }, { t: 1.03, tipo: "tiro", nivel: 0.25 }]);
+    const x = sinal({ duracao: 3 }, [{ t: 1.0, tipo: "tiro" }, { t: 1.03, tipo: "tiro", nivel: 0.25 }]);
     expect(detectarDisparos(x, SR)).toHaveLength(1);
   });
 
   it("a cauda longa e o ruído dentro dela não viram disparos", () => {
-    const x = sinal(4, [{ t: 1.0, tipo: "tiro", nivel: 0.9 }]);
+    const x = sinal({ duracao: 4 }, [{ t: 1.0, tipo: "tiro", nivel: 0.9 }]);
     expect(detectarDisparos(x, SR)).toHaveLength(1);
   });
 
   it("ruído de fundo constante sem tiros: nenhum disparo", () => {
-    const x = sinal(5, [], 0.02);
+    const x = sinal({ duracao: 5, fundo: 0.02 }, []);
     expect(detectarDisparos(x, SR)).toEqual([]);
   });
 
   it("tiro com ruído de fundo forte (0,03) ainda é achado", () => {
-    const x = sinal(4, [{ t: 1.0, tipo: "tiro" }, { t: 2.0, tipo: "tiro" }], 0.03);
+    const x = sinal({ duracao: 4, fundo: 0.03 }, [{ t: 1.0, tipo: "tiro" }, { t: 2.0, tipo: "tiro" }]);
     expect(detectarDisparos(x, SR)).toHaveLength(2);
   });
 
   it("a sensibilidade muda o piso: tiro fraco só conta com sensibilidade alta", () => {
-    const x = sinal(3, [{ t: 1.0, tipo: "tiro", nivel: 0.06 }]);
+    const x = sinal({ duracao: 3 }, [{ t: 1.0, tipo: "tiro", nivel: 0.06 }]);
     expect(detectarDisparos(x, SR, { sensibilidade: 0.2 })).toHaveLength(0);
     expect(detectarDisparos(x, SR, { sensibilidade: 0.95 })).toHaveLength(1);
     expect(pisoDeNivel(0.6)).toBeCloseTo(0.05, 5);
@@ -107,7 +116,7 @@ describe("detectarDisparos", () => {
 describe("detectarApito", () => {
   it("acha o início do apito a ±2 ms, com e sem ruído", () => {
     for (const fundo of [0.002, 0.03]) {
-      const x = sinal(3, [{ t: 1.0, tipo: "apito", nivel: 0.5 }], fundo);
+      const x = sinal({ duracao: 3, fundo }, [{ t: 1.0, tipo: "apito", nivel: 0.5 }]);
       const a = detectarApito(x, SR);
       expect(a, `fundo ${fundo}`).not.toBeNull();
       expect(Math.abs(emSeg(a!) - 1.0)).toBeLessThanOrEqual(0.002);
@@ -115,14 +124,14 @@ describe("detectarApito", () => {
   });
 
   it("apito fraco, que sobe devagar, é achado pelo tom", () => {
-    const x = sinal(3, [{ t: 1.0, tipo: "apito", nivel: 0.03 }]);
+    const x = sinal({ duracao: 3 }, [{ t: 1.0, tipo: "apito", nivel: 0.03 }]);
     const a = detectarApito(x, SR, { sensibilidade: 0.1 });
     expect(a).not.toBeNull();
     expect(Math.abs(emSeg(a!) - 1.0)).toBeLessThanOrEqual(0.01);
   });
 
   it("o apito não conta como disparo, e o tiro não conta como apito", () => {
-    const x = sinal(5, [{ t: 1.0, tipo: "apito", nivel: 0.5 }, { t: 2.5, tipo: "tiro" }, { t: 3.2, tipo: "tiro" }]);
+    const x = sinal({ duracao: 5 }, [{ t: 1.0, tipo: "apito", nivel: 0.5 }, { t: 2.5, tipo: "tiro" }, { t: 3.2, tipo: "tiro" }]);
     const r = analisar(x, SR);
     expect(r.apito).not.toBeNull();
     expect(r.disparos).toHaveLength(2);
@@ -130,19 +139,19 @@ describe("detectarApito", () => {
   });
 
   it("apito ausente: devolve null", () => {
-    const x = sinal(3, [{ t: 1.0, tipo: "tiro" }]);
+    const x = sinal({ duracao: 3 }, [{ t: 1.0, tipo: "tiro" }]);
     expect(detectarApito(x, SR)).toBeNull();
   });
 
   it("outro tom (1000 Hz) não é o apito", () => {
-    const x = sinal(3, [{ t: 1.0, tipo: "apito", nivel: 0.5 }], 0.002, 1000);
+    const x = sinal({ duracao: 3 }, [{ t: 1.0, tipo: "apito", nivel: 0.5, hz: 1000 }]);
     expect(detectarApito(x, SR)).toBeNull();
   });
 });
 
 describe("Detector incremental e tempos", () => {
   it("em blocos de qualquer tamanho dá o mesmo que de uma vez", () => {
-    const x = sinal(5, [{ t: 1.0, tipo: "apito", nivel: 0.5 }, { t: 2.2, tipo: "tiro" }, { t: 2.5, tipo: "tiro" }]);
+    const x = sinal({ duracao: 5 }, [{ t: 1.0, tipo: "apito", nivel: 0.5 }, { t: 2.2, tipo: "tiro" }, { t: 2.5, tipo: "tiro" }]);
     const inteiro = analisar(x, SR);
     const d = new Detector(SR);
     const ev = [];
@@ -157,7 +166,7 @@ describe("Detector incremental e tempos", () => {
   });
 
   it("temposEmMs: ms desde o apito, com início detectado", () => {
-    const x = sinal(5, [{ t: 1.0, tipo: "apito", nivel: 0.5 }, { t: 2.5, tipo: "tiro" }, { t: 2.75, tipo: "tiro" }]);
+    const x = sinal({ duracao: 5 }, [{ t: 1.0, tipo: "apito", nivel: 0.5 }, { t: 2.5, tipo: "tiro" }, { t: 2.75, tipo: "tiro" }]);
     const t = temposEmMs(analisar(x, SR), { taxa: SR })!;
     expect(t.inicio).toBe("detectado");
     expect(Math.abs(t.disparos_ms[0] - 1500)).toBeLessThanOrEqual(3);
@@ -165,7 +174,7 @@ describe("Detector incremental e tempos", () => {
   });
 
   it("sem apito usa o instante estimado e marca 'estimado'; sem nada, null", () => {
-    const x = sinal(4, [{ t: 2.0, tipo: "tiro" }]);
+    const x = sinal({ duracao: 4 }, [{ t: 2.0, tipo: "tiro" }]);
     const r = analisar(x, SR);
     expect(temposEmMs(r, { taxa: SR })).toBeNull();
     const t = temposEmMs(r, { taxa: SR, inicioEstimadoAmostra: amostras(1.0) })!;
@@ -176,7 +185,7 @@ describe("Detector incremental e tempos", () => {
 
 describe("reabrirApito", () => {
   const SR = 48000;
-  const tom = (inicioS: number, durS: number, total: number) => {
+  const tom = ({ inicioS, durS }: { inicioS: number; durS: number }, total: number) => {
     const x = new Float32Array(total);
     for (let i = Math.round(inicioS * SR); i < Math.round((inicioS + durS) * SR); i++) x[i] = 0.5 * Math.sin((2 * Math.PI * 2700 * i) / SR);
     return x;
@@ -189,8 +198,8 @@ describe("reabrirApito", () => {
 
   it("sem reabrir, o detector só diz apito uma vez; reabrindo, acha o seguinte", () => {
     const x = new Float32Array(SR * 4);
-    x.set(tom(0.5, 0.5, x.length).subarray(0, x.length));
-    const segundo = tom(2.5, 0.5, x.length);
+    x.set(tom({ inicioS: 0.5, durS: 0.5 }, x.length).subarray(0, x.length));
+    const segundo = tom({ inicioS: 2.5, durS: 0.5 }, x.length);
     for (let i = 0; i < x.length; i++) x[i] += segundo[i];
 
     const sem = new Detector(SR);
