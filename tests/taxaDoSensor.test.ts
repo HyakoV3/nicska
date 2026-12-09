@@ -2,21 +2,24 @@ import { describe, expect, it } from "vitest";
 import { MedidorDeTaxa, guardarTaxaDoSensor, intervaloDeclaradoMs, reiniciarTaxaDoSensor, taxaBaixa, ultimaTaxaDoSensor } from "../src/lib/taxaDoSensor";
 import { porcentagem } from "../src/lib/trilha";
 
-const alimentar = (m: MedidorDeTaxa, n: number, passoMs: number, t0 = 0, interval?: number) => {
+/** Uma série de amostras: `n` leituras a cada `passoMs`, a partir de `t0` (0), com o `interval` declarado pelo evento (nenhum). */
+type Serie = { n: number; passoMs: number; t0?: number; interval?: number };
+
+const alimentar = (m: MedidorDeTaxa, s: Serie) => {
   let r: number | null = null;
-  for (let i = 0; i < n; i++) r = m.amostra(t0 + i * passoMs, interval);
+  for (let i = 0; i < s.n; i++) r = m.amostra((s.t0 ?? 0) + i * s.passoMs, s.interval);
   return r;
 };
 
 describe("taxa do sensor de movimento", () => {
   it("mede pela diferença de timeStamp", () => {
-    expect(alimentar(new MedidorDeTaxa(), 20, 16.67)).toBe(60);
-    expect(alimentar(new MedidorDeTaxa(), 20, 20)).toBe(50);
-    expect(alimentar(new MedidorDeTaxa(), 20, 100)).toBe(10);
+    expect(alimentar(new MedidorDeTaxa(), { n: 20, passoMs: 16.67 })).toBe(60);
+    expect(alimentar(new MedidorDeTaxa(), { n: 20, passoMs: 20 })).toBe(50);
+    expect(alimentar(new MedidorDeTaxa(), { n: 20, passoMs: 100 })).toBe(10);
   });
   it("não dá taxa com poucos dados", () => {
     const m = new MedidorDeTaxa();
-    expect(alimentar(m, 3, 20)).toBeNull();
+    expect(alimentar(m, { n: 3, passoMs: 20 })).toBeNull();
   });
   it("usa interval quando existe (ms ou s)", () => {
     expect(intervaloDeclaradoMs(16)).toBe(16);
@@ -32,14 +35,14 @@ describe("taxa do sensor de movimento", () => {
   });
   it("a mediana ignora saltos de pausa", () => {
     const m = new MedidorDeTaxa();
-    alimentar(m, 15, 20);
+    alimentar(m, { n: 15, passoMs: 20 });
     m.amostra(15 * 20 + 5000); // app voltou de segundo plano
     expect(m.taxa()).toBe(50);
-    expect(alimentar(m, 10, 20, 15 * 20 + 5000 + 20)).toBe(50);
+    expect(alimentar(m, { n: 10, passoMs: 20, t0: 15 * 20 + 5000 + 20 })).toBe(50);
   });
   it("uma rajada de leituras atrasadas não derruba a taxa", () => {
     const m = new MedidorDeTaxa();
-    const r = alimentar(m, 25, 20);
+    const r = alimentar(m, { n: 25, passoMs: 20 });
     m.amostra(25 * 20 + 400);
     expect(r).toBe(50);
     expect(m.taxa()).toBe(50);

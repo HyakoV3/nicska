@@ -13,27 +13,27 @@ describe("centesimosDe", () => {
 
 describe("deveAtualizar: só se o centésimo mudou E passou o intervalo da taxa", () => {
   it("valor igual nunca atualiza, por mais tempo que tenha passado", () => {
-    expect(deveAtualizar(148, 148, 0, 10_000, 30)).toBe(false);
+    expect(deveAtualizar({ ultimoMostradoCs: 148, novoCs: 148, ultimoTs: 0, agoraTs: 10_000, taxaHz: 30 })).toBe(false);
   });
   it("valor novo antes do intervalo não atualiza; depois, sim", () => {
-    expect(deveAtualizar(148, 149, 1000, 1010, 30)).toBe(false); // 10 ms < ~28 ms
-    expect(deveAtualizar(148, 149, 1000, 1034, 30)).toBe(true);
+    expect(deveAtualizar({ ultimoMostradoCs: 148, novoCs: 149, ultimoTs: 1000, agoraTs: 1010, taxaHz: 30 })).toBe(false); // 10 ms < ~28 ms
+    expect(deveAtualizar({ ultimoMostradoCs: 148, novoCs: 149, ultimoTs: 1000, agoraTs: 1034, taxaHz: 30 })).toBe(true);
   });
   it("a folga deixa passar um quadro de 60 Hz a 30 Hz (jitter) sem cair para 20 Hz", () => {
-    expect(deveAtualizar(1, 2, 1000, 1000 + 1000 / 60 * 2 - 1, 30)).toBe(true); // 2 quadros menos 1 ms
-    expect(deveAtualizar(1, 2, 1000, 1000 + 1000 / 60, 30)).toBe(false); // 1 quadro só
+    expect(deveAtualizar({ ultimoMostradoCs: 1, novoCs: 2, ultimoTs: 1000, agoraTs: 1000 + 1000 / 60 * 2 - 1, taxaHz: 30 })).toBe(true); // 2 quadros menos 1 ms
+    expect(deveAtualizar({ ultimoMostradoCs: 1, novoCs: 2, ultimoTs: 1000, agoraTs: 1000 + 1000 / 60, taxaHz: 30 })).toBe(false); // 1 quadro só
   });
   it("a 60 Hz basta um quadro; a 10 Hz, uns 85 ms", () => {
-    expect(deveAtualizar(1, 2, 1000, 1000 + 16.7, 60)).toBe(true);
-    expect(deveAtualizar(1, 2, 1000, 1050, 10)).toBe(false);
-    expect(deveAtualizar(1, 2, 1000, 1090, 10)).toBe(true);
+    expect(deveAtualizar({ ultimoMostradoCs: 1, novoCs: 2, ultimoTs: 1000, agoraTs: 1000 + 16.7, taxaHz: 60 })).toBe(true);
+    expect(deveAtualizar({ ultimoMostradoCs: 1, novoCs: 2, ultimoTs: 1000, agoraTs: 1050, taxaHz: 10 })).toBe(false);
+    expect(deveAtualizar({ ultimoMostradoCs: 1, novoCs: 2, ultimoTs: 1000, agoraTs: 1090, taxaHz: 10 })).toBe(true);
   });
   it("a primeira vez (nada mostrado) sempre passa", () => {
-    expect(deveAtualizar(Number.NaN, 0, Number.NEGATIVE_INFINITY, 5, 10)).toBe(true);
+    expect(deveAtualizar({ ultimoMostradoCs: Number.NaN, novoCs: 0, ultimoTs: Number.NEGATIVE_INFINITY, agoraTs: 5, taxaHz: 10 })).toBe(true);
   });
   it("taxa inválida vale sem limite de taxa", () => {
-    expect(deveAtualizar(1, 2, 1000, 1000, 0)).toBe(true);
-    expect(deveAtualizar(1, 1, 1000, 2000, 0)).toBe(false);
+    expect(deveAtualizar({ ultimoMostradoCs: 1, novoCs: 2, ultimoTs: 1000, agoraTs: 1000, taxaHz: 0 })).toBe(true);
+    expect(deveAtualizar({ ultimoMostradoCs: 1, novoCs: 1, ultimoTs: 1000, agoraTs: 2000, taxaHz: 0 })).toBe(false);
   });
 });
 

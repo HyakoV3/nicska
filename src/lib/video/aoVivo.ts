@@ -17,8 +17,11 @@ export function tempoAoVivoS(estado: EstadoDoTimer, zeroS: number | null | undef
   return Math.max(0, agoraS - zeroS);
 }
 
+/** O que `dadosAoVivo` lê do instantâneo do Timer. */
+type DisparosDoInstantaneo = Pick<Instantaneo, "disparosMs">;
+
 /** Os dados do overlay ao vivo: os disparos de agora, o zero no começo e a marca de ao vivo (sem fim, sem clarão). */
-export function dadosAoVivo(snap: Pick<Instantaneo, "disparosMs">, extras: ExtrasDoOverlay): DadosDoOverlay {
+export function dadosAoVivo(snap: DisparosDoInstantaneo, extras: ExtrasDoOverlay): DadosDoOverlay {
   return { zeroNoVideoS: 0, disparosMs: snap.disparosMs, aoVivo: true, ...extras };
 }
 
@@ -41,12 +44,18 @@ export function centesimosDe(tempoS: number): number {
 const FOLGA_DO_QUADRO = 0.85;
 
 /**
- * O overlay ao vivo precisa redesenhar agora? Só se o valor MOSTRADO mudou (`novoCs` ≠ `ultimoMostradoCs`, em centésimos) E já passou o intervalo da taxa
- * (`taxaHz`) desde a última atualização (`ultimoTs`, `agoraTs`: ms do relógio de alta resolução). Nada de trabalho por quadro quando nada mudou.
+ * O pedido de redesenho de um quadro: o valor MOSTRADO por último e o novo (`ultimoMostradoCs`, `novoCs`, em centésimos), o instante da última atualização
+ * e o de agora (`ultimoTs`, `agoraTs`: ms do relógio de alta resolução) e a taxa máxima (`taxaHz`).
+ */
+export type PedidoDeQuadro = { ultimoMostradoCs: number; novoCs: number; ultimoTs: number; agoraTs: number; taxaHz: number };
+
+/**
+ * O overlay ao vivo precisa redesenhar agora? Só se o valor MOSTRADO mudou (`novoCs` ≠ `ultimoMostradoCs`) E já passou o intervalo da taxa desde a última
+ * atualização. Nada de trabalho por quadro quando nada mudou.
  * `ultimoMostradoCs` NaN ou `ultimoTs` -Infinity (nada mostrado ainda) deixam passar. Taxa inválida vale sem limite de taxa (só a troca de valor).
  */
-export function deveAtualizar(ultimoMostradoCs: number, novoCs: number, ultimoTs: number, agoraTs: number, taxaHz: number): boolean {
-  if (novoCs === ultimoMostradoCs) return false;
-  if (!(taxaHz > 0) || !Number.isFinite(taxaHz)) return true;
-  return agoraTs - ultimoTs >= (1000 / taxaHz) * FOLGA_DO_QUADRO;
+export function deveAtualizar(q: PedidoDeQuadro): boolean {
+  if (q.novoCs === q.ultimoMostradoCs) return false;
+  if (!(q.taxaHz > 0) || !Number.isFinite(q.taxaHz)) return true;
+  return q.agoraTs - q.ultimoTs >= (1000 / q.taxaHz) * FOLGA_DO_QUADRO;
 }
