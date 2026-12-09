@@ -1,5 +1,6 @@
 // A leitura de um relatório de desempenho guardado, para a lista de Ajustes e para a tabela de docs/medicoes-desempenho.md. O relatório vem do armazenamento (pode
 // estar corrompido ou ser de outra versão): só números finitos e formas conferidas chegam à tela.
+import type { MotivoDaAdaptacao } from "./adaptacao";
 import type { FaseDeMedicao, RelatorioDeDesempenho } from "./desempenhoTipos";
 
 /** O resumo de uma fase para a lista de Ajustes: p95 do intervalo entre quadros e quantos passaram de 50 ms. */
@@ -24,4 +25,12 @@ export function fpsRealDaFase(r: RelatorioDeDesempenho, fase: FaseDeMedicao): nu
 export function fpsConfigurado(r: RelatorioDeDesempenho): number | null {
   const v = r.cameraReal?.fps;
   return typeof v === "number" && Number.isFinite(v) ? v : null;
+}
+
+const MOTIVOS: readonly MotivoDaAdaptacao[] = ["economia", "bateria", "termico"];
+
+/** Os motivos da adaptação automática à energia (A2) guardados no relatório, só os conhecidos; vazio sem adaptação (ou relatório antigo ou corrompido). */
+export function motivosDoRelatorio(r: RelatorioDeDesempenho): MotivoDaAdaptacao[] {
+  const m: unknown = r.adaptacao?.motivos;
+  return Array.isArray(m) ? MOTIVOS.filter((x) => m.includes(x)) : [];
 }

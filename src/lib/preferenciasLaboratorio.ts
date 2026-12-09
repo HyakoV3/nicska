@@ -14,16 +14,18 @@ import type { RelatorioDeDesempenho } from "./video/desempenhoTipos";
  * `touch-action` do <html> fica livre enquanto ela está aberta), para comparar com o 0.1.2 no mesmo APK (§8b das pendências). O viewport não muda.
  * `modoLeveComPrevia` (padrão desligado, EXPERIMENTAL): com o modo leve ligado, a prévia também fica sem imagem na corrida (como `previaSemImagem`), para o
  * cenário V4 de docs/medicoes-desempenho.md ser uma rodada só. Sem o modo leve, não faz nada.
+ * `adaptarAEnergia` (padrão LIGADO, o objetivo do app): com bateria baixa, economia de energia ou calor, a gravação se adapta sozinha naquela vez (modo leve,
+ * prévia sem imagem na corrida e no máximo 1080p30; video/adaptacao.ts). Desligado, grava sempre na qualidade escolhida.
  * Qualquer valor inválido guardado vale o padrão.
  */
 export const TAXAS_DO_CRONOMETRO = [60, 30, 10] as const;
 export type TaxaDoCronometro = (typeof TAXAS_DO_CRONOMETRO)[number];
-export type PrefsLaboratorio = { overlayAoVivo: boolean; taxaHz: TaxaDoCronometro; medirDesempenho: boolean; gravarVideo: boolean; previaSemImagem: boolean; bloqueiosDeToque: boolean; modoLeveComPrevia: boolean };
+export type PrefsLaboratorio = { overlayAoVivo: boolean; taxaHz: TaxaDoCronometro; medirDesempenho: boolean; gravarVideo: boolean; previaSemImagem: boolean; bloqueiosDeToque: boolean; modoLeveComPrevia: boolean; adaptarAEnergia: boolean };
 
 const CHAVE_LABORATORIO = "prefs.laboratorio";
-const CHAVES_BOOLEANAS = ["overlayAoVivo", "medirDesempenho", "gravarVideo", "previaSemImagem", "bloqueiosDeToque", "modoLeveComPrevia"] as const;
+const CHAVES_BOOLEANAS = ["overlayAoVivo", "medirDesempenho", "gravarVideo", "previaSemImagem", "bloqueiosDeToque", "modoLeveComPrevia", "adaptarAEnergia"] as const;
 
-export const laboratorioPadrao = (): PrefsLaboratorio => ({ overlayAoVivo: true, taxaHz: 30, medirDesempenho: true, gravarVideo: true, previaSemImagem: false, bloqueiosDeToque: true, modoLeveComPrevia: false });
+export const laboratorioPadrao = (): PrefsLaboratorio => ({ overlayAoVivo: true, taxaHz: 30, medirDesempenho: true, gravarVideo: true, previaSemImagem: false, bloqueiosDeToque: true, modoLeveComPrevia: false, adaptarAEnergia: true });
 
 export function lerLaboratorio(): PrefsLaboratorio {
   const p = laboratorioPadrao();

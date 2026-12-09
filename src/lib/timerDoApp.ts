@@ -8,6 +8,7 @@ import type { Escuta } from "./escuta";
 import { lerLaboratorio, lerQualidade, lerRegistro, lerRetencao, type PrefsTimer } from "./preferencias";
 import { armarServico, desarmarServico, foneConectado } from "./servico";
 import { Timer, type Dependencias, type OpcoesDeVideo, type Resultado } from "./timer";
+import { qualidadeDaSessao } from "./video/adaptacaoDaTela";
 import type { GravadorDeVideo } from "./video/gravadorDeVideo";
 
 /** ISO 8601 com o fuso do aparelho ("2026-11-22T10:00:00-03:00"). */
@@ -92,7 +93,7 @@ export function opcoesDeVideoDoApp(fluxoDaPrevia?: () => MediaStream | null): Op
   const r = lerRegistro();
   if (r.modo !== "video") return null;
   if (!lerLaboratorio().gravarVideo) return null; // laboratório: a câmera e a prévia abrem, mas o vídeo não é gravado (a tentativa salva normalmente, sem vídeo)
-  const opcoes: OpcoesDeVideo = { camera: r.camera, qualidade: lerQualidade() };
+  const opcoes: OpcoesDeVideo = { camera: r.camera, qualidade: qualidadeDaSessao(lerQualidade()) }; // com o teto da adaptação à energia, se a tela cheia a aplicou (A2)
   if (fluxoDaPrevia) opcoes.fluxoDaPrevia = fluxoDaPrevia;
   return opcoes;
 }

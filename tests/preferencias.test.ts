@@ -171,12 +171,12 @@ describe("registro (Ajustes → Registro, V2b)", () => {
 
 describe("laboratório de desempenho", () => {
   it("o padrão é overlay ligado, 30 Hz, medir ligado e gravar o vídeo", () => {
-    expect(laboratorioPadrao()).toEqual({ overlayAoVivo: true, taxaHz: 30, medirDesempenho: true, gravarVideo: true, previaSemImagem: false, bloqueiosDeToque: true, modoLeveComPrevia: false });
+    expect(laboratorioPadrao()).toEqual({ overlayAoVivo: true, taxaHz: 30, medirDesempenho: true, gravarVideo: true, previaSemImagem: false, bloqueiosDeToque: true, modoLeveComPrevia: false, adaptarAEnergia: true });
     expect(lerLaboratorio()).toEqual(laboratorioPadrao());
   });
   it("guarda e lê de volta", () => {
-    salvarLaboratorio({ overlayAoVivo: false, taxaHz: 10, medirDesempenho: false, gravarVideo: false, previaSemImagem: true, bloqueiosDeToque: false, modoLeveComPrevia: true });
-    expect(lerLaboratorio()).toEqual({ overlayAoVivo: false, taxaHz: 10, medirDesempenho: false, gravarVideo: false, previaSemImagem: true, bloqueiosDeToque: false, modoLeveComPrevia: true });
+    salvarLaboratorio({ overlayAoVivo: false, taxaHz: 10, medirDesempenho: false, gravarVideo: false, previaSemImagem: true, bloqueiosDeToque: false, modoLeveComPrevia: true, adaptarAEnergia: false });
+    expect(lerLaboratorio()).toEqual({ overlayAoVivo: false, taxaHz: 10, medirDesempenho: false, gravarVideo: false, previaSemImagem: true, bloqueiosDeToque: false, modoLeveComPrevia: true, adaptarAEnergia: false });
   });
   it("bloqueios de toque: guardado antes da chave existir (0.1.7), fica ligado; desligado, é lido", () => {
     mem["prefs.laboratorio"] = JSON.stringify({ overlayAoVivo: true, taxaHz: 30, medirDesempenho: true, gravarVideo: true, previaSemImagem: false });
@@ -184,6 +184,14 @@ describe("laboratório de desempenho", () => {
     expect(lerLaboratorio().modoLeveComPrevia).toBe(false);
     mem["prefs.laboratorio"] = JSON.stringify({ bloqueiosDeToque: false });
     expect(lerLaboratorio()).toEqual({ ...laboratorioPadrao(), bloqueiosDeToque: false });
+  });
+  it("adaptar à energia (A2): guardado antes da chave existir, fica LIGADO; lixo também; só false desliga", () => {
+    mem["prefs.laboratorio"] = JSON.stringify({ overlayAoVivo: true, taxaHz: 30, medirDesempenho: true, gravarVideo: true, previaSemImagem: false, bloqueiosDeToque: true, modoLeveComPrevia: false });
+    expect(lerLaboratorio().adaptarAEnergia).toBe(true);
+    mem["prefs.laboratorio"] = JSON.stringify({ adaptarAEnergia: "não" });
+    expect(lerLaboratorio().adaptarAEnergia).toBe(true);
+    mem["prefs.laboratorio"] = JSON.stringify({ adaptarAEnergia: false });
+    expect(lerLaboratorio()).toEqual({ ...laboratorioPadrao(), adaptarAEnergia: false });
   });
   it("lixo vale o padrão, campo a campo", () => {
     mem["prefs.laboratorio"] = JSON.stringify({ overlayAoVivo: "não", taxaHz: 45, medirDesempenho: 1, gravarVideo: false, previaSemImagem: "sim", bloqueiosDeToque: 0, modoLeveComPrevia: "sim" });

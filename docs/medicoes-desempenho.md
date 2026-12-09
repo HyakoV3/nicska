@@ -25,10 +25,11 @@ Ajustes, Diagnóstico de desempenho, Compartilhar (arquivo `nicska-desempenho-<d
 | `tarefasLongas` | a thread principal ficou presa? |
 | `bateria`, `energia` (economia, `termico`) | em que estado o aparelho estava, no início e no fim? |
 | `laboratorio` | quais chaves estavam ligadas (para comparar A e B) |
+| `adaptacao` (motivos, `qualidadeEscolhida`) | a gravação se adaptou sozinha à energia (A2)? Por quê (`economia`, `bateria`, `termico`) e o que a pessoa tinha escolhido; `qualidadePedida`, `modoLeve` e `previaSemImagem` já são os efetivos |
 
 Três a cinco gravações por condição bastam: cada relatório já traz p50/p95 por dentro. Exporte a cada 10 relatórios (o app guarda 10).
 
-A lista de Diagnóstico de desempenho já marca "bateria baixa ou economia no início" quando a gravação começou com 15% ou menos fora da tomada, ou com a economia ligada (mesma regra do aviso da tela cheia, sobre `bateria.inicio` e `energia.inicio`). Não precisa anotar à mão. Também marca "modo leve", "prévia sem imagem" e "sem bloqueios de toque".
+A lista de Diagnóstico de desempenho já marca "bateria baixa ou economia no início" quando a gravação começou com 15% ou menos fora da tomada, ou com a economia ligada (mesma regra do aviso da tela cheia, sobre `bateria.inicio` e `energia.inicio`). Não precisa anotar à mão. Também marca "modo leve", "prévia sem imagem", "adaptada (motivo)" e "sem bloqueios de toque".
 
 ## 3. Complementos por adb (só o que o relatório não mede)
 
@@ -50,6 +51,8 @@ O pacote é `io.github.hyakov3.nicska`. Fora da tomada, ou com adb por Wi-Fi.
 | V3 | Laboratório A/B no mesmo APK: overlay ao vivo sim/não; taxa 60/30/10 Hz; gravar vídeo sim/não; bloqueios de toque sim/não (0.1.3 × 0.1.2, §8b; o viewport não muda) | quanto cada chave custa |
 | V4 | Modo leve ligado **×** desligado, mesmo APK e mesma bateria (depois do L-01). Para medir o modo leve com a prévia sem imagem numa rodada só, ligue no Laboratório "Modo leve inclui a prévia sem imagem" | o ganho do modo leve |
 | V5 | 5 minutos gravando | calor e queda de fps ao longo do tempo |
+
+**Adaptação automática (A2):** com bateria em 15% ou menos fora da tomada, economia ligada ou estado térmico 2 ou mais, a tela cheia aplica sozinha o modo leve, a prévia sem imagem na corrida e o teto de 1080p30 (a faixa diz "a gravação foi adaptada"). No lado "15% com economia" do V1 ela entra por padrão: para medir o V1 como antes (sem adaptação), desligue no Laboratório "Adaptar a gravação à bateria baixa e ao calor"; para medir o ganho da adaptação, faça o lado fraco com ela ligada e desligada e compare o fps **do arquivo** (`ffprobe`), porque a prévia fica sem imagem na corrida.
 
 Para a prévia sem imagem (L-02), repita V1 com e sem ela e compare o fps **do arquivo** (`ffprobe`), não o do relatório: sem a prévia o fps entregue medido pelo `<video>` some.
 

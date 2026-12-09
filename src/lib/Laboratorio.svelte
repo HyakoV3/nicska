@@ -16,6 +16,9 @@
 
 <Aviso tipo="info">{t("ajustes.laboratorio_aviso")}</Aviso>
 
+<label class="opcao"><input type="checkbox" checked={prefs.adaptarAEnergia} onchange={(e) => mudar("adaptarAEnergia", e.currentTarget.checked)} /> <span>{t("ajustes.lab_adaptar")}</span></label>
+<p class="meta">{t("ajustes.lab_adaptar_ajuda")}</p>
+
 <label class="opcao"><input type="checkbox" checked={prefs.overlayAoVivo} onchange={(e) => mudar("overlayAoVivo", e.currentTarget.checked)} /> <span>{t("ajustes.lab_overlay")}</span></label>
 <p class="meta">{t("ajustes.lab_overlay_ajuda")}</p>
 

@@ -1,18 +1,19 @@
 <script lang="ts">
-  import { onDestroy, onMount } from "svelte";
+  import { onDestroy, onMount, untrack } from "svelte";
   import { i18n } from "./i18n/index.svelte";
-  import { lerQualidade } from "./preferencias";
   import { chaveDaPrevia } from "./video/avisos";
   import type { MotivoSemVideo } from "./video/fabricasDeVideo";
-  import type { Camera } from "./video/formato";
+  import type { Camera, Qualidade } from "./video/formato";
   import { ESPERA_DA_CAMERA_MS, PREVIA_OCIOSA_MS, PreviaDaCamera, previaPodeFicar, standbyPodeComecar } from "./video/previa";
 
   // A câmera da tela cheia do modo vídeo (V2b): o <video> mudo com a imagem ao vivo ocupando o espaço todo (para enquadrar e, depois, por baixo do overlay
   // ao vivo), o "Ligar a câmera" quando ela está desligada e o motivo quando não abriu. Liga sozinha ao aparecer: é aqui (no enquadrar, antes do Standby)
   // que o Android pede a permissão da câmera. A regra de quando desligar é pura (`previaPodeFicar`): app oculto e 60 s parada no enquadrar. O fluxo sai por
   // `fluxo` (bindable) para o Standby emprestar ao gravador: o Android não abre a mesma câmera duas vezes.
-  let { camera, ocupado, semImagem = false, fluxo = $bindable(null), pronta = $bindable(false) }: {
+  let { camera, qualidade, ocupado, semImagem = false, fluxo = $bindable(null), pronta = $bindable(false) }: {
     camera: Camera;
+    /** A qualidade pedida à câmera: a de Ajustes, ou com o teto da adaptação à energia (A2, video/adaptacao.ts). */
+    qualidade: Qualidade;
     /** Começou (Standby ou gravação): a câmera fica, porque é a imagem que está sendo gravada. */
     ocupado: boolean;
     /** Experimental (Laboratório, L-02): solta a imagem do <video> sem tocar na câmera. NUNCA zerar `fluxo` nem chamar `desligar()` por isso: a faixa emprestada terminaria e o vídeo gravado pararia no meio. */
@@ -35,7 +36,9 @@
   async function ligar() {
     ligando = true;
     motivo = null;
-    motivo = await previa.ligar(camera, lerQualidade());
+    const m = await previa.ligar(camera, qualidade);
+    if (destruida) return; // fechou enquanto a câmera abria: nada de escrever `fluxo` no pai
+    motivo = m;
     recuouPara = previa.recuouPara;
     ligando = false;
     fluxo = previa.fluxo;
@@ -47,6 +50,17 @@
     recuouPara = null;
   }
   onMount(() => void ligar());
+  // A qualidade baixou no enquadrar (A2, a reavaliação do térmico): reabre a câmera NESTA instância, só se ela está ligada, livre e não está abrindo. Desligada
+  // (60 s parada, C14) fica desligada; abrindo, termina com a qualidade de antes.
+  let aberta = untrack(() => `${qualidade.altura}p${qualidade.fps}`);
+  $effect(() => {
+    const chave = `${qualidade.altura}p${qualidade.fps}`;
+    if (chave === aberta) return;
+    aberta = chave;
+    if (!untrack(() => !!fluxo && !ligando && !ocupado)) return;
+    desligar();
+    void ligar();
+  });
   // A espera pela câmera conta desde que a prévia apareceu; enquanto ela ainda abre (a permissão na tela, câmera fria), `pronta` fica falso mesmo depois (A1).
   let esperaVencida = $state(false);
   $effect(() => {
@@ -54,7 +68,11 @@
     return () => clearTimeout(relogio);
   });
   $effect(() => void (pronta = standbyPodeComecar({ temImagem: !!fluxo, ligando, esperaVencida })));
-  onDestroy(desligar);
+  let destruida = false;
+  onDestroy(() => {
+    destruida = true;
+    desligar();
+  });
 
   const situacao = (paradaHaMs: number) => ({ modoVideo: true, abaAtiva: true, visivel, ocupado, paradaHaMs });
   $effect(() => {

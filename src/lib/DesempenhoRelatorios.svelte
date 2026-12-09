@@ -4,7 +4,7 @@
   import { data } from "./formatosHistorico";
   import { i18n } from "./i18n/index.svelte";
   import { apagarRelatoriosDeDesempenho, lerRelatoriosDeDesempenho } from "./preferencias";
-  import { arquivoDeRelatorios, energiaFracaNoInicio, fpsConfigurado, fpsRealDaFase, linhaDaTabela, resumoDaFase, type FaseDeMedicao } from "./video/desempenho";
+  import { arquivoDeRelatorios, energiaFracaNoInicio, fpsConfigurado, fpsRealDaFase, linhaDaTabela, motivosDoRelatorio, resumoDaFase, type FaseDeMedicao } from "./video/desempenho";
 
   // Ajustes → Diagnóstico de desempenho: a lista dos relatórios guardados (data, qualidade, o que estava ligado e, por fase, o p95 e os quadros acima de 50 ms),
   // o botão que entrega TODOS num arquivo .json (a folha de compartilhar do aparelho; no navegador, baixa), o que copia uma linha por relatório no formato da
@@ -29,6 +29,11 @@
     if (!m || m.livreMinMb === null) return "";
     return t("ajustes.desempenho_memoria", { ram: m.ramFaixaGb ?? "?", livre: m.livreMinMb, queda: m.quedaLivreMb ?? "?" });
   };
+  /** A adaptação automática à energia (A2): "adaptada (bateria baixa)"; vazio sem ela (ou num relatório antigo ou corrompido). */
+  const adaptadaTexto = (r: (typeof relatorios)[number]) => {
+    const motivos = motivosDoRelatorio(r).map((m) => t(`tela_video.motivo_${m}`).toLocaleLowerCase(i18n.idioma));
+    return motivos.length ? t("ajustes.desempenho_adaptada", { motivos: motivos.join(", ") }) : "";
+  };
   /** O cenário: qualidade, taxa e as chaves que estavam ligadas (o modo leve e a prévia sem imagem vêm dos campos próprios do relatório). */
   const cenario = (r: (typeof relatorios)[number]) =>
     [
@@ -36,6 +41,7 @@
       t("ajustes.lab_taxa_hz", { n: r.laboratorio?.taxaHz ?? 30 }),
       r.modoLeve === true ? t("ajustes.desempenho_leve") : "",
       r.previaSemImagem === true ? t("ajustes.desempenho_previa") : "",
+      adaptadaTexto(r),
       r.laboratorio?.overlayAoVivo === false ? t("ajustes.desempenho_sem_overlay") : "",
       r.laboratorio?.gravarVideo === false ? t("ajustes.desempenho_sem_video") : "",
       r.bloqueiosDeToque === false ? t("ajustes.desempenho_sem_bloqueios") : "",
