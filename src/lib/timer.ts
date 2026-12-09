@@ -10,12 +10,9 @@ import type { Agenda } from "./timerAgenda";
 import { criarColaboradores } from "./timerColaboradores";
 import type { Acao, FaseDeEscuta } from "./timerFase";
 import type { Painel } from "./timerPainel";
-import { abrirEscuta, avisarSemFalha, pararEscuta, sortearAtraso } from "./timerPartida";
+import { abrirMicrofoneECamera, agendarApito, avisarSemFalha, pararEscuta, sortearAtraso } from "./timerPartida";
 import { montarResultado } from "./timerResultado";
-import {
-  DURACAO_DO_APITO_MS, ESPERA_DO_APITO_MS, TEMPO_MAXIMO_MS,
-  type Dependencias, type Instantaneo, type OpcoesDeVideo,
-} from "./timerTipos";
+import { TEMPO_MAXIMO_MS, type Dependencias, type Instantaneo, type MotivoDoErroDoTimer, type OpcoesDeVideo } from "./timerTipos";
 
 export * from "./timerTipos";
 export { sortearAtraso } from "./timerPartida";
@@ -44,8 +41,7 @@ export class Timer {
       // Com tiros já detectados, vale o que há: o resultado sai marcado como incompleto (CONS-023). Antes da escuta ou sem tiros, não há o que guardar: é erro.
       if (this.painel.atual.estado === "escutando" && this.painel.atual.disparosMs.length > 0) return void this.encerrar(true);
       this.geracao++;
-      this.liberar();
-      this.painel.mudar({ estado: "erro", erro: "audio_perdido" });
+      this.liberar("audio_perdido");
     },
     disparo: (a: { ms: number }) => {
       this.painel.mudar({ disparosMs: [...this.painel.atual.disparosMs, a.ms] });
@@ -90,24 +86,10 @@ export class Timer {
     this.inicioIso = this.d.agoraIso();
     this.id = this.d.novoId();
     this.painel.recomecar({ estado: "preparando", avisoDeFone: fone });
-    const erro = await abrirEscuta(this.d, { prefs, fone, minha, vigente: this.ehVigente });
+    const erro = await abrirMicrofoneECamera(this.d, { prefs, fone, minha, vigente: this.ehVigente, id: this.id, video, painel: this.painel });
     if (erro === "obsoleta") return;
-    if (erro) {
-      this.liberar();
-      return this.painel.mudar({ estado: "erro", erro });
-    }
-    if (video && !(await this.abrirVideo(minha, video))) return;
+    if (erro) return this.liberar(erro);
     await this.esperarOApito(minha);
-  }
-
-  /** Abre a câmera e começa o vídeo (o pré-roll é o próprio atraso do Standby, C5). Falso se a tentativa foi cancelada enquanto a câmera abria. */
-  private async abrirVideo(minha: number, video: OpcoesDeVideo): Promise<boolean> {
-    const inicioDoAudioMs = this.d.escuta.inicioDaGravacaoMs ?? undefined;
-    const pedido = { id: this.id, audio: this.d.escuta.fluxoDoMicrofone ?? null, ...video, ...(inicioDoAudioMs !== undefined && { inicioDoAudioMs }) };
-    const semVideo = this.d.video ? await this.d.video.iniciar(pedido) : "falhou";
-    if (minha !== this.geracao) return false;
-    if (semVideo) this.painel.mudar({ semVideo });
-    return true;
   }
 
   /** Arma o serviço, sorteia o atraso, faz o aviso do Standby ("STAND BY" na tela já está) e agenda o apito; se o microfone não o ouvir a tempo (ou com fone, que nunca o ouve), o início passa a ser o instante agendado. */
@@ -122,14 +104,8 @@ export class Timer {
     const agendado = await this.d.apito.agendar((aviso + atrasoMs) / 1000);
     if (minha !== this.geracao || !agendado) return; // cancelado enquanto o áudio iniciava
     this.fase.definirApito(agendado.quando, agendado.atraso);
-    const fone = this.painel.atual.avisoDeFone;
-    this.agenda.agendar(aviso + atrasoMs, () => {
-      if (this.painel.atual.estado === "atraso") this.painel.mudar({ estado: "apito" });
-      this.d.vibrarPartida?.(prefs);
-    });
-    this.agenda.agendar(aviso + atrasoMs + (fone ? DURACAO_DO_APITO_MS : ESPERA_DO_APITO_MS), () => {
-      if (this.fase.podeEstimar(this.painel.atual.estado)) this.comecarAEscutar(this.fase.estimado!, "estimado");
-    });
+    const { d, agenda, painel, fase } = this;
+    agendarApito({ d, prefs, agenda, painel, fase, apitoEmMs: aviso + atrasoMs, aoEstimar: (zero) => this.comecarAEscutar(zero, "estimado") });
   }
 
   private comecarAEscutar(zero: number, inicio: "detectado" | "estimado"): void {
@@ -162,8 +138,7 @@ export class Timer {
   /** Cancela a tentativa em qualquer ponto: nada é guardado e o microfone volta ao aparelho. */
   cancelar(): void {
     this.geracao++;
-    this.liberar();
-    this.painel.recomecar();
+    this.liberar(null);
   }
 
   /** Fecha o resultado e volta ao início. */
@@ -172,7 +147,8 @@ export class Timer {
     if (e === "resultado" || e === "erro") this.cancelar();
   }
 
-  private liberar(): void {
+  /** Solta tudo o que a tentativa segura e mostra o `erro`; sem erro, volta ao início. */
+  private liberar(erro: MotivoDoErroDoTimer | null): void {
     this.encerrando = true;
     this.agenda.cancelarTudo();
     this.d.apito.cancelar();
@@ -180,5 +156,7 @@ export class Timer {
     void this.d.video?.cancelar();
     this.d.escuta.soltar();
     this.d.desarmarServico();
+    if (erro) this.painel.mudar({ estado: "erro", erro });
+    else this.painel.recomecar();
   }
 }
