@@ -207,8 +207,8 @@ describe("GravadorDeVideo, caracterização: ordem das chamadas", () => {
     const { v, pedido } = montar();
     await v.iniciar(pedido);
     await v.parar();
-    await v.confirmar("t1", { bytes: 100, dias: 7 }, 1.2344);
-    await v.confirmar("t1", { bytes: 100, dias: null });
+    await v.confirmar({ id: "t1", limites: { bytes: 100, dias: 7 }, zeroNoAudioS: 1.2344 });
+    await v.confirmar({ id: "t1", limites: { bytes: 100, dias: null } });
     await v.cancelar();
     await assentar(); // a retenção vai pela faxina (A6), depois de uma espera sem gravação
     await assentar();

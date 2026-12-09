@@ -5,13 +5,15 @@
 // V1c: o Android não abre a mesma câmera duas vezes, então, com a pré-visualização ligada, o gravador usa o fluxo DELA (emprestado: não o para ao fim, a
 // prévia segue para a próxima tentativa); com a prévia desligada (ou com a faixa já encerrada), abre a câmera como antes. Guarda também quanto depois do
 // áudio o vídeo começou (`inicioDoVideoMs`, ver alinhamento.ts), para a Revisão achar cada disparo no vídeo.
-// As peças: a câmera (cameraDaGravacao.ts), a gravação em curso (gravacaoDeVideo.ts) e o banco com a fila e o vídeo pendente (guardaDoVideo.ts).
+// As peças: a câmera (cameraDaGravacao.ts), a gravação em curso (gravacaoDeVideo.ts), a sessão que abre e encerra (gravadorDeVideoSessao.ts) e o banco
+// com a fila e o vídeo pendente (guardaDoVideo.ts).
 import type { LimitesDeVideo } from "./politica";
 import { fabricasDeVideoDoNavegador, type FabricasDeVideo, type MotivoSemVideo } from "./fabricasDeVideo";
 import type { Camera, Qualidade } from "./formato";
-import { abrirCameraPropria, cameraDaPrevia, geracoes } from "./cameraDaGravacao";
-import { abrirGravacao, avisoDePedacos, type GravacaoDeVideo } from "./gravacaoDeVideo";
+import { geracoes } from "./cameraDaGravacao";
+import { avisoDePedacos } from "./gravacaoDeVideo";
 import { GuardaDoVideo, type LojaDeVideos } from "./guardaDoVideo";
+import { abrirSessao, encerrarSessao, type SessaoDoVideo } from "./gravadorDeVideoSessao";
 
 export type { MotivoSemVideo } from "./fabricasDeVideo";
 export type { LojaDeVideos } from "./guardaDoVideo";
@@ -24,9 +26,11 @@ export { LIMITE_DA_CAMERA_MS } from "./cameraDaGravacao";
  */
 export type PedidoDeVideo = { id: string; audio: MediaStream | null; camera: Camera; qualidade: Qualidade; inicioDoAudioMs?: number; fluxoDaPrevia?: () => MediaStream | null };
 
+/** A tentativa a confirmar: `id`, os limites de retenção de Ajustes e o zero no áudio da Revisão (em segundos, se houver). */
+export type PedidoDeConfirmacao = { id: string; limites: LimitesDeVideo; zeroNoAudioS?: number | null };
+
 export class GravadorDeVideo {
-  private gravacao: GravacaoDeVideo | null = null;
-  private parada: Promise<void> | null = null;
+  private readonly sessao: SessaoDoVideo = { gravacao: null, parada: null };
   /** Muda a cada `iniciar` e `cancelar`: uma câmera que chega depois de cancelada é solta e esquecida. */
   private readonly geracoes = geracoes();
   private readonly guarda: GuardaDoVideo;
@@ -42,7 +46,7 @@ export class GravadorDeVideo {
   }
 
   get gravando(): boolean {
-    return this.gravacao !== null;
+    return this.sessao.gravacao !== null;
   }
 
   /** Assina o aviso de pedaço chegado (o medidor de desempenho, video/desempenho.ts: só observa; uma falha do ouvinte é ignorada); devolve como cancelar. */
@@ -54,7 +58,10 @@ export class GravadorDeVideo {
   async iniciar(p: PedidoDeVideo): Promise<MotivoSemVideo | null> {
     void this.cancelar();
     this.guarda.faxina.ocupar(p.id); // a faxina do banco (A6) espera este vídeo até ele acabar ou desistir de abrir
-    const motivo = await this.abrir(p);
+    const motivo = await abrirSessao(
+      { sessao: this.sessao, fabricas: this.fabricas, geracoes: this.geracoes, guarda: this.guarda, avisos: this.avisos },
+      p,
+    );
     if (motivo) this.guarda.faxina.liberar(p.id, false); // não vai começar (sem formato, a câmera falhou): a faxina deixa de esperar por ele
     return motivo;
   }
@@ -64,51 +71,21 @@ export class GravadorDeVideo {
     this.guarda.faxina.ocupar(id);
   }
 
-  private async abrir(p: PedidoDeVideo): Promise<MotivoSemVideo | null> {
-    const vigente = this.geracoes.nova();
-    const tipo = this.fabricas.formato();
-    if (!tipo) return "sem_formato";
-    const escolhida = cameraDaPrevia(p) ?? (await abrirCameraPropria(this.fabricas, { ...p, vigente }));
-    if (typeof escolhida === "string") return escolhida;
-    const g = abrirGravacao(this.fabricas, { id: p.id, audio: p.audio, tipo, ...escolhida });
-    if (!g) return "falhou";
-    this.gravacao = g;
-    // A câmera que cai no meio (outro app a tomou, erro do gravador) para só o vídeo; o áudio e a tentativa seguem (C8).
-    const aoCair = () => void (this.gravacao === g && this.interromper());
-    g.comecar({ guarda: this.guarda, avisos: this.avisos, aoCair, relogio: this.fabricas.agora ?? agoraDoNavegador, inicioDoAudioMs: p.inicioDoAudioMs });
-    return null;
-  }
-
   /** Fim normal da tentativa: para o vídeo e o marca inteiro (se ele já tinha parado antes, fica parcial). Espera as escritas. */
   parar(): Promise<void> {
-    return this.encerrar(false);
+    return encerrarSessao({ sessao: this.sessao, guarda: this.guarda, parcial: false });
   }
 
   /** O vídeo parou antes da tentativa (app oculto, tela bloqueada, câmera caiu, C8): finaliza como parcial; o áudio segue. */
   interromper(): Promise<void> {
-    return this.encerrar(true);
-  }
-
-  private encerrar(parcial: boolean): Promise<void> {
-    const g = this.gravacao;
-    if (!g) return this.parada ?? this.guarda.escritas;
-    this.gravacao = null;
-    // O último pedaço chega antes do `onstop`: só depois dele a câmera é solta e o vídeo finalizado.
-    const parada = g
-      .terminar()
-      .then(() => this.guarda.finalizar(g.id, parcial))
-      .finally(() => {
-        if (this.parada === parada) this.parada = null;
-      });
-    this.parada = parada;
-    return parada;
+    return encerrarSessao({ sessao: this.sessao, guarda: this.guarda, parcial: true });
   }
 
   /** Tentativa cancelada ou descartada sem salvar: solta a câmera na hora e apaga o vídeo dela. Um vídeo já confirmado (salvo) fica. */
   cancelar(): Promise<void> {
     this.geracoes.avancar();
-    const g = this.gravacao;
-    this.gravacao = null;
+    const g = this.sessao.gravacao;
+    this.sessao.gravacao = null;
     g?.soltar();
     return this.guarda.descartar();
   }
@@ -117,9 +94,7 @@ export class GravadorDeVideo {
    * A tentativa `id` foi salva: o vídeo dela fica (com o zero no áudio como ficou na Revisão, se veio), e a retenção de Ajustes apaga o que passou do prazo
    * ou do espaço (nunca este vídeo). Uma falha na limpeza não desfaz o salvar.
    */
-  confirmar(id: string, limites: LimitesDeVideo, zeroNoAudioS?: number | null): Promise<void> {
-    return this.guarda.confirmar(id, { limites, zeroNoAudioMs: zeroNoAudioS == null ? null : Math.round(zeroNoAudioS * 1000) });
+  confirmar(p: PedidoDeConfirmacao): Promise<void> {
+    return this.guarda.confirmar(p.id, { limites: p.limites, zeroNoAudioMs: p.zeroNoAudioS == null ? null : Math.round(p.zeroNoAudioS * 1000) });
   }
 }
-
-const agoraDoNavegador = () => performance.now();

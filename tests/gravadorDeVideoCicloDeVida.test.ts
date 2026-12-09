@@ -70,7 +70,7 @@ describe("GravadorDeVideo: ciclo de vida", () => {
     await v.iniciar({ ...pedido, id: "t2" });
     await v.parar();
     await vi.waitFor(async () => expect(await banco.metaDoVideo("t1")).toBeNull()); // apagado pela faxina, depois do fim do t2 (A6)
-    await v.confirmar("t2", { bytes: 1024 * 1024 * 1024, dias: 30 });
+    await v.confirmar({ id: "t2", limites: { bytes: 1024 * 1024 * 1024, dias: 30 } });
     await v.cancelar();
     expect(await banco.metaDoVideo("t2")).not.toBeNull();
   });
@@ -80,9 +80,9 @@ describe("GravadorDeVideo: ciclo de vida", () => {
     await v.iniciar(pedido);
     await v.parar();
     const limites = { bytes: 100, dias: 7 };
-    await expect(v.confirmar("t1", limites)).resolves.toBeUndefined();
+    await expect(v.confirmar({ id: "t1", limites })).resolves.toBeUndefined();
     await vi.waitFor(() => expect(limpar).toHaveBeenCalledWith(limites, ["t1"])); // a retenção vai pela faxina, depois (A6)
-    await v.confirmar("t1", { bytes: 1, dias: null });
+    await v.confirmar({ id: "t1", limites: { bytes: 1, dias: null } });
     await vi.waitFor(() => expect(limpar).toHaveBeenCalledTimes(2)); // a segunda limpeza rodou: a fila seguiu depois da falha
     await v.parar();
     expect(await banco.metaDoVideo("t1")).not.toBeNull(); // e o vídeo recém-confirmado ficou, mesmo maior que o espaço
@@ -125,9 +125,9 @@ describe("GravadorDeVideo: V1c (prévia emprestada e alinhamento com o áudio)",
     const { v, banco, pedido } = montar();
     await v.iniciar(pedido);
     await v.parar();
-    await v.confirmar("t1", { bytes: 1024 * 1024 * 1024, dias: null }, 2.3456);
+    await v.confirmar({ id: "t1", limites: { bytes: 1024 * 1024 * 1024, dias: null }, zeroNoAudioS: 2.3456 });
     expect(await banco.metaDoVideo("t1")).toMatchObject({ zeroNoAudioMs: 2346 });
-    await v.confirmar("sem-video", { bytes: 1024 * 1024 * 1024, dias: null }, 1);
+    await v.confirmar({ id: "sem-video", limites: { bytes: 1024 * 1024 * 1024, dias: null }, zeroNoAudioS: 1 });
     expect(await banco.metaDoVideo("sem-video")).toBeNull();
   });
 });

@@ -27,27 +27,32 @@ abstract class BuildTask : DefaultTask() {
         try {
             runTauriCli(executable)
         } catch (e: Exception) {
-            if (Os.isFamily(Os.FAMILY_WINDOWS)) {
-                // Try different Windows-specific extensions
-                val fallbacks = listOf(
-                    "$executable.exe",
-                    "$executable.cmd",
-                    "$executable.bat",
-                )
+            if (!Os.isFamily(Os.FAMILY_WINDOWS)) throw e;
+            tentarExtensoesDoWindows(executable, e)
+        }
+    }
 
-                var lastException: Exception = e
-                for (fallback in fallbacks) {
-                    try {
-                        runTauriCli(fallback)
-                        return
-                    } catch (fallbackException: Exception) {
-                        lastException = fallbackException
-                    }
-                }
-                throw lastException
-            } else {
-                throw e;
-            }
+    private fun tentarExtensoesDoWindows(executable: String, falhaOriginal: Exception) {
+        // Try different Windows-specific extensions
+        val fallbacks = listOf(
+            "$executable.exe",
+            "$executable.cmd",
+            "$executable.bat",
+        )
+
+        var lastException: Exception = falhaOriginal
+        for (fallback in fallbacks) {
+            lastException = falhaAoRodar(fallback) ?: return
+        }
+        throw lastException
+    }
+
+    private fun falhaAoRodar(executable: String): Exception? {
+        return try {
+            runTauriCli(executable)
+            null
+        } catch (fallbackException: Exception) {
+            fallbackException
         }
     }
 
@@ -55,21 +60,22 @@ abstract class BuildTask : DefaultTask() {
         val rootDirRel = rootDirRel ?: throw GradleException("rootDirRel cannot be null")
         val target = target ?: throw GradleException("target cannot be null")
         val release = release ?: throw GradleException("release cannot be null")
-        val args = listOf("run", "--", "tauri", "android", "android-studio-script");
 
         execOperations.exec {
             workingDir(File(projectDir, rootDirRel))
             executable(executable)
-            args(args)
-            if (logger.isEnabled(LogLevel.DEBUG)) {
-                args("-vv")
-            } else if (logger.isEnabled(LogLevel.INFO)) {
-                args("-v")
-            }
+            args(listOf("run", "--", "tauri", "android", "android-studio-script"))
+            args(argumentosDeLog())
             if (release) {
                 args("--release")
             }
             args(listOf("--target", target))
         }.assertNormalExitValue()
+    }
+
+    private fun argumentosDeLog(): List<String> = when {
+        logger.isEnabled(LogLevel.DEBUG) -> listOf("-vv")
+        logger.isEnabled(LogLevel.INFO) -> listOf("-v")
+        else -> emptyList()
     }
 }
