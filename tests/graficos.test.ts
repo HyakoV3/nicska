@@ -8,9 +8,19 @@ import type { TentativaGuardada } from "../src/lib/documento";
 // Prende a marcação (SVG, legenda e tabela) dos gráficos renderizados no servidor: largura 320 e 1 rem = 16 px, os valores iniciais
 // antes do onMount. Os comentários de hidratação e as classes de escopo do Svelte (svelte-xxxx) saem, porque mudam ao mover a
 // marcação entre componentes sem mudar o que aparece na tela.
+// As datas das tentativas aparecem na hora local: o fuso fica fixo para o snapshot não depender da máquina (o CI roda em UTC).
+process.env.TZ = "America/Sao_Paulo";
+
+const semComentarios = (html: string) => {
+  let antes: string;
+  do {
+    antes = html;
+    html = html.replace(/<!--[^]*?-->/g, "");
+  } while (html !== antes);
+  return html;
+};
 const limpar = (html: string) =>
-  html
-    .replace(/<!--[^]*?-->/g, "")
+  semComentarios(html)
     .replace(/\s*svelte-[a-z0-9]+/g, "")
     .replace(/ class=""/g, "");
 
