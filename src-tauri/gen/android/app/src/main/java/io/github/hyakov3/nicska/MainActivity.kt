@@ -53,6 +53,8 @@ class MainActivity : TauriActivity() {
     webView.addJavascriptInterface(PonteEnergia(this), "NkEnergia")
     // A ponte da memória: `window.NkMemoria`, só lê a RAM total e a livre do aparelho (relatório do diagnóstico de desempenho do vídeo).
     webView.addJavascriptInterface(PonteMemoria(this), "NkMemoria")
+    // A ponte da câmera: `window.NkCamera`, só lê as características do hardware (Diagnóstico da câmera); não abre a câmera nem pede permissão.
+    webView.addJavascriptInterface(PonteCamera(this), "NkCamera")
   }
 
   override fun onDestroy() {
