@@ -1,6 +1,7 @@
 // A ligação do medidor de desempenho (desempenho.ts) com o navegador: requestAnimationFrame, PerformanceObserver("longtask"), o <video> da prévia e a câmera.
 // Fino de propósito: a conta está no módulo puro.
 import { abrirBateria, lerEnergia } from "../energia";
+import { lerMemoria } from "../memoria";
 import { ambienteDoAparelho, type AmbienteDoAparelho, type ConfigDaCamera, type DepsDoMedidor } from "./desempenho";
 
 /** As dependências reais. `video` e `fluxo` dizem onde olhar (a prévia e a câmera); podem devolver nulo. */
@@ -38,6 +39,7 @@ export function depsDoNavegador(onde: { video: () => HTMLVideoElement | null; fl
     },
     bateria: () => abrirBateria(),
     energia: () => lerEnergia(),
+    memoria: () => lerMemoria(),
     qualidadeDoVideo: () => {
       const q = onde.video()?.getVideoPlaybackQuality?.();
       return q ? { descartados: q.droppedVideoFrames, total: q.totalVideoFrames } : null;

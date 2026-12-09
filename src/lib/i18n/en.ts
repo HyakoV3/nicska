@@ -496,6 +496,7 @@ export const en: Dicionario = {
   "ajustes.desempenho_vazio": "No reports yet. Record a full-screen attempt with “Measure performance” on in the Lab.",
   "ajustes.desempenho_fase": "{fase}: p95 {p95} ms · {lentos} of {n} frames above 50 ms",
   "ajustes.desempenho_fase_fps": "{fase}: p95 {p95} ms · {lentos} of {n} frames above 50 ms · camera delivered {fps} fps",
+  "ajustes.desempenho_memoria": "Device memory (not just the app): {ram} GB RAM, minimum free {livre} MB, drop of {queda} MB.",
   "ajustes.desempenho_configurado": "Camera configured at {fps} fps (configured, not delivered)",
   "ajustes.desempenho_antes": "Before the beep",
   "ajustes.desempenho_correndo": "Running",

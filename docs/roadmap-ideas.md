@@ -21,7 +21,7 @@ Ideias ainda não decididas ou só parcialmente feitas. Nada aqui está prometid
 | Detalhes de interface | abertos | trilha preenchida do slider; Salvar fixo embaixo; acordeão exclusivo no resultado (o `Cartao` já aceita `name`, falta usar); ícone monocromático do Android (**regrediu**: o `ic_launcher.xml` atual não tem `<monochrome>`); SVG da fase 4 e ícone da fase 3 em quadrado |
 | L-01 modo leve (do BibliotecaMusical) | **feita** (2026-12-08); ganho ainda não medido no aparelho | interruptor só sugerido; núcleo = overlay ao vivo no essencial e `taxaHz` 10. Ver "Modo leve e desempenho de vídeo" no fim |
 | L-02 prévia sem imagem na corrida | **feita como chave do Laboratório** (2026-12-08, desligada); falta medir no aparelho | `srcObject = null` só com a tentativa correndo; exige medir no aparelho e ajustar a métrica de fps entregue |
-| L-03 memória no relatório de desempenho | aberta, média | versão mínima: RAM livre do aparelho; valor baixo para vídeo |
+| L-03 memória no relatório de desempenho | **feita, versão mínima** (2026-12-08); validar a ponte no aparelho | versão mínima: RAM livre do aparelho; valor baixo para vídeo |
 | L-04 `docs/medicoes-desempenho.md` | aberta, **alta**, só documento | cenários de vídeo, relatório do Laboratório + adb |
 | L-05 `$state.raw` em `DetalhePercurso` | aberta, baixa | uma linha; ajuda as estatísticas |
 
