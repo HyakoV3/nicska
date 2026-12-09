@@ -138,6 +138,8 @@ export type RelatorioDeDesempenho = {
   cameraReal: ConfigDaCamera | null;
   overlay: PrefsOverlay;
   laboratorio: PrefsLaboratorio;
+  /** O modo leve estava ligado nesta gravação (sobrepõe a taxa do Laboratório e o overlay ao vivo); ausente em relatórios antigos. */
+  modoLeve?: boolean;
   fases: Record<FaseDeMedicao, ResumoDeIntervalos>;
   tarefasLongas: { suportado: boolean; n: number; somaMs: number; maxMs: number };
   /** Quadros descartados do <video> da prévia entre o início e o fim, ou nulo se o navegador não diz. */
@@ -153,7 +155,7 @@ export type RelatorioDeDesempenho = {
 };
 
 /** O que o chamador sabe no início e o relatório repete. */
-export type ContextoDoRelatorio = Pick<RelatorioDeDesempenho, "app" | "ambiente" | "qualidadePedida" | "cameraPedida" | "overlay" | "laboratorio">;
+export type ContextoDoRelatorio = Pick<RelatorioDeDesempenho, "app" | "ambiente" | "qualidadePedida" | "cameraPedida" | "overlay" | "laboratorio"> & Partial<Pick<RelatorioDeDesempenho, "modoLeve">>;
 
 export type DepsDoMedidor = {
   /** requestAnimationFrame: o callback recebe o carimbo do quadro (ms). */

@@ -6,6 +6,7 @@
   import Previa from "./Previa.svelte";
   import { i18n } from "./i18n/index.svelte";
   import { abrirBateria, avisoDeEnergia, lerEnergia } from "./energia";
+  import { modoLeveLigado } from "./modoLeve";
   import { registrarNivel } from "./navegacao";
   import { soltarOrientacao, travarOrientacao } from "./orientacao";
   import { guardarRelatorioDeDesempenho, lerAvisoEnquadrarVisto, lerAvisoVideoVisto, lerLaboratorio, lerOverlay, lerQualidade, lerRegistro, salvarAvisoEnquadrarVisto, salvarAvisoVideoVisto } from "./preferencias";
@@ -41,6 +42,8 @@
   const camera = lerRegistro().camera;
   // O Laboratório (Ajustes): lido uma vez ao abrir. Com o overlay ao vivo desligado, a tela mostra só a câmera e o botão.
   const lab = lerLaboratorio();
+  /** Modo leve (L-01): lido ao abrir, como o Laboratório; vale nesta gravação. */
+  const leve = modoLeveLigado();
   const enquadrar = $derived(fase === "enquadrar");
   const botao = $derived(acaoDoBotao(fase));
   let caixa = $state<HTMLDialogElement | null>(null);
@@ -138,7 +141,7 @@
     if (!medidor || enquadrar) return;
     untrack(() => {
       try {
-        medidor.iniciar({ app: versaoDoApp(), ambiente: ambienteDoNavegador(), qualidadePedida: lerQualidade(), cameraPedida: camera, overlay: lerOverlay(), laboratorio: lab });
+        medidor.iniciar({ app: versaoDoApp(), ambiente: ambienteDoNavegador(), qualidadePedida: lerQualidade(), cameraPedida: camera, overlay: lerOverlay(), laboratorio: lab, modoLeve: leve });
       } catch {
         /* sem medição */
       }
@@ -173,7 +176,7 @@
 <dialog bind:this={caixa} class="tela-cheia" aria-label={t("tela_video.aria")} oncancel={cancelarEvento} onclose={aoFechar} oncontextmenu={(e) => e.preventDefault()}>
   <Previa {camera} ocupado={!enquadrar} bind:fluxo />
   <p class="so-leitor" role="status">{anuncio}</p>
-  {#if energiaFraca}<p class="aviso-energia" role="status" onpointerdown={() => (energiaFraca = false)}>{t("tela_video.aviso_energia")}</p>{/if}
+  {#if energiaFraca}<p class="aviso-energia" role="status" onpointerdown={() => (energiaFraca = false)}>{t("tela_video.aviso_energia")}{#if !leve} {t("tela_video.aviso_energia_leve")}{/if}</p>{/if}
 
   {#if enquadrar}
     <!-- Sem "Começar": o Standby já foi pedido na aba. A câmera abre aqui (a permissão também) e, pronta, o Standby começa sozinho; até lá só há o Sair, grande, no fundo. -->

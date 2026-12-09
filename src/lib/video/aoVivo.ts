@@ -24,7 +24,12 @@ export function dadosAoVivo(snap: Pick<Instantaneo, "disparosMs">, extras: Extra
 
 /** As partes do overlay ao vivo: as de Ajustes; com o overlay desligado lá, só o essencial (STAND BY e cronômetro), sem foto, nome nem cabeçalho. */
 export function opcoesAoVivo(p: PrefsOverlay): PrefsOverlay {
-  return p.ligado ? p : { ligado: true, avatar: false, nome: false, cabecalho: false, splits: false, marca: false };
+  return p.ligado ? p : opcoesEssenciais();
+}
+
+/** O overlay ao vivo no essencial (STAND BY e cronômetro), sem avatar, nome, cabeçalho, splits nem marca. É o do modo leve (só no ao vivo; a Revisão e a exportação seguem `prefs.videoOverlay`). */
+export function opcoesEssenciais(): PrefsOverlay {
+  return { ligado: true, avatar: false, nome: false, cabecalho: false, splits: false, marca: false };
 }
 
 /** Os centésimos de segundo MOSTRADOS no cronômetro (o texto tem 2 casas): -1 no STAND BY. Dois tempos com o mesmo valor aqui desenham o mesmo cronômetro. */

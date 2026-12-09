@@ -130,6 +130,14 @@ describe("MedidorDeDesempenho", () => {
     expect(r.ambiente).toEqual({ userAgent: "UA", devicePixelRatio: 2.5, tela: { largura: 1080, altura: 2400 }, nucleos: 8, memoriaGb: 4 });
     expect(r.laboratorio).toEqual(laboratorioPadrao());
   });
+  it("registra o modo leve no relatório; sem ele, o campo não existe (relatórios antigos)", () => {
+    const a = montar();
+    a.m.iniciar({ ...contexto(), modoLeve: true });
+    expect(a.m.parar()!.modoLeve).toBe(true);
+    const b = montar();
+    b.m.iniciar(contexto());
+    expect(b.m.parar()!.modoLeve).toBeUndefined();
+  });
   it("fpsReal: quadros por segundo a 0,1; nulo sem dado", () => {
     expect(fpsReal(60, 2000)).toBe(30);
     expect(fpsReal(13, 2000)).toBe(6.5);

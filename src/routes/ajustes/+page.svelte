@@ -5,6 +5,7 @@
   import Cartao from "$lib/Cartao.svelte";
   import Dados from "$lib/Dados.svelte";
   import DesempenhoRelatorios from "$lib/DesempenhoRelatorios.svelte";
+  import CartaoModoLeve from "$lib/CartaoModoLeve.svelte";
   import Laboratorio from "$lib/Laboratorio.svelte";
   import MeuPerfil from "$lib/MeuPerfil.svelte";
   import OverlayDeVideo from "$lib/OverlayDeVideo.svelte";
@@ -127,6 +128,10 @@
     <Cartao id="cartao-video-overlay" titulo={t("ajustes.overlay")} bind:aberto={overlayAberto}>
       <OverlayDeVideo />
     </Cartao>
+  </section>
+
+  <section>
+    <CartaoModoLeve />
   </section>
 
   <section>
