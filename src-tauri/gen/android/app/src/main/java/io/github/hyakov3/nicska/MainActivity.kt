@@ -36,6 +36,13 @@ class MainActivity : TauriActivity() {
     val outra = PonteCompartilhar(this)
     compartilhar = outra
     webView.addJavascriptInterface(outra, "NkCompartilhar")
+    registrarPontesDeLeitura(webView)
+    outra.receber(pendente)
+    pendente = null
+  }
+
+  // As pontes sem estado, que só ajustam a tela ou leem o aparelho (os nomes `window.Nk...` são os que o JavaScript usa).
+  private fun registrarPontesDeLeitura(webView: WebView) {
     // A ponte do tema: `window.NkTema`, põe os ícones das barras do sistema em sintonia com o tema do app (claro ou escuro).
     webView.addJavascriptInterface(PonteTema(this), "NkTema")
     // A ponte da orientação: `window.NkOrientacao`, trava o giro da tela enquanto o vídeo da tentativa grava (C8) e o solta no fim.
@@ -46,8 +53,6 @@ class MainActivity : TauriActivity() {
     webView.addJavascriptInterface(PonteEnergia(this), "NkEnergia")
     // A ponte da memória: `window.NkMemoria`, só lê a RAM total e a livre do aparelho (relatório do diagnóstico de desempenho do vídeo).
     webView.addJavascriptInterface(PonteMemoria(this), "NkMemoria")
-    outra.receber(pendente)
-    pendente = null
   }
 
   override fun onDestroy() {
