@@ -1,68 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { Detector, analisar, fracaoDeTom, pisoDeNivel, temposEmMs, type Evento, type OpcoesDetector } from "../src/lib/detector";
+import { sinal } from "./detectorSinais";
 
 // Teste de CARACTERIZAÇÃO do detector: grava a saída EXATA de hoje (amostra de cada evento, ordem, frações de tom com todos os dígitos) para sinais
 // sintéticos variados. Não diz se a saída está certa (isso é o detector.test.ts e o apito.test.ts); diz que uma refatoração não mudou nada. Se este
 // teste falhar depois de uma mudança que NÃO devia mexer na detecção, a mudança está errada; só se atualiza o snapshot quando a mudança de
 // precisão é proposital e medida.
-
-function ruidoFixo(semente: number) {
-  let s = semente >>> 0;
-  return () => {
-    s = (s * 1664525 + 1013904223) >>> 0;
-    return s / 0xffffffff - 0.5;
-  };
-}
-
-type Som =
-  | { tipo: "tiro"; t: number; nivel: number; cauda?: number }
-  | { tipo: "eco"; t: number; nivel: number; atraso: number }
-  | {
-      tipo: "apito";
-      t: number;
-      nivel: number;
-      dur: number;
-      hz: number;
-      rampa: number;
-    }
-  | { tipo: "voz"; t: number; nivel: number; dur: number };
-
-function sinal(taxa: number, duracao: number, fundo: number, sons: Som[], semente = 11): Float32Array {
-  const a = (s: number) => Math.round(s * taxa);
-  const x = new Float32Array(a(duracao));
-  const r = ruidoFixo(semente);
-  for (let i = 0; i < x.length; i++) x[i] = fundo * 2 * r();
-  const tiro = (ini: number, nivel: number, cauda: number, sem: number) => {
-    const rr = ruidoFixo(sem);
-    for (let i = 0; i < a(1) && ini + i < x.length; i++) {
-      const t = i / taxa;
-      x[ini + i] += (nivel * Math.exp(-t / 0.015) + cauda * nivel * Math.exp(-t / 0.25)) * 2 * rr();
-    }
-  };
-  for (const s of sons) {
-    const ini = a(s.t);
-    if (s.tipo === "tiro") tiro(ini, s.nivel, s.cauda ?? 0.12, ini + 3);
-    else if (s.tipo === "eco") {
-      tiro(ini, s.nivel, 0.12, ini + 5);
-      tiro(ini + a(s.atraso), s.nivel * 0.4, 0.3, ini + 9);
-    } else if (s.tipo === "apito") {
-      for (let i = 0; i < a(s.dur) && ini + i < x.length; i++) {
-        const rampa = s.rampa > 0 ? Math.min(1, i / a(s.rampa)) : 1;
-        x[ini + i] += s.nivel * rampa * Math.sin((2 * Math.PI * s.hz * i) / taxa);
-      }
-    } else {
-      // "voz": soma de harmônicos de 180 Hz com vibrato, sem tom fixo de apito
-      for (let i = 0; i < a(s.dur) && ini + i < x.length; i++) {
-        const t = i / taxa;
-        const f = 180 + 15 * Math.sin(2 * Math.PI * 5 * t);
-        let v = 0;
-        for (let h = 1; h <= 6; h++) v += Math.sin(2 * Math.PI * f * h * t) / h;
-        x[ini + i] += s.nivel * 0.4 * v * Math.min(1, t / 0.03);
-      }
-    }
-  }
-  return x;
-}
 
 type Caso = {
   nome: string;
@@ -74,17 +17,17 @@ type Caso = {
 const C48 = 48000;
 const casos: Caso[] = [
   { nome: "silêncio absoluto", taxa: C48, x: () => new Float32Array(C48 * 2) },
-  { nome: "só ruído de fundo", taxa: C48, x: () => sinal(C48, 3, 0.01, []) },
+  { nome: "só ruído de fundo", taxa: C48, x: () => sinal({ taxa: C48, duracao: 3, fundo: 0.01 }, []) },
   {
     nome: "ruído alto (perto do piso)",
     taxa: C48,
-    x: () => sinal(C48, 3, 0.09, []),
+    x: () => sinal({ taxa: C48, duracao: 3, fundo: 0.09 }, []),
   },
   {
     nome: "apito e cinco tiros",
     taxa: C48,
     x: () =>
-      sinal(C48, 6, 0.002, [
+      sinal({ taxa: C48, duracao: 6, fundo: 0.002 }, [
         { tipo: "apito", t: 0.5, nivel: 0.6, dur: 0.5, hz: 2700, rampa: 0.002 },
         { tipo: "tiro", t: 1.8, nivel: 0.7 },
         { tipo: "tiro", t: 2.15, nivel: 0.6 },
@@ -97,7 +40,7 @@ const casos: Caso[] = [
     nome: "apito que sobe devagar (pelo tom) e tiros",
     taxa: C48,
     x: () =>
-      sinal(C48, 4, 0.003, [
+      sinal({ taxa: C48, duracao: 4, fundo: 0.003 }, [
         { tipo: "apito", t: 0.4, nivel: 0.5, dur: 0.6, hz: 2700, rampa: 0.15 },
         { tipo: "tiro", t: 1.5, nivel: 0.7 },
         { tipo: "tiro", t: 1.75, nivel: 0.7 },
@@ -107,7 +50,7 @@ const casos: Caso[] = [
     nome: "apito fora da frequência (3200 Hz) e tiros",
     taxa: C48,
     x: () =>
-      sinal(C48, 3, 0.002, [
+      sinal({ taxa: C48, duracao: 3, fundo: 0.002 }, [
         { tipo: "apito", t: 0.3, nivel: 0.6, dur: 0.4, hz: 3200, rampa: 0.002 },
         { tipo: "tiro", t: 1.2, nivel: 0.7 },
       ]),
@@ -116,7 +59,7 @@ const casos: Caso[] = [
     nome: "tiros com eco do estande",
     taxa: C48,
     x: () =>
-      sinal(C48, 4, 0.004, [
+      sinal({ taxa: C48, duracao: 4, fundo: 0.004 }, [
         { tipo: "eco", t: 0.5, nivel: 0.8, atraso: 0.09 },
         { tipo: "eco", t: 1.4, nivel: 0.7, atraso: 0.15 },
         { tipo: "eco", t: 2.6, nivel: 0.9, atraso: 0.05 },
@@ -126,7 +69,7 @@ const casos: Caso[] = [
     nome: "tiros colados (tempo morto) e cauda longa",
     taxa: C48,
     x: () =>
-      sinal(C48, 3, 0.002, [
+      sinal({ taxa: C48, duracao: 3, fundo: 0.002 }, [
         { tipo: "tiro", t: 0.5, nivel: 0.8, cauda: 0.4 },
         { tipo: "tiro", t: 0.55, nivel: 0.8, cauda: 0.4 },
         { tipo: "tiro", t: 0.59, nivel: 0.8, cauda: 0.4 },
@@ -138,7 +81,7 @@ const casos: Caso[] = [
     nome: "voz e apito depois",
     taxa: C48,
     x: () =>
-      sinal(C48, 4, 0.002, [
+      sinal({ taxa: C48, duracao: 4, fundo: 0.002 }, [
         { tipo: "voz", t: 0.3, nivel: 0.5, dur: 0.8 },
         { tipo: "apito", t: 1.6, nivel: 0.5, dur: 0.5, hz: 2700, rampa: 0.002 },
         { tipo: "tiro", t: 2.5, nivel: 0.7 },
@@ -148,7 +91,7 @@ const casos: Caso[] = [
     nome: "dois apitos (só o primeiro vale) e tiro sobre o segundo",
     taxa: C48,
     x: () =>
-      sinal(C48, 4, 0.002, [
+      sinal({ taxa: C48, duracao: 4, fundo: 0.002 }, [
         { tipo: "apito", t: 0.3, nivel: 0.6, dur: 0.4, hz: 2700, rampa: 0.002 },
         { tipo: "apito", t: 1.5, nivel: 0.6, dur: 0.4, hz: 2700, rampa: 0.002 },
         { tipo: "tiro", t: 1.6, nivel: 0.7 },
@@ -160,7 +103,7 @@ const casos: Caso[] = [
     taxa: C48,
     opcoes: { esperarApito: false },
     x: () =>
-      sinal(C48, 3, 0.002, [
+      sinal({ taxa: C48, duracao: 3, fundo: 0.002 }, [
         { tipo: "apito", t: 0.3, nivel: 0.6, dur: 0.4, hz: 2700, rampa: 0.002 },
         { tipo: "tiro", t: 1.2, nivel: 0.7 },
         { tipo: "tiro", t: 1.9, nivel: 0.4 },
@@ -171,7 +114,7 @@ const casos: Caso[] = [
     taxa: C48,
     opcoes: { sensibilidade: 0.95, tempoMortoMs: 200, frequenciaApito: 3000 },
     x: () =>
-      sinal(C48, 4, 0.003, [
+      sinal({ taxa: C48, duracao: 4, fundo: 0.003 }, [
         { tipo: "apito", t: 0.3, nivel: 0.3, dur: 0.5, hz: 3000, rampa: 0.01 },
         { tipo: "tiro", t: 1.2, nivel: 0.1 },
         { tipo: "tiro", t: 1.35, nivel: 0.2 },
@@ -183,7 +126,7 @@ const casos: Caso[] = [
     taxa: C48,
     opcoes: { sensibilidade: 0.1 },
     x: () =>
-      sinal(C48, 3, 0.002, [
+      sinal({ taxa: C48, duracao: 3, fundo: 0.002 }, [
         { tipo: "tiro", t: 0.5, nivel: 0.1 },
         { tipo: "tiro", t: 1.2, nivel: 0.9 },
       ]),
@@ -192,7 +135,7 @@ const casos: Caso[] = [
     nome: "44,1 kHz",
     taxa: 44100,
     x: () =>
-      sinal(44100, 4, 0.003, [
+      sinal({ taxa: 44100, duracao: 4, fundo: 0.003 }, [
         { tipo: "apito", t: 0.4, nivel: 0.6, dur: 0.5, hz: 2700, rampa: 0.002 },
         { tipo: "tiro", t: 1.5, nivel: 0.7 },
         { tipo: "eco", t: 2.2, nivel: 0.6, atraso: 0.1 },
@@ -202,7 +145,7 @@ const casos: Caso[] = [
     nome: "16 kHz",
     taxa: 16000,
     x: () =>
-      sinal(16000, 3, 0.003, [
+      sinal({ taxa: 16000, duracao: 3, fundo: 0.003 }, [
         { tipo: "apito", t: 0.4, nivel: 0.6, dur: 0.5, hz: 2700, rampa: 0.05 },
         { tipo: "tiro", t: 1.5, nivel: 0.7 },
       ]),
@@ -211,7 +154,7 @@ const casos: Caso[] = [
     nome: "saturado (clipping)",
     taxa: C48,
     x: () => {
-      const y = sinal(C48, 2, 0.002, [
+      const y = sinal({ taxa: C48, duracao: 2, fundo: 0.002 }, [
         { tipo: "apito", t: 0.2, nivel: 1.5, dur: 0.3, hz: 2700, rampa: 0.002 },
         { tipo: "tiro", t: 0.9, nivel: 3 },
         { tipo: "tiro", t: 1.3, nivel: 3 },
@@ -223,7 +166,8 @@ const casos: Caso[] = [
 ];
 
 /** Roda o `Detector` direto, em blocos de `tam` amostras, e devolve os eventos em ordem. */
-function emBlocos(x: Float32Array, taxa: number, tam: number, opcoes?: Partial<OpcoesDetector>): Evento[] {
+function emBlocos(g: { x: Float32Array; taxa: number; opcoes?: Partial<OpcoesDetector> }, tam: number): Evento[] {
+  const { x, taxa, opcoes } = g;
   const d = new Detector(taxa, opcoes);
   const ev: Evento[] = [];
   for (let i = 0; i < x.length; i += tam) ev.push(...d.processar(x.subarray(i, Math.min(x.length, i + tam))));
@@ -234,10 +178,11 @@ describe("caracterização do detector (saída exata congelada)", () => {
   for (const c of casos) {
     it(c.nome, () => {
       const x = c.x();
+      const gravacao = { x, taxa: c.taxa, opcoes: c.opcoes };
       const r = analisar(x, c.taxa, c.opcoes);
-      const blocos128 = emBlocos(x, c.taxa, 128, c.opcoes);
+      const blocos128 = emBlocos(gravacao, 128);
       // o tamanho do bloco não pode mudar nada
-      for (const tam of [1, 37, 4096]) expect(emBlocos(x, c.taxa, tam, c.opcoes)).toEqual(blocos128);
+      for (const tam of [1, 37, 4096]) expect(emBlocos(gravacao, tam)).toEqual(blocos128);
       expect({
         resultado: r,
         eventos: blocos128,
@@ -247,13 +192,13 @@ describe("caracterização do detector (saída exata congelada)", () => {
   }
 
   it("janela do apito: apito fora dela reabre a procura", () => {
-    const x = sinal(C48, 5, 0.002, [
+    const x = sinal({ taxa: C48, duracao: 5, fundo: 0.002 }, [
       { tipo: "apito", t: 0.3, nivel: 0.6, dur: 0.4, hz: 2700, rampa: 0.002 },
       { tipo: "apito", t: 2.0, nivel: 0.6, dur: 0.4, hz: 2700, rampa: 0.002 },
       { tipo: "tiro", t: 3.0, nivel: 0.7 },
       { tipo: "tiro", t: 3.4, nivel: 0.7 },
     ]);
-    const lento = sinal(C48, 5, 0.002, [
+    const lento = sinal({ taxa: C48, duracao: 5, fundo: 0.002 }, [
       { tipo: "apito", t: 0.3, nivel: 0.5, dur: 0.6, hz: 2700, rampa: 0.2 },
       { tipo: "apito", t: 2.0, nivel: 0.5, dur: 0.6, hz: 2700, rampa: 0.2 },
       { tipo: "tiro", t: 3.0, nivel: 0.7 },
@@ -267,7 +212,7 @@ describe("caracterização do detector (saída exata congelada)", () => {
   });
 
   it("reabrirApito no meio de um tom: só um tom novo vale", () => {
-    const x = sinal(C48, 4, 0.002, [
+    const x = sinal({ taxa: C48, duracao: 4, fundo: 0.002 }, [
       { tipo: "apito", t: 0.3, nivel: 0.6, dur: 0.8, hz: 2700, rampa: 0.002 },
       { tipo: "apito", t: 2.0, nivel: 0.6, dur: 0.4, hz: 2700, rampa: 0.1 },
       { tipo: "tiro", t: 3.0, nivel: 0.7 },
@@ -284,7 +229,7 @@ describe("caracterização do detector (saída exata congelada)", () => {
   });
 
   it("fracaoDeTom: valores exatos", () => {
-    const x = sinal(C48, 1, 0.01, [
+    const x = sinal({ taxa: C48, duracao: 1, fundo: 0.01 }, [
       { tipo: "apito", t: 0.1, nivel: 0.5, dur: 0.3, hz: 2700, rampa: 0.01 },
       { tipo: "tiro", t: 0.6, nivel: 0.7 },
     ]);

@@ -71,48 +71,66 @@ vi.mock("mp4-muxer", () => ({
 
 const DESENHO = { desenho: true };
 
+type TipoDeCodificador = "video" | "audio";
+type SaidaDoCodificador = { output: (q: unknown, m: unknown) => void; error: (e: unknown) => void };
+
+/** A sonda `isConfigSupported` falsa: anota, recusa o codec "rejeita" com erro e aceita só os codecs da lista. */
+async function sondaFalsa(tipo: { nome: TipoDeCodificador; aceitos: () => string[] }, config: { codec: string }) {
+  anota(`${tipo.nome}.suporta?`, config);
+  if (config.codec === "rejeita") throw new Error("não");
+  return { supported: tipo.aceitos().includes(config.codec) };
+}
+
 /** Um codificador falso: `encode` enfileira; cada item sai (output) num setTimeout 0; `flush` espera a fila sair. */
-function codificadorFalso(nome: "video" | "audio", aceitos: () => string[]) {
-  return class {
-    static async isConfigSupported(config: { codec: string }) {
-      anota(`${nome}.suporta?`, config);
-      if (config.codec === "rejeita") throw new Error("não");
-      return { supported: aceitos().includes(config.codec) };
-    }
-    state = "unconfigured";
-    fila: (() => void)[] = [];
-    n = 0;
-    constructor(private readonly cb: { output: (q: unknown, m: unknown) => void; error: (e: unknown) => void }) {
-      anota(`${nome}.novo`);
-    }
-    get encodeQueueSize() {
-      return this.fila.length;
-    }
-    configure(cfg: unknown) {
-      anota(`${nome}.configure`, cfg);
-      this.state = "configured";
-    }
-    encode(x: { rotulo: unknown }, o?: unknown) {
-      const i = this.n++;
-      anota(`${nome}.encode`, x.rotulo, o);
-      const erroEm = nome === "video" ? c.erroDeVideoNoQuadro : c.erroDeAudioNoPedaco;
-      const item = () => {
-        this.fila.shift();
-        if (erroEm === i) return this.cb.error(new DOMException(`${nome} caiu`, "EncodingError"));
-        const meta = nome === "video" && i === 0 && c.configNoPrimeiro !== false ? { decoderConfig: { codec: "avc" } } : undefined;
-        this.cb.output(`${nome}#${i}`, meta);
-      };
-      this.fila.push(item);
-      setTimeout(item, 0);
-    }
-    async flush() {
-      anota(`${nome}.flush`, this.fila.length);
-      while (this.fila.length) await new Promise((r) => setTimeout(r, 0));
-      anota(`${nome}.flush.fim`);
-    }
-    close() {
-      anota(`${nome}.close`);
-      this.state = "closed";
+class CodificadorFalso {
+  state = "unconfigured";
+  fila: (() => void)[] = [];
+  n = 0;
+  constructor(
+    private readonly nome: TipoDeCodificador,
+    private readonly cb: SaidaDoCodificador,
+  ) {
+    anota(`${nome}.novo`);
+  }
+  get encodeQueueSize() {
+    return this.fila.length;
+  }
+  configure(cfg: unknown) {
+    anota(`${this.nome}.configure`, cfg);
+    this.state = "configured";
+  }
+  encode(x: { rotulo: unknown }, o?: unknown) {
+    const i = this.n++;
+    anota(`${this.nome}.encode`, x.rotulo, o);
+    const erroEm = this.nome === "video" ? c.erroDeVideoNoQuadro : c.erroDeAudioNoPedaco;
+    const item = () => this.sair(i, erroEm === i);
+    this.fila.push(item);
+    setTimeout(item, 0);
+  }
+  /** Tira um item da fila e o entrega: o erro combinado, ou o pedaço (o primeiro quadro de vídeo leva a config do decodificador). */
+  sair(i: number, falha: boolean) {
+    this.fila.shift();
+    if (falha) return this.cb.error(new DOMException(`${this.nome} caiu`, "EncodingError"));
+    const meta = this.nome === "video" && i === 0 && c.configNoPrimeiro !== false ? { decoderConfig: { codec: "avc" } } : undefined;
+    this.cb.output(`${this.nome}#${i}`, meta);
+  }
+  async flush() {
+    anota(`${this.nome}.flush`, this.fila.length);
+    while (this.fila.length) await new Promise((r) => setTimeout(r, 0));
+    anota(`${this.nome}.flush.fim`);
+  }
+  close() {
+    anota(`${this.nome}.close`);
+    this.state = "closed";
+  }
+}
+
+/** A classe global (`VideoEncoder` ou `AudioEncoder`) feita do codificador falso, com a sonda dela. */
+function codificadorFalso(nome: TipoDeCodificador, aceitos: () => string[]) {
+  return class extends CodificadorFalso {
+    static isConfigSupported = (config: { codec: string }) => sondaFalsa({ nome, aceitos }, config);
+    constructor(cb: SaidaDoCodificador) {
+      super(nome, cb);
     }
   };
 }

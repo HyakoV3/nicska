@@ -23,7 +23,7 @@ function montar() {
   return { banco, vivas, urls, preparar, r: new ReproducaoDoVideo(banco, urls, preparar) };
 }
 
-async function gravar(banco: Armazenamento, id: string, inicioDoVideoMs = 0) {
+async function gravar(banco: Armazenamento, { id, inicioDoVideoMs = 0 }: { id: string; inicioDoVideoMs?: number }) {
   await banco.iniciarVideo(id, "video/webm", inicioDoVideoMs);
   await banco.gravarPedaco(id, 0, new Blob(["a"]));
   await banco.gravarPedaco(id, 1, new Blob(["b"]));
@@ -35,7 +35,7 @@ afterEach(() => vi.restoreAllMocks());
 describe("ReproducaoDoVideo", () => {
   it("abre o vídeo (pedaços juntos e preparados) numa URL; fechar a revoga", async () => {
     const { banco, vivas, preparar, r } = montar();
-    await gravar(banco, "t1", 300);
+    await gravar(banco, { id: "t1", inicioDoVideoMs: 300 });
     const v = (await r.abrir("t1"))!;
     expect(v.meta).toMatchObject({ inicioDoVideoMs: 300, parcial: false });
     expect(await (preparar.mock.calls[0][0] as Blob).text()).toBe("ab");
@@ -46,15 +46,15 @@ describe("ReproducaoDoVideo", () => {
   });
   it("abrir outro revoga o anterior: nunca há duas URLs vivas", async () => {
     const { banco, vivas, r } = montar();
-    await gravar(banco, "t1");
-    await gravar(banco, "t2");
+    await gravar(banco, { id: "t1" });
+    await gravar(banco, { id: "t2" });
     await r.abrir("t1");
     await r.abrir("t2");
     expect(vivas.size).toBe(1);
   });
   it("fechado enquanto abria: nada fica vivo e o resultado é nulo", async () => {
     const { banco, vivas, r } = montar();
-    await gravar(banco, "t1");
+    await gravar(banco, { id: "t1" });
     const abrindo = r.abrir("t1");
     r.fechar();
     expect(await abrindo).toBeNull();
@@ -65,7 +65,7 @@ describe("ReproducaoDoVideo", () => {
     expect(await r.abrir("nada")).toBeNull();
     vi.spyOn(console, "warn").mockImplementation(() => {});
     vi.spyOn(banco, "video").mockRejectedValueOnce(new Error("banco fechado"));
-    await gravar(banco, "t1");
+    await gravar(banco, { id: "t1" });
     expect(await r.abrir("t1")).toBeNull();
   });
 });
@@ -86,7 +86,7 @@ describe("encaixeDoVideo", () => {
 describe("metasDosVideos", () => {
   it("só as tentativas com vídeo entram, com a meta de cada uma", async () => {
     const { banco } = montar();
-    await gravar(banco, "t1", 120);
+    await gravar(banco, { id: "t1", inicioDoVideoMs: 120 });
     await banco.fixarVideo("t1", true);
     const m = await metasDosVideos(banco, ["t1", "sem"]);
     expect(Object.keys(m)).toEqual(["t1"]);

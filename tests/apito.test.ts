@@ -13,33 +13,29 @@ describe("atrasoDeSaida", () => {
 });
 
 // Um AudioContext falso, só com o que o Apito usa.
+const param = () => ({ value: 0, setValueAtTime: vi.fn(), linearRampToValueAtTime: vi.fn() });
+const oscFalso = () => ({ type: "", frequency: { value: 0 }, start: vi.fn(), stop: vi.fn(), connect: (n: unknown) => n, disconnect: vi.fn(), onended: null as null | (() => void) });
+const fonteFalsa = () => ({ buffer: null as unknown, start: vi.fn(), stop: vi.fn(), connect: (n: unknown) => n, disconnect: vi.fn(), onended: null as null | (() => void) });
+/** Guarda o nó criado na lista do teste e o devolve. */
+function guardar<T>(lista: T[], no: T): T {
+  lista.push(no);
+  return no;
+}
+
 function contextoFalso() {
-  const param = () => ({ value: 0, setValueAtTime: vi.fn(), linearRampToValueAtTime: vi.fn() });
-  const fontes: { buffer: unknown; start: ReturnType<typeof vi.fn>; stop: ReturnType<typeof vi.fn> }[] = [];
-  const oscs: { start: ReturnType<typeof vi.fn>; stop: ReturnType<typeof vi.fn>; frequency: { value: number }; onended: null | (() => void) }[] = [];
+  const fontes: ReturnType<typeof fonteFalsa>[] = [];
+  const oscs: ReturnType<typeof oscFalso>[] = [];
   const ctx = {
     state: "suspended" as string,
     currentTime: 10,
     outputLatency: 0.05,
     destination: {},
-    resume: vi.fn(async () => {
-      ctx.state = "running";
-    }),
-    close: vi.fn(async () => {
-      ctx.state = "closed";
-    }),
-    createOscillator: () => {
-      const o = { type: "", frequency: { value: 0 }, start: vi.fn(), stop: vi.fn(), connect: (n: unknown) => n, disconnect: vi.fn(), onended: null as null | (() => void) };
-      oscs.push(o);
-      return o;
-    },
+    resume: vi.fn(async () => void (ctx.state = "running")),
+    close: vi.fn(async () => void (ctx.state = "closed")),
+    createOscillator: () => guardar(oscs, oscFalso()),
     createGain: () => ({ gain: param(), connect: (n: unknown) => n }),
     decodeAudioData: vi.fn(async (_b: ArrayBuffer) => ({ duration: 0.69 })),
-    createBufferSource: () => {
-      const f = { buffer: null as unknown, start: vi.fn(), stop: vi.fn(), connect: (n: unknown) => n, disconnect: vi.fn(), onended: null as null | (() => void) };
-      fontes.push(f);
-      return f;
-    },
+    createBufferSource: () => guardar(fontes, fonteFalsa()),
     createWaveShaper: () => ({ curve: null as Float32Array | null, oversample: "none", connect: (n: unknown) => n }),
   };
   return { ctx: ctx as unknown as AudioContext, oscs, fontes, decodificacoes: ctx.decodeAudioData };
