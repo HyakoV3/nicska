@@ -28,6 +28,8 @@ Ajustes, Diagnóstico de desempenho, Compartilhar (arquivo `nicska-desempenho-<d
 
 Três a cinco gravações por condição bastam: cada relatório já traz p50/p95 por dentro. Exporte a cada 10 relatórios (o app guarda 10).
 
+A lista de Diagnóstico de desempenho já marca "bateria baixa ou economia no início" quando a gravação começou com 15% ou menos fora da tomada, ou com a economia ligada (mesma regra do aviso da tela cheia, sobre `bateria.inicio` e `energia.inicio`). Não precisa anotar à mão. Também marca "modo leve", "prévia sem imagem" e "sem bloqueios de toque".
+
 ## 3. Complementos por adb (só o que o relatório não mede)
 
 O pacote é `io.github.hyakov3.nicska`. Fora da tomada, ou com adb por Wi-Fi.
@@ -46,7 +48,7 @@ O pacote é `io.github.hyakov3.nicska`. Fora da tomada, ou com adb por Wi-Fi.
 | V1 | 720p30, bateria acima de 80% sem economia **×** 15% ou menos com economia ligada | o caso do problema original (motorola edge 30 pro) |
 | V2 | 1080p30 e 720p60, carregado e sem economia | reavaliação pedida no §8b |
 | V3 | Laboratório A/B no mesmo APK: overlay ao vivo sim/não; taxa 60/30/10 Hz; gravar vídeo sim/não; bloqueios de toque sim/não (0.1.3 × 0.1.2, §8b; o viewport não muda) | quanto cada chave custa |
-| V4 | Modo leve ligado **×** desligado, mesmo APK e mesma bateria (depois do L-01) | o ganho do modo leve |
+| V4 | Modo leve ligado **×** desligado, mesmo APK e mesma bateria (depois do L-01). Para medir o modo leve com a prévia sem imagem numa rodada só, ligue no Laboratório "Modo leve inclui a prévia sem imagem" | o ganho do modo leve |
 | V5 | 5 minutos gravando | calor e queda de fps ao longo do tempo |
 
 Para a prévia sem imagem (L-02), repita V1 com e sem ela e compare o fps **do arquivo** (`ffprobe`), não o do relatório: sem a prévia o fps entregue medido pelo `<video>` some.
@@ -55,7 +57,7 @@ Para a prévia sem imagem (L-02), repita V1 com e sem ela e compare o fps **do a
 
 ## 5. Resultados
 
-Uma linha por condição, com o nome do JSON exportado.
+Uma linha por condição, com o nome do JSON exportado. O botão **Copiar resumo** (Ajustes, Diagnóstico de desempenho) copia uma linha por relatório já neste formato. Os campos que o app não sabe (o commit do APK, por exemplo) ficam como estão ou com "?". Na coluna de energia, `12%` é a bateria (`+` = carregando), `eco 1/0` a economia de energia e `T` o estado térmico (0 a 6), no início → no fim. A última coluna começa com o `quando` do relatório, que é a chave dele no JSON. Se a área de transferência falhar, o texto aparece numa caixa para copiar à mão.
 
 | Data | Aparelho / RAM / WebView | APK (versão, commit) | Cenário | Bateria, economia, térmico (início → fim) | fps entregue (correndo) | p95 do rAF | Descartados | JSON / observações |
 |---|---|---|---|---|---|---|---|---|

@@ -6,7 +6,7 @@
   import Previa from "./Previa.svelte";
   import { i18n } from "./i18n/index.svelte";
   import { abrirBateria, avisoDeEnergia, lerEnergia } from "./energia";
-  import { modoLeveLigado } from "./modoLeve";
+  import { modoLeveLigado, previaSemImagemEfetiva } from "./modoLeve";
   import { registrarNivel } from "./navegacao";
   import { soltarOrientacao, travarOrientacao } from "./orientacao";
   import { guardarRelatorioDeDesempenho, lerAvisoEnquadrarVisto, lerAvisoVideoVisto, lerLaboratorio, lerOverlay, lerQualidade, lerRegistro, salvarAvisoEnquadrarVisto, salvarAvisoVideoVisto } from "./preferencias";
@@ -44,6 +44,8 @@
   const lab = lerLaboratorio();
   /** Modo leve (L-01): lido ao abrir, como o Laboratório; vale nesta gravação. */
   const leve = modoLeveLigado();
+  /** Prévia sem imagem na corrida (L-02): pela chave do Laboratório ou pelo modo leve com "inclui a prévia sem imagem". Só o `semImagem` do <Previa>; o `fluxo` fica. */
+  const semImagemNaCorrida = previaSemImagemEfetiva(lab, leve);
   // Bloqueios de toque (Laboratório, §8b): desligados, a tela cheia volta ao jeito do 0.1.2 (sem `touch-action: none` nem `user-select: none`, menu de toque longo
   // liberado) e o `touch-action: pan-x pan-y` do <html> (+layout.svelte) fica livre enquanto ela está aberta. O viewport (`user-scalable=no` em app.html) NÃO muda:
   // trocá-lo em tempo de execução pode deixar a página ampliada ao sair, e o efeito no WebView não foi testado.
@@ -151,7 +153,7 @@
     if (!medidor || enquadrar) return;
     untrack(() => {
       try {
-        medidor.iniciar({ app: versaoDoApp(), ambiente: ambienteDoNavegador(), qualidadePedida: lerQualidade(), cameraPedida: camera, overlay: lerOverlay(), laboratorio: lab, modoLeve: leve, previaSemImagem: lab.previaSemImagem, bloqueiosDeToque: lab.bloqueiosDeToque });
+        medidor.iniciar({ app: versaoDoApp(), ambiente: ambienteDoNavegador(), qualidadePedida: lerQualidade(), cameraPedida: camera, overlay: lerOverlay(), laboratorio: lab, modoLeve: leve, previaSemImagem: semImagemNaCorrida, bloqueiosDeToque: lab.bloqueiosDeToque });
       } catch {
         /* sem medição */
       }
@@ -184,7 +186,7 @@
 </script>
 
 <dialog bind:this={caixa} class="tela-cheia" class:bloqueios aria-label={t("tela_video.aria")} oncancel={cancelarEvento} onclose={aoFechar} oncontextmenu={(e) => bloqueios && e.preventDefault()}>
-  <Previa {camera} ocupado={!enquadrar} semImagem={lab.previaSemImagem && fase === "correndo"} bind:fluxo />
+  <Previa {camera} ocupado={!enquadrar} semImagem={semImagemNaCorrida && fase === "correndo"} bind:fluxo />
   <p class="so-leitor" role="status">{anuncio}</p>
   {#if energiaFraca}<p class="aviso-energia" role="status" onpointerdown={() => (energiaFraca = false)}>{t("tela_video.aviso_energia")}{#if !leve} {t("tela_video.aviso_energia_leve")}{/if}</p>{/if}
 

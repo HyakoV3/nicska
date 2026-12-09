@@ -109,6 +109,7 @@ Detalhes e confirmação item a item em [`roadmap-ideas.md`](roadmap-ideas.md) (
 - [x] [C] **L-03** (feito, versão mínima) memória do aparelho no relatório (`PonteMemoria.kt`, `memoria.ts`). O Kotlin compila (conferido com o JDK 21); falta **[R]** conferir no aparelho que a ponte `NkMemoria` responde e o relatório traz a memória.
 - [x] [C] **L-05** (feito) `$state.raw` em `DetalhePercurso.svelte`.
 - [ ] [R] Decidir se o modo leve entra no padrão ou só como sugestão, depois de L-04 medir o ganho.
+- [x] [C] **Medição mais fácil (feito, 2026-12-08):** (a) chave do Laboratório "Modo leve inclui a prévia sem imagem" (`modoLeveComPrevia`, desligada por padrão; só o `semImagem` do `<Previa>`, o `fluxo` nunca é zerado), para o V4 ser uma rodada só; o relatório grava `modoLeve` e o `previaSemImagem` efetivo. (b) A lista marca "bateria baixa ou economia no início" (`energiaFracaNoInicio`, sobre `bateria.inicio`/`energia.inicio` com `avisoDeEnergia`). (c) Botão "Copiar resumo": uma linha por relatório no formato da tabela da seção 5 de `medicoes-desempenho.md` (`linhaDaTabela`); se a área de transferência falhar, mostra o texto para copiar à mão. Falta **[R]** conferir no aparelho que a cópia funciona no WebView do Tauri e que, com o modo leve e a chave nova, a prévia some na corrida e volta depois.
 
 ## 8e. Qualidade: Tezcat strict e duplicação (plano de 2026-12-08)
 

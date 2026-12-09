@@ -31,6 +31,9 @@
 <label class="opcao"><input type="checkbox" checked={prefs.previaSemImagem} onchange={(e) => mudar("previaSemImagem", e.currentTarget.checked)} /> <span>{t("ajustes.lab_previa")}</span></label>
 <p class="meta">{t("ajustes.lab_previa_ajuda")}</p>
 
+<label class="opcao"><input type="checkbox" checked={prefs.modoLeveComPrevia} onchange={(e) => mudar("modoLeveComPrevia", e.currentTarget.checked)} /> <span>{t("ajustes.lab_leve_previa")}</span></label>
+<p class="meta">{t("ajustes.lab_leve_previa_ajuda")}</p>
+
 <label class="opcao"><input type="checkbox" checked={prefs.bloqueiosDeToque} onchange={(e) => mudar("bloqueiosDeToque", e.currentTarget.checked)} /> <span>{t("ajustes.lab_bloqueios")}</span></label>
 <p class="meta">{t("ajustes.lab_bloqueios_ajuda")}</p>
 

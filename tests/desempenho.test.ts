@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  AcumuladorDeIntervalos, MedidorDeDesempenho, acrescentarRelatorio, ambienteDoAparelho, arquivoDeRelatorios, fpsConfigurado, fpsReal, fpsRealDaFase, percentil, relatoriosDoTexto, resumirIntervalos, resumoDaFase,
+  AcumuladorDeIntervalos, MedidorDeDesempenho, acrescentarRelatorio, ambienteDoAparelho, aparelhoDoUserAgent, arquivoDeRelatorios, energiaFracaNoInicio, fpsConfigurado, linhaDaTabela, fpsReal, fpsRealDaFase, percentil, relatoriosDoTexto, resumirIntervalos, resumoDaFase,
   type ContextoDoRelatorio, type DepsDoMedidor, type RelatorioDeDesempenho,
 } from "../src/lib/video/desempenho";
 import { laboratorioPadrao, overlayPadrao } from "../src/lib/preferencias";
@@ -329,5 +329,61 @@ describe("relatórios antigos e novos", () => {
     const a = montar();
     a.m.iniciar({ ...contexto(), previaSemImagem: true });
     expect(a.m.parar()!.previaSemImagem).toBe(true);
+  });
+});
+
+describe("energia fraca no início (bateria baixa fora da tomada ou economia)", () => {
+  const base = { versao: 1, quando: "2026-12-08T10:00:00.000Z", qualidadePedida: { altura: 720, fps: 30 }, fases: { standby: { n: 1 }, correndo: { n: 1 } } };
+  const ler = (extra: object) => relatoriosDoTexto(JSON.stringify([{ ...base, ...extra }]))[0];
+  const en = (economia: unknown) => ({ inicio: { economia, termico: null }, fim: { economia: null, termico: null } });
+  it("bateria em 15% ou menos e fora da tomada marca; carregando não; 16% não", () => {
+    expect(energiaFracaNoInicio(ler({ bateria: { inicio: { nivel: 0.15, carregando: false }, fim: null } }))).toBe(true);
+    expect(energiaFracaNoInicio(ler({ bateria: { inicio: { nivel: 0.08, carregando: true }, fim: null } }))).toBe(false);
+    expect(energiaFracaNoInicio(ler({ bateria: { inicio: { nivel: 0.16, carregando: false }, fim: null } }))).toBe(false);
+  });
+  it("economia ligada no início marca, mesmo com bateria cheia ou sem bateria", () => {
+    expect(energiaFracaNoInicio(ler({ bateria: { inicio: { nivel: 0.9, carregando: false }, fim: null }, energia: en(true) }))).toBe(true);
+    expect(energiaFracaNoInicio(ler({ energia: en(true) }))).toBe(true);
+    expect(energiaFracaNoInicio(ler({ energia: en(false) }))).toBe(false);
+  });
+  it("só o FIM baixo não conta (é o início que se cruza)", () => {
+    expect(energiaFracaNoInicio(ler({ bateria: { inicio: { nivel: 0.5, carregando: false }, fim: { nivel: 0.1, carregando: false } } }))).toBe(false);
+  });
+  it("sem dado (relatório antigo, aparelho que não diz) ou lixo: nulo", () => {
+    expect(energiaFracaNoInicio(ler({}))).toBeNull();
+    expect(energiaFracaNoInicio(ler({ bateria: { inicio: null, fim: null }, energia: en(null) }))).toBeNull();
+    expect(energiaFracaNoInicio(ler({ bateria: { inicio: { nivel: "baixo", carregando: false } }, energia: "x" }))).toBeNull();
+  });
+});
+
+describe("linha da tabela de resultados (Copiar resumo)", () => {
+  const UA = "Mozilla/5.0 (Linux; Android 14; motorola edge 30 pro Build/U1SD34.1; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/131.0.6778.135 Mobile Safari/537.36";
+  it("tira modelo, Android e WebView do userAgent; o reduzido ou vazio vira \"?\"", () => {
+    expect(aparelhoDoUserAgent(UA)).toEqual({ modelo: "motorola edge 30 pro", android: "14", webview: "131.0.6778.135" });
+    expect(aparelhoDoUserAgent("Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 Chrome/131.0.0.0 Mobile Safari/537.36")).toEqual({ modelo: "?", android: "10", webview: "131.0.0.0" });
+    expect(aparelhoDoUserAgent("")).toEqual({ modelo: "?", android: "?", webview: "?" });
+  });
+  it("monta as 9 colunas da seção 5 de docs/medicoes-desempenho.md", () => {
+    const fase = (fps: number) => ({ n: 9, duracaoMs: 1000, fps, p50Ms: 0, p95Ms: 0, maxMs: 0, lentos: 0, limiarMs: 66.7 });
+    const r = relatoriosDoTexto(JSON.stringify([{
+      versao: 1, quando: "2026-12-08T21:49:12.345Z", app: "0.1.7 (abc1234)", ambiente: { userAgent: UA, memoriaGb: 8 }, qualidadePedida: { altura: 720, fps: 30 },
+      fases: { standby: { n: 3, p95Ms: 20 }, correndo: { n: 5, p95Ms: 41.25 } },
+      quadrosDoVideo: { descartados: 2, total: 1800 }, cameraEntregue: { fpsPedido: 30, standby: fase(29.9), correndo: fase(23.4) },
+      bateria: { inicio: { nivel: 0.12, carregando: false }, fim: { nivel: 0.8, carregando: true } },
+      energia: { inicio: { economia: true, termico: 1 }, fim: { economia: null, termico: null } },
+      memoria: { ramFaixaGb: 8, livreMinMb: 900, quedaLivreMb: 100, pouca: false, baixaRam: false, amostras: 3 },
+    }]))[0];
+    expect(linhaDaTabela(r, "720p30 · 10 Hz · modo leve", "bateria baixa ou economia no início")).toBe(
+      "| 2026-12-08 21:49 UTC | motorola edge 30 pro (Android 14) / 8 GB / WebView 131.0.6778.135 | 0.1.7 (abc1234) | 720p30 · 10 Hz · modo leve | 12%, eco 1, T1 → 80%+, eco ?, T? | 23.4 | 41.3 ms | 2/1800 | 2026-12-08T21:49:12.345Z; bateria baixa ou economia no início |",
+    );
+  });
+  it("relatório antigo: o que falta vira \"?\"; barras verticais e quebras no texto não quebram a tabela", () => {
+    const r = relatoriosDoTexto(JSON.stringify([{ versao: 1, quando: "2026-11-24T10:00:00.000Z", qualidadePedida: { altura: 1080, fps: 30 }, fases: { standby: { n: 1 }, correndo: { n: 1 } } }]))[0];
+    expect(linhaDaTabela(r, "a|b", "linha\nnova")).toBe("| 2026-11-24 10:00 UTC | ? (Android ?) / ? / WebView ? | ? | a\\|b | ?, eco ?, T? → ?, eco ?, T? | ? | 0.0 ms | ? | 2026-11-24T10:00:00.000Z; linha nova |");
+  });
+  it("prévia sem imagem: o fps entregue da corrida fica \"?\" (medir o arquivo com ffprobe)", () => {
+    const fase = (fps: number) => ({ n: 9, duracaoMs: 1000, fps, p50Ms: 0, p95Ms: 0, maxMs: 0, lentos: 0, limiarMs: 66.7 });
+    const r = relatoriosDoTexto(JSON.stringify([{ versao: 1, quando: "2026-12-08T10:00:00.000Z", previaSemImagem: true, qualidadePedida: { altura: 720, fps: 30 }, fases: { standby: { n: 1 }, correndo: { n: 1 } }, cameraEntregue: { fpsPedido: 30, standby: fase(30), correndo: fase(0.5) } }]))[0];
+    expect(linhaDaTabela(r, "", "").split(" | ")[5]).toBe("?");
   });
 });
