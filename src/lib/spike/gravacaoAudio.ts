@@ -2,6 +2,7 @@
 // A trilha de áudio é capturada pelas fábricas da escuta, sem mudar a `Escuta`, para o gravador B (vídeo + áudio) usar a mesma trilha.
 import { Escuta, type EventoEscuta } from "../escuta";
 import { fabricasDoNavegador } from "../escutaNavegador";
+import { contextoDaEscuta } from "../escutaOperacoes";
 import { evento } from "./estado.svelte";
 
 export type Estalo = { tipo: string; tempoCtxS: number; chegouPerfMs: number };
@@ -24,5 +25,5 @@ export async function abrirAudio(aoEstalo: (total: number) => void): Promise<Aud
   };
   escuta.aoInterromper = () => evento("escuta-interrompida");
   await escuta.iniciar({ esperarApito: false });
-  return { escuta, trilha: captura.fluxo?.getAudioTracks()[0] ?? null, estalos, inicioCtxS: escuta.contexto?.currentTime ?? 0 };
+  return { escuta, trilha: captura.fluxo?.getAudioTracks()[0] ?? null, estalos, inicioCtxS: contextoDaEscuta(escuta)?.currentTime ?? 0 };
 }

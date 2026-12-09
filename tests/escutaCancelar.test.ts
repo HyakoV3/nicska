@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { Escuta } from "../src/lib/escuta";
+import { contextoDaEscuta, escutaAtiva, taxaDaEscuta } from "../src/lib/escutaOperacoes";
 import { aguardar, contextos, fluxos, getUserMedia, instalarNavegadorFalso, modulo, nos, novoFluxo, pedido, trocarModulo, trocarPedido } from "./escutaFalsos";
 
 // A escuta com o navegador falso (tests/escutaFalsos.ts): cancelar (soltar), a interrupção do microfone e a corrida de cancelar durante o iniciar.
@@ -11,18 +12,18 @@ describe("cancelar (soltar) e interrupção", () => {
     const e = new Escuta();
     expect(e.inicioDaGravacaoMs).toBeNull();
     expect(e.fluxoDoMicrofone).toBeNull();
-    expect(e.taxa).toBe(0);
+    expect(taxaDaEscuta(e)).toBe(0);
     const p = e.iniciar();
     const f = novoFluxo();
     pedido.ok(f);
     await p;
     expect(e.fluxoDoMicrofone).toBe(f);
     expect(typeof e.inicioDaGravacaoMs).toBe("number");
-    expect(e.taxa).toBe(48000);
+    expect(taxaDaEscuta(e)).toBe(48000);
     e.soltar();
     expect(e.inicioDaGravacaoMs).toBeNull();
     expect(e.fluxoDoMicrofone).toBeNull();
-    expect(e.taxa).toBe(0);
+    expect(taxaDaEscuta(e)).toBe(0);
   });
 
   it("soltar depois de iniciar libera tudo e é idempotente", async () => {
@@ -31,8 +32,8 @@ describe("cancelar (soltar) e interrupção", () => {
     await e.iniciar();
     e.soltar();
     e.soltar();
-    expect(e.ativa).toBe(false);
-    expect(e.contexto).toBeNull();
+    expect(escutaAtiva(e)).toBe(false);
+    expect(contextoDaEscuta(e)).toBeNull();
     expect(fluxos[0].trilha.parada).toBe(true);
     expect(contextos[0].fechado).toBe(true);
     expect(nos[0].port.onmessage).toBeNull();
@@ -46,7 +47,7 @@ describe("cancelar (soltar) e interrupção", () => {
     trocarPedido();
     pedido.ok(novoFluxo());
     await e.iniciar();
-    expect(e.ativa).toBe(true);
+    expect(escutaAtiva(e)).toBe(true);
     expect(contextos).toHaveLength(2);
   });
 
@@ -95,8 +96,8 @@ describe("corrida cancelar durante iniciar", () => {
     const f = novoFluxo();
     pedido.ok(f);
     await p.catch(() => {});
-    expect(e.ativa).toBe(false);
-    expect(e.contexto).toBeNull();
+    expect(escutaAtiva(e)).toBe(false);
+    expect(contextoDaEscuta(e)).toBeNull();
     // o microfone que chegou tarde não pode ficar aberto
     expect(f.trilha.parada).toBe(true);
   });
@@ -119,8 +120,8 @@ describe("corrida cancelar durante iniciar", () => {
     pedido.ok(f2);
     await p1.catch(() => {});
     await p2;
-    expect(e.ativa).toBe(true);
-    expect(e.contexto).toBe(contextos[1]);
+    expect(escutaAtiva(e)).toBe(true);
+    expect(contextoDaEscuta(e)).toBe(contextos[1]);
     expect(contextos[1].fechado).toBe(false);
     expect(f2.trilha.parada).toBe(false);
     expect(f1.trilha.parada).toBe(true);
@@ -144,7 +145,7 @@ describe("corrida cancelar durante iniciar", () => {
     modulo.ok();
     await expect(p).rejects.toMatchObject({ name: "AbortError" });
     expect(getUserMedia).not.toHaveBeenCalled();
-    expect(e.ativa).toBe(false);
+    expect(escutaAtiva(e)).toBe(false);
   });
 
   it("iniciar de novo sem soltar, com o primeiro ainda esperando: o primeiro é substituído e seu contexto é fechado", async () => {
@@ -166,7 +167,7 @@ describe("corrida cancelar durante iniciar", () => {
     expect(contextos[1].fechado).toBe(false);
     expect(f1.trilha.parada).toBe(true);
     expect(f2.trilha.parada).toBe(false);
-    expect(e.ativa).toBe(true);
+    expect(escutaAtiva(e)).toBe(true);
   });
 
   it("falha real da tentativa vigente continua chegando como o erro original", async () => {

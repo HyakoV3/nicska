@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { Escuta } from "../src/lib/escuta";
+import { contextoDaEscuta, definirEnvelope, escutaAtiva, taxaDaEscuta } from "../src/lib/escutaOperacoes";
 import {
   Contexto, Gravador, No, aguardar, contextos, fluxos, getUserMedia, gravadores, instalarNavegadorFalso, modulo, nos, novoFluxo, pedido,
   trocarModulo, trocarPedido,
@@ -16,9 +17,9 @@ describe("iniciar", () => {
     pedido.ok(novoFluxo());
     await p;
     expect(getUserMedia).toHaveBeenCalledWith({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 } });
-    expect(e.ativa).toBe(true);
-    expect(e.taxa).toBe(48000);
-    expect(e.contexto).toBe(contextos[0]);
+    expect(escutaAtiva(e)).toBe(true);
+    expect(taxaDaEscuta(e)).toBe(48000);
+    expect(contextoDaEscuta(e)).toBe(contextos[0]);
     expect(e.filtrosDesligados).toBe(true);
     expect(gravadores[0].state).toBe("recording");
   });
@@ -44,7 +45,7 @@ describe("iniciar", () => {
     const eventos: unknown[] = [];
     const picos: number[][] = [];
     e.aoEvento = (x) => eventos.push(x);
-    e.aoEnvelope = (p) => picos.push(p);
+    definirEnvelope(e, (p) => picos.push(p));
     pedido.ok(novoFluxo());
     await e.iniciar();
     nos[0].port.onmessage!({ data: { t: "evento", tipo: "disparo", quadro: 96000 } });
@@ -58,15 +59,15 @@ describe("iniciar", () => {
     pedido.ok(novoFluxo());
     await e.iniciar();
     expect(nos[0].mensagens).not.toContainEqual(expect.objectContaining({ t: "envelope" }));
-    e.aoEnvelope = () => {};
+    definirEnvelope(e, () => {});
     expect(nos[0].mensagens).toContainEqual({ t: "envelope", ligado: true });
-    e.aoEnvelope = null;
+    definirEnvelope(e, null);
     expect(nos[0].mensagens).toContainEqual({ t: "envelope", ligado: false });
   });
 
   it("aoEnvelope definido antes de iniciar liga o envelope assim que o nó existe", async () => {
     const e = new Escuta();
-    e.aoEnvelope = () => {};
+    definirEnvelope(e, () => {});
     pedido.ok(novoFluxo());
     await e.iniciar();
     expect(nos[0].mensagens).toContainEqual({ t: "envelope", ligado: true });
@@ -92,7 +93,7 @@ describe("iniciar", () => {
     const e = new Escuta();
     pedido.ok(novoFluxo());
     await e.iniciar();
-    expect(e.ativa).toBe(true);
+    expect(escutaAtiva(e)).toBe(true);
     expect(await e.parar()).toBeNull();
   });
 });
@@ -103,8 +104,8 @@ describe("erro de permissão", () => {
     const p = e.iniciar();
     pedido.falha(new DOMException("negado", "NotAllowedError"));
     await expect(p).rejects.toMatchObject({ name: "NotAllowedError" });
-    expect(e.ativa).toBe(false);
-    expect(e.contexto).toBeNull();
+    expect(escutaAtiva(e)).toBe(false);
+    expect(contextoDaEscuta(e)).toBeNull();
     expect(contextos[0].fechado).toBe(true);
   });
 
@@ -117,8 +118,8 @@ describe("erro de permissão", () => {
     const f = novoFluxo();
     pedido.ok(f);
     await expect(p).rejects.toThrow("gravador quebrou");
-    expect(e.ativa).toBe(false);
-    expect(e.contexto).toBeNull();
+    expect(escutaAtiva(e)).toBe(false);
+    expect(contextoDaEscuta(e)).toBeNull();
     expect(e.inicioDaGravacaoMs).toBeNull();
     expect(e.fluxoDoMicrofone).toBeNull();
     expect(nos[0].desconectado).toBe(true);
@@ -151,7 +152,7 @@ describe("parar", () => {
     expect(t!.blob.size).toBe(3);
     expect(t!.inicioCtx).toBe(1.5);
     expect(t!.segundos).toBeGreaterThanOrEqual(0);
-    expect(e.ativa).toBe(false);
+    expect(escutaAtiva(e)).toBe(false);
     expect(fluxos[0].trilha.parada).toBe(true);
     expect(contextos[0].fechado).toBe(true);
     expect(nos[0].mensagens).toContainEqual({ t: "parar" });
@@ -205,7 +206,7 @@ describe("fábricas injetadas", () => {
     vi.stubGlobal("AudioContext", undefined);
     const e = new Escuta(fab);
     await e.iniciar();
-    expect(e.ativa).toBe(true);
+    expect(escutaAtiva(e)).toBe(true);
     expect(contextos).toHaveLength(1); // só o criado aqui, pela própria fábrica
     expect(await e.parar()).toBeNull(); // sem gravador
     expect(f.trilha.parada).toBe(true);

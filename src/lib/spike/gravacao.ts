@@ -3,6 +3,7 @@ import { definirSonda, estadoDaTrilha } from "./cicloDeVida";
 import { evento, liberarCameras, ultimoVideo } from "./estado.svelte";
 import type { AmostraDeRelogio } from "./estatisticas";
 import { abrirAudio, type AudioAberto } from "./gravacaoAudio";
+import { contextoDaEscuta } from "../escutaOperacoes";
 import { abrirVideo, contarEnquantoGrava, iniciarGravadorB, vigiarTrilha, type VideoAberto } from "./gravacaoVideo";
 import type { Entrada } from "./relatorio";
 import { relatarAudioA, relatarBateria, relatarDetector, relatarRelogio, relatarVideoB, type Medido } from "./relatorioDaGravacao";
@@ -15,7 +16,7 @@ export type PedidoGravacao = { modo: Modo; segundos: number; lado: Lado; previa:
 /** Deixa passar `segundos`, amostrando o relógio do áudio contra o `performance.now()` a cada segundo. */
 async function esperarGravando(p: PedidoGravacao, audio: AudioAberto): Promise<AmostraDeRelogio[]> {
   const amostras: AmostraDeRelogio[] = [];
-  const amostrar = () => amostras.push({ perfMs: performance.now(), ctxS: audio.escuta.contexto?.currentTime ?? 0 });
+  const amostrar = () => amostras.push({ perfMs: performance.now(), ctxS: contextoDaEscuta(audio.escuta)?.currentTime ?? 0 });
   amostrar();
   await porSegundos(p.segundos, (s) => {
     amostrar();
@@ -49,7 +50,7 @@ type Execucao = { p: PedidoGravacao; audio: AudioAberto; video: VideoAberto | nu
 function ligarVigias(audio: AudioAberto, video: VideoAberto | null): void {
   vigiarTrilha(video?.trilha, "video");
   vigiarTrilha(audio.trilha, "audio");
-  definirSonda(() => ({ trilhaVideo: estadoDaTrilha(video?.trilha), trilhaAudio: estadoDaTrilha(audio.trilha), ctxAudio: audio.escuta.contexto?.state ?? null }));
+  definirSonda(() => ({ trilhaVideo: estadoDaTrilha(video?.trilha), trilhaAudio: estadoDaTrilha(audio.trilha), ctxAudio: contextoDaEscuta(audio.escuta)?.state ?? null }));
 }
 
 /** Grava, para, reproduz o vídeo e monta a entrada do relatório. */
