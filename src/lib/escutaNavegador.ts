@@ -2,11 +2,12 @@
 // a `Escuta` recebe as fábricas e não instancia nada concreto, e os testes entregam falsos. `fabricasDoNavegador` são as de verdade.
 import { BITS_POR_SEGUNDO, escolherFormato } from "./audioComum";
 import type { OpcoesDetector } from "./detector";
+import { lerLaboratorio } from "./preferenciasLaboratorio";
 
 export interface Fabricas {
   /** O navegador sabe abrir o microfone? */
   temMicrofone(): boolean;
-  /** O contexto de áudio (nasce no toque, não depois da espera pela permissão). */
+  /** O contexto de áudio (nasce no toque, não depois da espera pela permissão), com o `latencyHint` do Laboratório (padrão "interactive", A12). */
   contexto(): AudioContext;
   /** O microfone CRU: sem cancelamento de eco, supressão de ruído nem ganho automático, mono. */
   abrirMicrofone(): Promise<MediaStream>;
@@ -19,7 +20,7 @@ export interface Fabricas {
 
 export const fabricasDoNavegador: Fabricas = {
   temMicrofone: () => typeof navigator !== "undefined" && !!navigator.mediaDevices?.getUserMedia,
-  contexto: () => new AudioContext({ latencyHint: "interactive" }),
+  contexto: () => new AudioContext({ latencyHint: lerLaboratorio().latenciaDaEscuta }),
   abrirMicrofone: () =>
     navigator.mediaDevices.getUserMedia({
       audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 },

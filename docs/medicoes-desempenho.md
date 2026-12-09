@@ -48,7 +48,7 @@ O pacote é `io.github.hyakov3.nicska`. Fora da tomada, ou com adb por Wi-Fi.
 |---|---|---|
 | V1 | 720p30, bateria acima de 80% sem economia **×** 15% ou menos com economia ligada | o caso do problema original (motorola edge 30 pro) |
 | V2 | 1080p30 e 720p60, carregado e sem economia | reavaliação pedida no §8b |
-| V3 | Laboratório A/B no mesmo APK: overlay ao vivo sim/não; taxa 60/30/10 Hz; gravar vídeo sim/não; bloqueios de toque sim/não (0.1.3 × 0.1.2, §8b; o viewport não muda) | quanto cada chave custa |
+| V3 | Laboratório A/B no mesmo APK: overlay ao vivo sim/não; taxa 60/30/10 Hz; gravar vídeo sim/não; bloqueios de toque sim/não (0.1.3 × 0.1.2, §8b; o viewport não muda); latência de áudio da escuta interativa/equilibrada (A12, abaixo) | quanto cada chave custa |
 | V4 | Modo leve ligado **×** desligado, mesmo APK e mesma bateria (depois do L-01). Para medir o modo leve com a prévia sem imagem numa rodada só, ligue no Laboratório "Modo leve inclui a prévia sem imagem" | o ganho do modo leve |
 | V5 | 5 minutos gravando | calor e queda de fps ao longo do tempo |
 
@@ -64,6 +64,12 @@ O pacote é `io.github.hyakov3.nicska`. Fora da tomada, ou com adb por Wi-Fi.
 | D | A com o modo leve **desligado** (caixas translúcidas e overlay completo) | o que as caixas opacas e o overlay essencial pouparam |
 
 Compare o fps **do arquivo** (`ffprobe`) e os `pedacosDeVideo` em cada uma (o `cameraEntregue` some em B, porque o `<video>` fica sem imagem), três gravações de 60 s por condição, no lado fraco do V1 (15% ou menos com economia) e com a adaptação desligada no Laboratório (senão ela liga a prévia sem imagem sozinha na corrida). Se B ganhar bem mais que C e D, vale reduzir o custo da prévia na corrida (por exemplo, imagem menor ou com menos atualizações), sempre sem zerar o `fluxo` nem desligar a prévia; se não, a prévia não é o gargalo.
+
+**Latência de áudio da escuta (A12, parte do V3):** o padrão continua `latencyHint: "interactive"` até haver medição. No Laboratório, "Latência de áudio da escuta" troca para "Equilibrada" (`"balanced"`); vale na próxima tentativa, o relatório guarda `latenciaDaEscuta` e o resumo marca "escuta equilibrada". Compare, no mesmo aparelho, mesma bateria e mesmo cenário (720p30, 5 tentativas de cada lado, alternando):
+
+1. Consumo e fps: `dumpsys batterystats` (seção 3), fps **do arquivo** (`ffprobe`) e o fps entregue e o p95 do relatório.
+2. Precisão do apito: as mesmas tentativas, com o apito do próprio app e tiros (ou palmas) em instantes conhecidos. O tempo do 1º tiro e os splits não podem mudar mais que a tolerância do detector. O `"balanced"` costuma aumentar o atraso de saída (o apito tocado pelo app sai mais tarde que o agendado) e o tamanho do bloco de entrada, então confira o zero com o apito do app e também com um apito externo.
+3. Decisão: trocar o padrão só se o `"balanced"` ganhar em consumo ou fps **e** os tempos ficarem iguais; senão, a chave fica só como diagnóstico. Anote as linhas na tabela da seção 5 com "A12 interactive" ou "A12 balanced" no cenário.
 
 Para a prévia sem imagem (L-02), repita V1 com e sem ela e compare o fps **do arquivo** (`ffprobe`), não o do relatório: sem a prévia o fps entregue medido pelo `<video>` some.
 

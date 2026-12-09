@@ -138,7 +138,7 @@ Leitura do código (sem aparelho). Cada item: **bug** (real), **lacuna** ou **me
 - [ ] **A9:** `new Float32Array(furo)` sem limite no worklet (`escuta.worklet.ts:309`) e um array `eventos` por quantum (`detector.ts:144`): bloco fixo em laço e array reaproveitado. P. **Detector: só com teste de caracterização.**
 - [ ] **A10:** a Revisão decodifica 200 s de áudio (~38 MB) e reprocessa tudo na thread principal (`Revisao.svelte:62-77`), e continua montada debaixo da tela cheia na próxima tentativa (`Timer.svelte:205`). Worker; pausar e soltar o player ao abrir a tela cheia. M.
 - [x] **A11** (corrigido: o ouvinte sai ao soltar a gravação): o ouvinte de `ended` na faixa emprestada nunca é removido (`gravadorDeVideo.ts:103`): hoje inofensivo, vazaria se a tela cheia ficasse aberta entre tentativas. P.
-- [ ] **A12, medir:** a escuta usa `latencyHint: "interactive"` (`escutaNavegador.ts:22`); medir `"balanced"` (consumo e fps) conferindo que a precisão do apito não muda. P.
+- [x] **A12, medir** (chave pronta; falta a medição no aparelho, roteiro no cenário V3 de `docs/medicoes-desempenho.md`: o padrão continua `"interactive"`, e o Laboratório ganhou "Latência de áudio da escuta" interativa/equilibrada, registrada no relatório como `latenciaDaEscuta`; preferência antiga sem a chave lê `"interactive"`): a escuta usa `latencyHint: "interactive"` (`escutaNavegador.ts:22`); medir `"balanced"` (consumo e fps) conferindo que a precisão do apito não muda. P.
 
 **Os 3 que mais afetariam o fps com bateria baixa:** A2, A4 e A3 (e o A1 logo atrás: com a câmera lenta o recuo de 8 s dispara mais).
 

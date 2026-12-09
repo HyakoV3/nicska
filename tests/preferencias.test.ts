@@ -171,12 +171,12 @@ describe("registro (Ajustes → Registro, V2b)", () => {
 
 describe("laboratório de desempenho", () => {
   it("o padrão é overlay ligado, 30 Hz, medir ligado e gravar o vídeo", () => {
-    expect(laboratorioPadrao()).toEqual({ overlayAoVivo: true, taxaHz: 30, medirDesempenho: true, gravarVideo: true, previaSemImagem: false, bloqueiosDeToque: true, modoLeveComPrevia: false, adaptarAEnergia: true });
+    expect(laboratorioPadrao()).toEqual({ overlayAoVivo: true, taxaHz: 30, medirDesempenho: true, gravarVideo: true, previaSemImagem: false, bloqueiosDeToque: true, modoLeveComPrevia: false, adaptarAEnergia: true, latenciaDaEscuta: "interactive" });
     expect(lerLaboratorio()).toEqual(laboratorioPadrao());
   });
   it("guarda e lê de volta", () => {
-    salvarLaboratorio({ overlayAoVivo: false, taxaHz: 10, medirDesempenho: false, gravarVideo: false, previaSemImagem: true, bloqueiosDeToque: false, modoLeveComPrevia: true, adaptarAEnergia: false });
-    expect(lerLaboratorio()).toEqual({ overlayAoVivo: false, taxaHz: 10, medirDesempenho: false, gravarVideo: false, previaSemImagem: true, bloqueiosDeToque: false, modoLeveComPrevia: true, adaptarAEnergia: false });
+    salvarLaboratorio({ overlayAoVivo: false, taxaHz: 10, medirDesempenho: false, gravarVideo: false, previaSemImagem: true, bloqueiosDeToque: false, modoLeveComPrevia: true, adaptarAEnergia: false, latenciaDaEscuta: "balanced" });
+    expect(lerLaboratorio()).toEqual({ overlayAoVivo: false, taxaHz: 10, medirDesempenho: false, gravarVideo: false, previaSemImagem: true, bloqueiosDeToque: false, modoLeveComPrevia: true, adaptarAEnergia: false, latenciaDaEscuta: "balanced" });
   });
   it("bloqueios de toque: guardado antes da chave existir (0.1.7), fica ligado; desligado, é lido", () => {
     mem["prefs.laboratorio"] = JSON.stringify({ overlayAoVivo: true, taxaHz: 30, medirDesempenho: true, gravarVideo: true, previaSemImagem: false });
@@ -192,6 +192,16 @@ describe("laboratório de desempenho", () => {
     expect(lerLaboratorio().adaptarAEnergia).toBe(true);
     mem["prefs.laboratorio"] = JSON.stringify({ adaptarAEnergia: false });
     expect(lerLaboratorio()).toEqual({ ...laboratorioPadrao(), adaptarAEnergia: false });
+  });
+  it("latência de áudio da escuta (A12): guardado antes da chave existir, é interactive (o de sempre); lixo também; balanced é lido", () => {
+    mem["prefs.laboratorio"] = JSON.stringify({ overlayAoVivo: true, taxaHz: 30, medirDesempenho: true, gravarVideo: true, previaSemImagem: false, bloqueiosDeToque: true, modoLeveComPrevia: false, adaptarAEnergia: true });
+    expect(lerLaboratorio().latenciaDaEscuta).toBe("interactive");
+    for (const ruim of ["playback", "BALANCED", 0, true, null]) {
+      mem["prefs.laboratorio"] = JSON.stringify({ latenciaDaEscuta: ruim });
+      expect(lerLaboratorio().latenciaDaEscuta).toBe("interactive");
+    }
+    mem["prefs.laboratorio"] = JSON.stringify({ latenciaDaEscuta: "balanced" });
+    expect(lerLaboratorio()).toEqual({ ...laboratorioPadrao(), latenciaDaEscuta: "balanced" });
   });
   it("lixo vale o padrão, campo a campo", () => {
     mem["prefs.laboratorio"] = JSON.stringify({ overlayAoVivo: "não", taxaHz: 45, medirDesempenho: 1, gravarVideo: false, previaSemImagem: "sim", bloqueiosDeToque: 0, modoLeveComPrevia: "sim" });

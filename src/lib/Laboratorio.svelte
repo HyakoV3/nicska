@@ -2,7 +2,7 @@
   import Aviso from "./Aviso.svelte";
   import Segmentos from "./Segmentos.svelte";
   import { i18n } from "./i18n/index.svelte";
-  import { TAXAS_DO_CRONOMETRO, lerLaboratorio, salvarLaboratorio, type PrefsLaboratorio, type TaxaDoCronometro } from "./preferencias";
+  import { LATENCIAS_DA_ESCUTA, TAXAS_DO_CRONOMETRO, lerLaboratorio, salvarLaboratorio, type LatenciaDaEscuta, type PrefsLaboratorio, type TaxaDoCronometro } from "./preferencias";
 
   // Ajustes → Laboratório: chaves SÓ PARA DIAGNÓSTICO da gravação ao vivo na tela cheia (overlay ligado ou não, taxa do cronômetro, medir desempenho, gravar o
   // vídeo ou não), para achar o que trava no aparelho. Valem na próxima gravação; o relatório de cada uma registra os valores usados.
@@ -39,6 +39,9 @@
 
 <label class="opcao"><input type="checkbox" checked={prefs.bloqueiosDeToque} onchange={(e) => mudar("bloqueiosDeToque", e.currentTarget.checked)} /> <span>{t("ajustes.lab_bloqueios")}</span></label>
 <p class="meta">{t("ajustes.lab_bloqueios_ajuda")}</p>
+
+<Segmentos id="lab-latencia" rotulo={t("ajustes.lab_latencia")} opcoes={LATENCIAS_DA_ESCUTA.map((l) => ({ valor: l, texto: t(`ajustes.lab_latencia_${l}`) }))} valor={prefs.latenciaDaEscuta} aoMudar={(v: LatenciaDaEscuta) => mudar("latenciaDaEscuta", v)} />
+<p class="meta">{t("ajustes.lab_latencia_ajuda")}</p>
 
 <style>
   .meta { margin: 0.2rem 0 0.8rem; }
