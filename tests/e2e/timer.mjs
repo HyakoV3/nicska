@@ -290,10 +290,11 @@ async function principal() {
   await esperarAte(`document.querySelectorAll('[role=tab]').length === 3`);
   const inicio = await av(`(async () => {
     const { Escuta } = await import('/src/lib/escuta.ts');
+    const { taxaDaEscuta } = await import('/src/lib/escutaOperacoes.ts');
     const e = new Escuta(); window.__escuta = e; window.__eventos = [];
     e.aoEvento = (ev) => window.__eventos.push(ev);
     await e.iniciar();
-    return { taxa: e.taxa, filtros: e.filtrosDesligados };
+    return { taxa: taxaDaEscuta(e), filtros: e.filtrosDesligados };
   })()`);
   confere(inicio?.taxa > 0, `a escuta abriu o worklet e o microfone (taxa ${inicio?.taxa} Hz, filtros desligados: ${inicio?.filtros})`);
   confere(await esperarAte(`window.__eventos.filter((e) => e.tipo === 'disparo').length >= ${TIROS_S.length}`, 15000), "o detector achou os 4 disparos");

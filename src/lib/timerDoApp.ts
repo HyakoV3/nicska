@@ -5,6 +5,7 @@ import { atrasoDeSaida, type Apito } from "./apito";
 import { motivoDoErro } from "./audioComum";
 import { avisoTresDois, PADRAO_PARTIDA } from "./vibracao321";
 import type { Escuta } from "./escuta";
+import { contextoDaEscuta, taxaDaEscuta } from "./escutaOperacoes";
 import { lerLaboratorio, lerQualidade, lerRegistro, lerRetencao, type PrefsTimer } from "./preferencias";
 import { armarServico, desarmarServico, foneConectado } from "./servico";
 import { Timer, type Dependencias, type OpcoesDeVideo, type Resultado } from "./timer";
@@ -44,9 +45,9 @@ const emTimeout = (ms: number, fn: () => void) => {
 
 /** O que o aparelho realmente deu à escuta (para o teste no estande, Etapa 7); nulo antes de ela começar. */
 export function diagnosticoDaEscuta(escuta: Escuta | null): { taxa: number; filtros: boolean | null; saidaMs: number } | null {
-  const ctx = escuta?.contexto;
+  const ctx = escuta ? contextoDaEscuta(escuta) : null;
   if (!escuta || !ctx) return null;
-  return { taxa: escuta.taxa, filtros: escuta.filtrosDesligados, saidaMs: Math.round(atrasoDeSaida(ctx) * 1000) };
+  return { taxa: taxaDaEscuta(escuta), filtros: escuta.filtrosDesligados, saidaMs: Math.round(atrasoDeSaida(ctx) * 1000) };
 }
 
 /** Liga e solta o serviço Android; `aoProteger(true)`: ele assumiu a escuta com o serviço em primeiro plano (ela segue com a tela bloqueada). */

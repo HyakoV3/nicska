@@ -12,6 +12,7 @@
   import { tocarDescartavel, type montarTentativa } from "./registro";
   import { ESPERA_MAXIMA_DAS_BATIDAS_MS, GRACA_DO_CANCELAR_MS } from "./batidas";
   import { Escuta } from "./escuta";
+  import { contextoDaEscuta } from "./escutaOperacoes";
   import { i18n } from "./i18n/index.svelte";
   import { ouvirBatidas } from "./ouvirBatidas";
   import { ultimaTaxaDoSensor } from "./taxaDoSensor";
@@ -157,7 +158,7 @@
   </BarraFixa>
 {/if}
 {#if tela !== "fechada"}
-  <TelaCheia fase={tela} {snap} {anuncio} {percursoId} bind:fluxo={fluxoDaPrevia} gravador={() => video} agoraDaEscutaS={() => escuta?.contexto?.currentTime ?? null}
+  <TelaCheia fase={tela} {snap} {anuncio} {percursoId} bind:fluxo={fluxoDaPrevia} gravador={() => video} agoraDaEscutaS={() => (escuta ? contextoDaEscuta(escuta) : null)?.currentTime ?? null}
     aoComecar={comecar} aoSair={() => (tela = sairDaTelaCheia(tela))} aoCancelar={() => timer?.cancelar()} aoParar={() => void timer?.parar()} />
 {/if}
 {#snippet seletorDePercurso()}
