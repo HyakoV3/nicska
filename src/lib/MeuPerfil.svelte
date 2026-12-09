@@ -1,5 +1,6 @@
 <script lang="ts">
   import { armazenamento } from "./armazenamento";
+  import { tirarArquivoEscolhido } from "./arquivoEscolhido";
   import { recusarArquivo } from "./avatar";
   import Avatar from "./Avatar.svelte";
   import Aviso from "./Aviso.svelte";
@@ -20,9 +21,7 @@
   void atualizarTemFoto();
 
   function escolher(e: Event) {
-    const entrada = e.currentTarget as HTMLInputElement;
-    const arquivo = entrada.files?.[0];
-    entrada.value = "";
+    const arquivo = tirarArquivoEscolhido(e);
     if (!arquivo) return;
     const motivo = recusarArquivo(arquivo);
     aviso = motivo ? { tipo: "erro", texto: t(motivo === "grande" ? "perfil.erro_grande" : "perfil.erro_tipo") } : null;
