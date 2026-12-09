@@ -17,7 +17,7 @@ import {
 } from "../src/lib/video/exportacao";
 import { avisoDoFim, demoraOTamanho, escolhaInicial, escolhasDaJanela, motivoSemTempos, porcentagem } from "../src/lib/video/janelaDeExportacao";
 import { formatoDoGravador } from "../src/lib/video/motorTempoReal";
-import { LIMITE_DO_MOTOR_A, ordemDosMotores } from "../src/lib/video/ordemDosMotores";
+import { LIMITE_DO_MOTOR_A, motoresNaOrdem } from "../src/lib/video/ordemDosMotores";
 import { CODECS_AVC, configAvc } from "../src/lib/video/motorWebCodecs";
 
 // Exportar o vídeo com os tempos (V3): a escolha do motor pelo que o aparelho tem, a janela (escolhas, a marcada, avisos), o roteiro da exportação com
@@ -199,27 +199,21 @@ describe("roteiro da exportação (motores falsos)", () => {
 });
 
 describe("vídeo grande demais para o motor A na memória (A5)", () => {
-  /** A entrada com um vídeo que diz ter `bytes` (sem alocar o tamanho de verdade). */
-  const entradaDe = (bytes: number): EntradaDaExportacao => ({ ...entradaFalsa(), video: Object.defineProperty(new Blob(["x"]), "size", { value: bytes }) });
-  it("acima do limite o tempo real vai na frente e o WebCodecs fica de recuo; no limite ou abaixo, a ordem do aparelho", async () => {
-    const roda = async (bytes: number, ids: MotorDeExportacao["id"][]) => {
-      const { tudo } = passos({ preparar: async () => entradaDe(bytes), motores: ids.map((id) => motorFalso(id, "indisponivel")) });
-      const { a, motores } = acompanhar();
-      vi.spyOn(console, "warn").mockImplementation(() => {});
-      await exportarEEntregar(tudo, a, new AbortController().signal);
-      return motores;
-    };
+  const mp4 = cap({ gravador: "video/mp4;codecs=avc1,mp4a.40.2" });
+  it("acima do limite, com o B gravando MP4, o tempo real vai na frente e o WebCodecs fica de recuo (e a janela avisa que demora)", () => {
     expect(LIMITE_DO_MOTOR_A).toBe(256 * 1024 * 1024);
-    expect(await roda(LIMITE_DO_MOTOR_A + 1, ["webcodecs", "tempo-real"])).toEqual(["tempo-real", "webcodecs"]);
-    expect(await roda(LIMITE_DO_MOTOR_A, ["webcodecs", "tempo-real"])).toEqual(["webcodecs", "tempo-real"]);
-    // Sem o motor B no aparelho o A ainda tenta (melhor arriscar que ficar sem vídeo).
-    expect(await roda(LIMITE_DO_MOTOR_A + 1, ["webcodecs"])).toEqual(["webcodecs"]);
+    const ids = motoresNaOrdem(mp4, LIMITE_DO_MOTOR_A + 1);
+    expect(ids).toEqual(["tempo-real", "webcodecs"]);
+    expect(demoraOTamanho({ ids, temZero: true })).toBe(true);
   });
-  it("ordemDosMotores é pura e não muda a lista recebida", () => {
-    const lista = [motorFalso("webcodecs"), motorFalso("tempo-real")];
-    expect(ordemDosMotores(lista, LIMITE_DO_MOTOR_A * 2).map((m) => m.id)).toEqual(["tempo-real", "webcodecs"]);
-    expect(lista.map((m) => m.id)).toEqual(["webcodecs", "tempo-real"]);
-    expect(ordemDosMotores(lista, 1)).toBe(lista);
+  it("no limite ou abaixo, a ordem do aparelho", () => {
+    expect(motoresNaOrdem(mp4, LIMITE_DO_MOTOR_A)).toEqual(["webcodecs", "tempo-real"]);
+    expect(motoresNaOrdem(mp4, 0)).toEqual(["webcodecs", "tempo-real"]);
+  });
+  it("com o B em WebM o A continua primeiro (o arquivo não deixa de ser MP4); sem o B o A ainda tenta", () => {
+    expect(motoresNaOrdem(cap({ gravador: "video/webm" }), LIMITE_DO_MOTOR_A * 2)).toEqual(["webcodecs", "tempo-real"]);
+    expect(motoresNaOrdem(cap({ gravador: null }), LIMITE_DO_MOTOR_A * 2)).toEqual(["webcodecs"]);
+    expect(motoresNaOrdem(cap({ avc: false, gravador: "video/mp4" }), LIMITE_DO_MOTOR_A * 2)).toEqual(["tempo-real"]);
   });
 });
 

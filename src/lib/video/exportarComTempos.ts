@@ -10,8 +10,9 @@ import { lerAtirador } from "../registro";
 import { formatarSegundos } from "../tentativa";
 import { lerCapacidades, motoresDoAparelho } from "./capacidades";
 import { dadosDoOverlay, type FonteDoOverlay } from "./dadosDoOverlay";
-import { conferirSinal, motoresPossiveis, type EntradaDaExportacao, type MotorDeExportacao } from "./exportacao";
+import { conferirSinal, type EntradaDaExportacao, type MotorDeExportacao } from "./exportacao";
 import type { Disponibilidade } from "./janelaDeExportacao";
+import { motoresNaOrdem } from "./ordemDosMotores";
 import { dataDoCabecalho } from "./overlay";
 import { paletaDoTema } from "./overlayCanvas";
 import type { TextosDoOverlay } from "./overlayLayout";
@@ -39,11 +40,12 @@ export function textosDoOverlay(): TextosDoOverlay {
   };
 }
 
-/** O que dá para fazer com esta tentativa neste aparelho: os motores que rodam e se o zero é conhecido. Nunca joga. */
+/** O que dá para fazer com esta tentativa neste aparelho: os motores que rodam (na ordem pelo tamanho do vídeo) e se o zero é conhecido. Nunca joga. */
 export async function disponibilidade(p: PedidoDeExportacao): Promise<Disponibilidade & { motores: MotorDeExportacao[] }> {
   const [meta, cap] = await Promise.all([armazenamento.metaDoVideo(p.id).catch(() => null), lerCapacidades()]);
   const temZero = !!meta && encaixeDoVideo(meta, p.zeroNoAudioS) !== null;
-  return { ids: motoresPossiveis(cap), motores: motoresDoAparelho(cap), temZero };
+  const bytes = meta?.bytes ?? 0;
+  return { ids: motoresNaOrdem(cap, bytes), motores: motoresDoAparelho(cap, bytes), temZero };
 }
 
 /** A foto do atirador decodificada para o canvas, ou nula (sem foto, ou não decodificou: o layout põe as iniciais). */
