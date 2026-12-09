@@ -58,7 +58,7 @@
       const novo = tempoAoVivoS(e, z, agoraDaEscutaS());
       const cs = centesimosDe(novo);
       const agora = performance.now();
-      if (deveAtualizar(ultimoCs, cs, ultimoTs, agora, taxaHz)) {
+      if (deveAtualizar({ ultimoMostradoCs: ultimoCs, novoCs: cs, ultimoTs, agoraTs: agora, taxaHz })) {
         tempoS = novo;
         ultimoCs = cs;
         ultimoTs = agora;

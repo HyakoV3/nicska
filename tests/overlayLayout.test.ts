@@ -35,7 +35,7 @@ const dados: DadosDoOverlay = {
   data: "2026-11-23T12:00:00Z",
 };
 const QUADROS = { deitado: [1280, 720], emPe: [720, 1280] } as const;
-const noInstante = (s: number, l = 1280, a = 720, o = opcoes()) => layoutDoOverlay(l, a, estadoDoOverlay(s, dados), dados, o);
+const noInstante = (s: number, l = 1280, a = 720, o = opcoes()) => layoutDoOverlay({ largura: l, altura: a }, { estado: estadoDoOverlay(s, dados), dados, opcoes: o });
 const partes = (ps: Primitiva[]) => new Set(ps.map((p) => p.parte));
 
 type Retangulo = { x: number; y: number; w: number; h: number };
@@ -116,7 +116,7 @@ describe("layout do overlay no canvas", () => {
 
   it("respeita as chaves desligadas: avatar, nome, cabeçalho, splits e marca", () => {
     const tudoDesligado = opcoes({ avatar: false, nome: false, cabecalho: false, splits: false, marca: false });
-    const ps = layoutDoOverlay(1280, 720, estadoDoOverlay(4.5, dados), dados, tudoDesligado);
+    const ps = layoutDoOverlay({ largura: 1280, altura: 720 }, { estado: estadoDoOverlay(4.5, dados), dados, opcoes: tudoDesligado });
     expect([...partes(ps)]).toEqual(["cronometro"]);
     const soSemAvatar = noInstante(4.5, 1280, 720, opcoes({ avatar: false }));
     expect(partes(soSemAvatar).has("avatar")).toBe(false);
@@ -125,21 +125,21 @@ describe("layout do overlay no canvas", () => {
 
   it("sem atirador, sem avatar nem nome; avatar sem foto leva as iniciais", () => {
     const semQuem = { ...dados, atirador: null };
-    expect(partes(layoutDoOverlay(1280, 720, estadoDoOverlay(4.5, semQuem), semQuem, opcoes())).has("avatar")).toBe(false);
+    expect(partes(layoutDoOverlay({ largura: 1280, altura: 720 }, { estado: estadoDoOverlay(4.5, semQuem), dados: semQuem, opcoes: opcoes() })).has("avatar")).toBe(false);
     const av = noInstante(4.5).find((p) => p.tipo === "avatar");
     expect(av).toMatchObject({ iniciais: "MA" });
   });
 
   it("o cabeçalho corta com reticências para não passar por baixo da marca", () => {
     const longo = { ...dados, percurso: "Um percurso com um nome enorme que não cabe de jeito nenhum na largura" };
-    const ps = layoutDoOverlay(720, 1280, estadoDoOverlay(4.5, longo), longo, opcoes());
+    const ps = layoutDoOverlay({ largura: 720, altura: 1280 }, { estado: estadoDoOverlay(4.5, longo), dados: longo, opcoes: opcoes() });
     const cab = ps.find((p) => p.tipo === "texto" && p.parte === "cabecalho") as { texto: string };
     expect(cab.texto.endsWith("…")).toBe(true);
     expect(cruza(caixaDe(ps, "cabecalho")!, caixaDe(ps, "marca")!)).toBe(false);
   });
 
   it("alto contraste: caixas sólidas com borda", () => {
-    const ps = layoutDoOverlay(1280, 720, estadoDoOverlay(4.5, dados), dados, { ...opcoes(), altoContraste: true });
+    const ps = layoutDoOverlay({ largura: 1280, altura: 720 }, { estado: estadoDoOverlay(4.5, dados), dados, opcoes: { ...opcoes(), altoContraste: true } });
     const c = ps.find((p) => p.tipo === "caixa" && p.parte === "cronometro");
     expect(c).toMatchObject({ alfa: 1, borda: { cor: "borda-controle" } });
   });
