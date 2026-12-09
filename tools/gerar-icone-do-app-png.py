@@ -18,10 +18,17 @@ O símbolo é CLARO e foi pensado para fundo escuro: todo ícone leva o fundo pr
 import subprocess
 import sys
 from pathlib import Path
+from typing import NamedTuple
 
 from PIL import Image, ImageChops, ImageDraw
 
 from icone_comum import abrir_rgba, centralizado, rente
+
+
+class Destino(NamedTuple):
+    """A tela de destino e quanto dela o símbolo ocupa."""
+    tela: int
+    fracao: float
 
 RAIZ = Path(__file__).resolve().parent.parent
 COR = RAIZ / "design" / "icone" / "nicska-simbolo.png"
@@ -46,12 +53,12 @@ def recorte(img: Image.Image) -> Image.Image:
     return centralizado(c, max(c.size))
 
 
-def simbolo_em(tela: int, fracao: float, img: Image.Image) -> Image.Image:
+def simbolo_em(destino: Destino, img: Image.Image) -> Image.Image:
     """O símbolo (recortado, quadrado) centralizado numa tela transparente `tela` x `tela`, ocupando `fracao` dela."""
-    lado = max(1, round(tela * fracao))
+    lado = max(1, round(destino.tela * destino.fracao))
     mi = img.resize((lado, lado), Image.LANCZOS)
-    saida = Image.new("RGBA", (tela, tela), (0, 0, 0, 0))
-    saida.paste(mi, ((tela - lado) // 2, (tela - lado) // 2), mi)
+    saida = Image.new("RGBA", (destino.tela, destino.tela), (0, 0, 0, 0))
+    saida.paste(mi, ((destino.tela - lado) // 2, (destino.tela - lado) // 2), mi)
     return saida
 
 
@@ -66,7 +73,7 @@ def silhueta_mono(img: Image.Image) -> Image.Image:
 def gravar_adaptativo(img: Image.Image, nome: str) -> None:
     """Uma camada do ícone adaptativo (o símbolo na zona segura da tela de 108 dp) em `mipmap-*/nome`, nas cinco densidades."""
     for dens, leg in TAMANHOS.items():
-        simbolo_em(round(leg * 108 / 48), OCUPACAO_ADAPTATIVA, img).save(RES / f"mipmap-{dens}" / nome)
+        simbolo_em(Destino(round(leg * 108 / 48), OCUPACAO_ADAPTATIVA), img).save(RES / f"mipmap-{dens}" / nome)
 
 
 def gerar_monocromaticos(cor: Image.Image) -> None:
@@ -98,18 +105,18 @@ def sobre_fundo(frente: Image.Image, forma: str = "quadrado") -> Image.Image:
 def gerar_padrao(cor: Image.Image) -> None:
     """O favicon e, pelo `tauri icon`, os ícones de desktop, iOS, Windows e loja (que também escreve mipmaps, refeitos depois)."""
     # Favicon (o logo do cabeçalho): quadrado cheio; o CSS arredonda os cantos.
-    sobre_fundo(simbolo_em(256, OCUPACAO_PADRAO, cor)).save(RAIZ / "static" / "favicon.png")
+    sobre_fundo(simbolo_em(Destino(256, OCUPACAO_PADRAO), cor)).save(RAIZ / "static" / "favicon.png")
     # O `tauri icon` gera tudo de uma imagem de 1024 px (iOS não aceita alfa: o fundo é opaco).
     base = RAIZ / "design" / "icone" / "app-1024.png"
-    sobre_fundo(simbolo_em(1024, OCUPACAO_PADRAO, cor)).convert("RGB").save(base)
+    sobre_fundo(simbolo_em(Destino(1024, OCUPACAO_PADRAO), cor)).convert("RGB").save(base)
     subprocess.run(["npx", "tauri", "icon", str(base)], cwd=RAIZ, check=True)
 
 
 def gerar_legados(cor: Image.Image) -> None:
     """O `ic_launcher` quadrado (cantos arredondados) e o redondo, para o Android de antes do 8, nas cinco densidades."""
     for dens, leg in TAMANHOS.items():
-        sobre_fundo(simbolo_em(leg, OCUPACAO_PADRAO, cor), "arredondado").save(RES / f"mipmap-{dens}" / "ic_launcher.png")
-        sobre_fundo(simbolo_em(leg, 0.74, cor), "redondo").save(RES / f"mipmap-{dens}" / "ic_launcher_round.png")
+        sobre_fundo(simbolo_em(Destino(leg, OCUPACAO_PADRAO), cor), "arredondado").save(RES / f"mipmap-{dens}" / "ic_launcher.png")
+        sobre_fundo(simbolo_em(Destino(leg, 0.74), cor), "redondo").save(RES / f"mipmap-{dens}" / "ic_launcher_round.png")
 
 
 def main() -> None:
