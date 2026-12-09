@@ -2,7 +2,7 @@
   import "$lib/tema.css";
   import "$lib/movimento.css";
   import { i18n } from "$lib/i18n/index.svelte";
-  import { aplicarEstilo, aplicarTema, estilo, tema } from "$lib/tema.svelte";
+  import { CONSULTA_ESCURO, aplicarEstilo, aplicarTema, estilo, tema } from "$lib/tema.svelte";
   import { sincronizarBarras } from "$lib/barras";
 
   let { children } = $props();
@@ -14,12 +14,17 @@
 
   // Aplica a aparência escolhida: o modo (Automático, Claro ou Escuro) e o estilo de cor (Normal, Titânio ou Telemetria).
   $effect(() => {
-    aplicarTema(tema.atual);
+    const escolhido = tema.atual;
+    aplicarTema(escolhido);
     aplicarEstilo(estilo.atual);
-    // As barras do sistema (Android) seguem o fundo real: depois de o CSS assentar, e de novo se o sistema trocar claro/escuro (modo Automático).
+    // As barras do sistema (Android) seguem o fundo real: depois de o CSS assentar, e de novo se o sistema trocar claro/escuro.
+    // Nessa troca o Automático é reaplicado (vira ou deixa de ser data-tema="escuro"); os outros modos não mudam.
     const quadro = requestAnimationFrame(() => sincronizarBarras());
-    const mq = matchMedia("(prefers-color-scheme: dark)");
-    const mudou = () => requestAnimationFrame(() => sincronizarBarras());
+    const mq = matchMedia(CONSULTA_ESCURO);
+    const mudou = () => {
+      aplicarTema(escolhido);
+      requestAnimationFrame(() => sincronizarBarras());
+    };
     mq.addEventListener("change", mudou);
     return () => {
       cancelAnimationFrame(quadro);
