@@ -14,20 +14,25 @@ function videoFalso(motivo: Awaited<ReturnType<VideoLike["iniciar"]>> = null): V
 
 /** Troca cada função das dependências (e da escuta, do apito e do vídeo) por uma que anota a chamada em `roteiro` antes de chamar a original. */
 function gravarRoteiro(d: Dependencias, roteiro: string[]): void {
-  const embrulhar = (alvo: Record<string, unknown>, prefixo: string, nomes: string[]) => {
-    for (const nome of nomes) {
-      const f = alvo[nome];
-      if (typeof f !== "function") continue;
-      alvo[nome] = (...args: unknown[]) => {
-        roteiro.push(`${prefixo}${nome}(${args.map((a) => (typeof a === "function" ? "fn" : JSON.stringify(a))).join(", ")})`);
-        return f(...args);
-      };
-    }
+  const objeto = (x: unknown) => x as Record<string, unknown>;
+  embrulhar(roteiro, { alvo: objeto(d), prefixo: "", nomes: Object.keys(d).filter((k) => !["escuta", "apito", "video"].includes(k)) });
+  embrulhar(roteiro, { alvo: objeto(d.escuta), prefixo: "escuta.", nomes: ["iniciar", "parar", "soltar", "reabrirApito"] });
+  embrulhar(roteiro, { alvo: objeto(d.apito), prefixo: "apito.", nomes: ["agendar", "cancelar"] });
+  if (d.video) embrulhar(roteiro, { alvo: objeto(d.video), prefixo: "video.", nomes: ["iniciar", "parar", "cancelar"] });
+}
+
+function embrulhar(roteiro: string[], { alvo, prefixo, nomes }: { alvo: Record<string, unknown>; prefixo: string; nomes: string[] }): void {
+  for (const nome of nomes) {
+    const f = alvo[nome];
+    if (typeof f === "function") alvo[nome] = anotando(roteiro, { nome: `${prefixo}${nome}`, f: f as (...args: unknown[]) => unknown });
+  }
+}
+
+function anotando(roteiro: string[], { nome, f }: { nome: string; f: (...args: unknown[]) => unknown }) {
+  return (...args: unknown[]) => {
+    roteiro.push(`${nome}(${args.map((a) => (typeof a === "function" ? "fn" : JSON.stringify(a))).join(", ")})`);
+    return f(...args);
   };
-  embrulhar(d as unknown as Record<string, unknown>, "", Object.keys(d).filter((k) => !["escuta", "apito", "video"].includes(k)));
-  embrulhar(d.escuta as unknown as Record<string, unknown>, "escuta.", ["iniciar", "parar", "soltar", "reabrirApito"]);
-  embrulhar(d.apito as unknown as Record<string, unknown>, "apito.", ["agendar", "cancelar"]);
-  if (d.video) embrulhar(d.video as unknown as Record<string, unknown>, "video.", ["iniciar", "parar", "cancelar"]);
 }
 
 function cenario(opc: Parameters<typeof montar>[0] = {}, ajustar: (d: Dependencias) => void = () => {}) {
