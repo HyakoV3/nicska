@@ -35,9 +35,10 @@ export class MotorIndisponivel extends Error {
 }
 
 export const ehAbortado = (e: unknown): boolean => e instanceof DOMException && e.name === "AbortError";
+export const exportacaoCancelada = (): DOMException => new DOMException("exportação cancelada", "AbortError");
 /** Joga `AbortError` se já cancelaram (os motores chamam entre um passo e outro). */
 export function conferirSinal(sinal: AbortSignal): void {
-  if (sinal.aborted) throw new DOMException("exportação cancelada", "AbortError");
+  if (sinal.aborted) throw exportacaoCancelada();
 }
 
 /** O bitrate do H.264 exportado: o do vídeo gravado (bytes ÷ duração) com 25% a mais (o overlay tem bordas finas), entre 1 e 8 Mbps; 2 Mbps se não se sabe. */
@@ -49,7 +50,6 @@ export function bitrateDaExportacao(bytes: number, duracaoS: number): number {
 
 /** O lado menor máximo do vídeo exportado (px): 1080. Um vídeo gravado em 4K sai em 1080p (o codificador de aparelho em 4K é lento e o MP4 é montado na memória: 3 min em 4K passariam de 400 MB). */
 export const LADO_MENOR_MAXIMO_DA_EXPORTACAO = 1080;
-
 /** A largura × altura do arquivo exportado (pares, como o H.264 pede): a do vídeo, ou reduzida (mesma proporção) para o lado menor não passar de 1080. */
 export function tamanhoDaExportacao(largura: number, altura: number): { largura: number; altura: number } {
   const fator = Math.min(1, LADO_MENOR_MAXIMO_DA_EXPORTACAO / Math.min(largura, altura));
