@@ -141,7 +141,7 @@
     if (!medidor || enquadrar) return;
     untrack(() => {
       try {
-        medidor.iniciar({ app: versaoDoApp(), ambiente: ambienteDoNavegador(), qualidadePedida: lerQualidade(), cameraPedida: camera, overlay: lerOverlay(), laboratorio: lab, modoLeve: leve });
+        medidor.iniciar({ app: versaoDoApp(), ambiente: ambienteDoNavegador(), qualidadePedida: lerQualidade(), cameraPedida: camera, overlay: lerOverlay(), laboratorio: lab, modoLeve: leve, previaSemImagem: lab.previaSemImagem });
       } catch {
         /* sem medição */
       }
@@ -174,7 +174,7 @@
 </script>
 
 <dialog bind:this={caixa} class="tela-cheia" aria-label={t("tela_video.aria")} oncancel={cancelarEvento} onclose={aoFechar} oncontextmenu={(e) => e.preventDefault()}>
-  <Previa {camera} ocupado={!enquadrar} bind:fluxo />
+  <Previa {camera} ocupado={!enquadrar} semImagem={lab.previaSemImagem && fase === "correndo"} bind:fluxo />
   <p class="so-leitor" role="status">{anuncio}</p>
   {#if energiaFraca}<p class="aviso-energia" role="status" onpointerdown={() => (energiaFraca = false)}>{t("tela_video.aviso_energia")}{#if !leve} {t("tela_video.aviso_energia_leve")}{/if}</p>{/if}
 
