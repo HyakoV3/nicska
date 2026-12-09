@@ -54,6 +54,17 @@ O pacote é `io.github.hyakov3.nicska`. Fora da tomada, ou com adb por Wi-Fi.
 
 **Adaptação automática (A2):** com bateria em 15% ou menos fora da tomada, economia ligada ou estado térmico 2 ou mais, a tela cheia aplica sozinha o modo leve, a prévia sem imagem na corrida e o teto de 1080p30 (a faixa diz "a gravação foi adaptada"). No lado "15% com economia" do V1 ela entra por padrão: para medir o V1 como antes (sem adaptação), desligue no Laboratório "Adaptar a gravação à bateria baixa e ao calor"; para medir o ganho da adaptação, faça o lado fraco com ela ligada e desligada e compare o fps **do arquivo** (`ffprobe`), porque a prévia fica sem imagem na corrida.
 
+**Custo de composição da prévia (V3, auditoria A4):** a prévia compõe a câmera em resolução cheia, em tela cheia, a cada quadro, e o overlay ao vivo fica por cima. Com a GPU limitada (bateria baixa, calor) essa composição pode tirar quadros do codificador. No modo leve e na adaptação o overlay ao vivo já usa caixas opacas (sem a mistura translúcida com a câmera; a Revisão e a exportação seguem translúcidas). Para saber quanto cada parte custa, no mesmo APK, mesma qualidade (1080p30) e mesma bateria, com o modo leve ligado em Ajustes (para o overlay só com o essencial):
+
+| Condição | Laboratório | O que muda |
+|---|---|---|
+| A | prévia sem imagem desligada, overlay ao vivo ligado, modo leve ligado | linha de base do modo leve: câmera + caixas opacas |
+| B | prévia sem imagem **ligada**, resto igual a A | sem a composição da câmera na tela |
+| C | overlay ao vivo **desligado**, resto igual a A | sem as caixas (só a câmera) |
+| D | A com o modo leve **desligado** (caixas translúcidas e overlay completo) | o que as caixas opacas e o overlay essencial pouparam |
+
+Compare o fps **do arquivo** (`ffprobe`) e os `pedacosDeVideo` em cada uma (o `cameraEntregue` some em B, porque o `<video>` fica sem imagem), três gravações de 60 s por condição, no lado fraco do V1 (15% ou menos com economia) e com a adaptação desligada no Laboratório (senão ela liga a prévia sem imagem sozinha na corrida). Se B ganhar bem mais que C e D, vale reduzir o custo da prévia na corrida (por exemplo, imagem menor ou com menos atualizações), sempre sem zerar o `fluxo` nem desligar a prévia; se não, a prévia não é o gargalo.
+
 Para a prévia sem imagem (L-02), repita V1 com e sem ela e compare o fps **do arquivo** (`ffprobe`), não o do relatório: sem a prévia o fps entregue medido pelo `<video>` some.
 
 **Critério de sucesso:** o mesmo do S1 do spike, 28 fps reais ou mais e no máximo 1% de quadros perdidos, com o detector ligado.

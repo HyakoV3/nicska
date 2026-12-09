@@ -20,7 +20,7 @@
     /** O relógio do áudio da escuta agora (s), ou nulo sem escuta. */
     agoraDaEscutaS: () => number | null;
     percursoId: string | null;
-    /** Modo leve (L-01), o de Ajustes ou o da adaptação à energia (A2), lido pela tela cheia ao abrir: só o essencial na tela e o cronômetro a no máximo 10 Hz; o vídeo e o overlay da Revisão não mudam. */
+    /** Modo leve (L-01), o de Ajustes ou o da adaptação à energia (A2), lido pela tela cheia ao abrir: só o essencial na tela, em caixas opacas (A4), e o cronômetro a no máximo 10 Hz; o vídeo e o overlay da Revisão não mudam. */
     leve: boolean;
   } = $props();
 
@@ -55,4 +55,4 @@
   });
 </script>
 
-<OverlayDoVideo {tempoS} {dados} {opcoes} reservaBaixo />
+<OverlayDoVideo {tempoS} {dados} {opcoes} reservaBaixo opaco={leve} />

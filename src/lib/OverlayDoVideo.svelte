@@ -13,7 +13,9 @@
   // sólida, na cor de fundo do tema: legível sobre qualquer imagem nos quatro modos (no alto contraste, sólida). Nada só por cor: o disparo recém-ocorrido
   // tem marcador e negrito além da cor do tempo. Posição fixa nesta fatia (cabeçalho no alto, avatar embaixo à esquerda, tempos embaixo à direita).
   // `reservaBaixo` (tela cheia ao vivo, V2b): o botão de cancelar/parar fica no fundo, no centro, então a faixa de baixo (avatar, splits e cronômetro) sobe para não ficar por baixo dele. Os splits mostram os últimos 5 e os mais antigos esmaecem.
-  let { tempoS, dados, opcoes, reservaBaixo = false }: { tempoS: number; dados: DadosDoOverlay; opcoes: PrefsOverlay; reservaBaixo?: boolean } = $props();
+  // `opaco` (só o ao vivo no modo leve ou na adaptação à energia, A4): caixas na cor de fundo cheia, sem a mistura translúcida com a câmera por baixo (menos
+  // composição para a GPU, que divide o trabalho com o codificador). A Revisão e a exportação não passam `opaco` e ficam como estão.
+  let { tempoS, dados, opcoes, reservaBaixo = false, opaco = false }: { tempoS: number; dados: DadosDoOverlay; opcoes: PrefsOverlay; reservaBaixo?: boolean; opaco?: boolean } = $props();
   const t = (c: Parameters<typeof i18n.t>[0], p?: Record<string, string | number>) => i18n.t(c, p);
   const seg = (ms: number) => formatarSegundos(ms, i18n.idioma);
   const hf = (v: number) => numeroComCasas(v, 4, i18n.idioma);
@@ -27,7 +29,7 @@
   const atirador = $derived(dados.atirador ?? null);
 </script>
 
-<div class="overlay" aria-hidden="true">
+<div class="overlay" class:opaco aria-hidden="true">
   {#if clarao > 0}<div class="clarao" style:opacity={clarao}></div>{/if}
 
   <div class="alto">
@@ -74,6 +76,7 @@
   p, dl, ol { margin: 0; }
   .caixa { background: var(--fundo); background: color-mix(in srgb, var(--fundo) 85%, transparent); border-radius: calc(var(--u) * 1.2); padding: calc(var(--u) * 0.6) calc(var(--u) * 1.8); }
   :global(:root[data-tema="alto-contraste"]) .caixa { background: var(--fundo); border: calc(var(--u) * 0.25) solid var(--borda-controle); }
+  .opaco .caixa { background: var(--fundo); }
   .clarao { position: absolute; inset: 0; background: var(--tempo-fundo); }
   .alto { position: absolute; top: calc(var(--u) * 3); left: calc(var(--u) * 3); right: calc(var(--u) * 3); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: calc(var(--u) * 1) calc(var(--u) * 2); }
   .cabecalho { font-size: clamp(0.6rem, calc(var(--u) * 3.6), 1.4rem); font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
