@@ -26,16 +26,20 @@ export class ColetorDeEntregues {
   private readonly fases: Record<FaseDeMedicao, FaseEntregue>;
   private ultimo: { ms: number; mediaTimeS: number | null } | null = null;
   private desde: number;
+  /** Há um <video> com fluxo ligado (sem os avisos do observador, vale do começo ao fim). */
+  private ligado = true;
   private trocas = 0;
   private readonly soltarObservador: (() => void) | null;
   private readonly estado: EstadoDaFase;
+  private readonly agora: () => number;
 
-  constructor(d: Pick<DepsDoMedidor, "observarQuadrosEntregues">, o: { fps: number; desde: number; estado: EstadoDaFase }) {
+  constructor(d: Pick<DepsDoMedidor, "observarQuadrosEntregues" | "agora">, o: { fps: number; desde: number; estado: EstadoDaFase }) {
     this.limiarMs = arredondar1((2 * 1000) / (o.fps > 0 ? o.fps : 30));
     this.fases = { standby: faseEntregue(this.limiarMs), correndo: faseEntregue(this.limiarMs) };
     this.desde = o.desde;
     this.estado = o.estado;
-    this.soltarObservador = d.observarQuadrosEntregues?.(this.chegou, this.trocou) ?? null;
+    this.agora = d.agora;
+    this.soltarObservador = d.observarQuadrosEntregues?.(this.chegou, { aoVincular: this.vinculou, aoTrocar: this.trocou }) ?? null;
   }
 
   private readonly chegou = (ms: number, mediaTimeS: number | null): void => {
@@ -46,15 +50,25 @@ export class ColetorDeEntregues {
     this.ultimo = agora;
   };
 
-  /** O <video> mudou e o contador foi religado: conta a troca e não mede o intervalo que a cruza (o `mediaTime` do fluxo novo recomeça). */
+  /** O contador ficou sem <video> com fluxo (ou voltou a ter): o tempo sem vínculo não conta na duração da fase, e o intervalo que cruza o buraco não é medido. */
+  private readonly vinculou = (ligado: boolean): void => {
+    if (ligado === this.ligado) return;
+    const agora = this.agora();
+    if (!ligado) this.fases[this.estado.fase].duracaoMs += agora - this.desde;
+    this.desde = agora;
+    this.ligado = ligado;
+    this.ultimo = null;
+  };
+
+  /** Religou num <video> ou fluxo novo: conta a troca (o `mediaTime` do fluxo novo recomeça; o intervalo que a cruza não é medido). */
   private readonly trocou = (): void => {
     this.trocas++;
     this.ultimo = null;
   };
 
-  /** A fase `de` terminou em `agora`: a duração dela cresce e a próxima conta daqui. */
+  /** A fase `de` terminou em `agora`: a duração dela cresce (se havia <video>) e a próxima conta daqui. */
   fecharFase(de: FaseDeMedicao, agora: number): void {
-    this.fases[de].duracaoMs += agora - this.desde;
+    if (this.ligado) this.fases[de].duracaoMs += agora - this.desde;
     this.desde = agora;
   }
 

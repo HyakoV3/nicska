@@ -76,13 +76,14 @@ describe("observarReligando", () => {
     expect(chegou).toEqual([[1, 0.5], [3, null], [4, null]]);
     expect(trocas).toBe(2);
   });
-  it("parar solta o callback pendente e o vigia; a prévia que some e volta religa", () => {
+  it("parar solta o callback pendente e o vigia; a prévia que some e volta no mesmo elemento e fluxo religa sem contar troca", () => {
     const a = new VideoFalso();
     let atual: VideoFalso | null = a;
     const vigia = vigiaManual();
     let n = 0;
     let trocas = 0;
-    const parar = observarReligando({ video: () => atual, vigiar: vigia.vigiar }, { quadro: () => n++, aoTrocar: () => trocas++ });
+    const vinculos: boolean[] = [];
+    const parar = observarReligando({ video: () => atual, vigiar: vigia.vigiar }, { quadro: () => n++, aoTrocar: () => trocas++, aoVincular: (l) => vinculos.push(l) });
     atual = null;
     vigia.conferir();
     expect(a.pendentes.size).toBe(0);
@@ -92,9 +93,29 @@ describe("observarReligando", () => {
     parar();
     a.quadro(2);
     expect(n).toBe(1);
-    expect(trocas).toBe(1);
+    expect(trocas).toBe(0);
+    expect(vinculos).toEqual([false, true]);
     expect(vigia.parado()).toBe(true);
     expect(a.pendentes.size).toBe(0);
+  });
+  it("a prévia sem imagem (srcObject nulo no mesmo <video>) fica sem vínculo e não é troca; começar sem <video> avisa já", () => {
+    const fluxo = {};
+    const a = new VideoFalso(fluxo);
+    let atual: VideoFalso | null = null;
+    const vigia = vigiaManual();
+    let trocas = 0;
+    const vinculos: boolean[] = [];
+    observarReligando({ video: () => atual, vigiar: vigia.vigiar }, { quadro: () => {}, aoTrocar: () => trocas++, aoVincular: (l) => vinculos.push(l) });
+    expect(vinculos).toEqual([false]);
+    atual = a;
+    vigia.conferir(); // abriu depois do começo: troca
+    a.srcObject = null;
+    vigia.conferir();
+    expect(a.pendentes.size).toBe(0);
+    a.srcObject = fluxo;
+    vigia.conferir(); // a imagem voltou: mesmo elemento e fluxo
+    expect(vinculos).toEqual([false, true, false, true]);
+    expect(trocas).toBe(1);
   });
 });
 
@@ -112,7 +133,7 @@ describe("depsDoNavegador: quadros entregues (A8)", () => {
     const d = depsDoNavegador({ video: () => atual as unknown as HTMLVideoElement | null, fluxo: () => null });
     const chegou: number[] = [];
     let trocas = 0;
-    const parar = d.observarQuadrosEntregues!((ms) => chegou.push(ms), () => trocas++);
+    const parar = d.observarQuadrosEntregues!((ms) => chegou.push(ms), { aoTrocar: () => trocas++ });
     expect(parar).not.toBeNull();
     atual = new VideoFalso();
     vi.advanceTimersByTime(1000);
@@ -147,7 +168,7 @@ describe("o relatório anota as trocas do <video>", () => {
       cancelarQuadro: () => {},
       agora: () => agora,
       agoraIso: () => "2026-12-09T10:00:00.000Z",
-      observarQuadrosEntregues: (f, t) => ((cb = f), (trocou = t ?? (() => {})), () => {}),
+      observarQuadrosEntregues: (f, a) => ((cb = f), (trocou = a?.aoTrocar ?? (() => {})), () => {}),
     };
     const m = new MedidorDeDesempenho(deps);
     m.iniciar(contexto());
@@ -168,5 +189,26 @@ describe("o relatório anota as trocas do <video>", () => {
     m.iniciar(contexto());
     cb(0, null);
     expect(m.parar()!.cameraEntregue!.trocasDoVideo).toBe(0);
+  });
+  it("o tempo sem <video> fica fora da duração: a prévia que abre na metade da fase dá o fps do tempo ligado", () => {
+    let agora = 0;
+    let cb: (ms: number, mt: number | null) => void = () => {};
+    let vincular: (l: boolean) => void = () => {};
+    const m = new MedidorDeDesempenho({
+      pedirQuadro: () => 1, cancelarQuadro: () => {}, agora: () => agora, agoraIso: () => "x",
+      observarQuadrosEntregues: (f, a) => ((cb = f), (vincular = a!.aoVincular!), vincular(false), () => {}),
+    });
+    m.iniciar(contexto());
+    agora = 5000;
+    vincular(true);
+    for (let i = 0; i < 150; i++) cb(5000 + i * 33.3, null);
+    agora = 10000;
+    m.marcarFase("correndo");
+    agora = 11000;
+    vincular(false); // sem imagem na corrida
+    agora = 14000;
+    const r = m.parar()!.cameraEntregue!;
+    expect(r.standby).toMatchObject({ n: 150, duracaoMs: 5000, fps: 30 });
+    expect(r.correndo).toMatchObject({ n: 0, duracaoMs: 1000 });
   });
 });

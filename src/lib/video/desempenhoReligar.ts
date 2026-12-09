@@ -19,10 +19,17 @@ export type OndeOlhar = {
   vigiar: (verificar: () => void) => () => void;
 };
 
-/** Quem ouve: cada quadro e, se quiser, cada troca do <video>. */
-export type Assinatura = { quadro: AoChegar; aoTrocar?: () => void };
+/** Os avisos de vínculo: `aoVincular` a cada vez que o contador passa a ter (ou deixa de ter) um <video> com fluxo; `aoTrocar` quando liga num <video> ou
+ * fluxo diferente do último (a prévia que abriu depois do começo também conta; a imagem que volta no mesmo elemento e fluxo, não). */
+export type AvisosDoVinculo = { aoVincular?: (ligado: boolean) => void; aoTrocar?: () => void };
+
+/** Quem ouve: cada quadro e os avisos de vínculo. */
+export type Assinatura = AvisosDoVinculo & { quadro: AoChegar };
 
 const fonteDe = (v: VideoObservavel | null): unknown => v?.srcObject ?? null;
+
+/** O <video> que pode entregar quadros: com um fluxo ligado (a prévia "sem imagem" solta o `srcObject`: fica sem vínculo, não é troca). */
+const comFonte = (v: VideoObservavel | null): VideoObservavel | null => (v && fonteDe(v) !== null ? v : null);
 
 /** O callback por quadro ligado num <video> (e no fluxo que ele tinha ao ligar). */
 type Ligacao = { serve: (v: VideoObservavel | null) => boolean; soltar: () => void };
@@ -44,9 +51,11 @@ function ligar(video: VideoObservavel, aoChegar: AoChegar): Ligacao {
   return { serve: (v) => v === video && fonteDe(v) === fonte, soltar };
 }
 
-/** Confere o <video> de agora e religa quando mudou. A primeira conferência (no começo) não conta como troca; as seguintes, sim. */
+/** Confere o <video> de agora e religa quando mudou. Na primeira conferência (no começo) só liga, ou avisa que começou sem vínculo. */
 class Religador {
   private atual: Ligacao | null = null;
+  /** A última ligação feita (mesmo já solta): voltar a ela não é troca. */
+  private ultima: Ligacao | null = null;
   private primeira = true;
 
   constructor(
@@ -55,30 +64,45 @@ class Religador {
   ) {}
 
   readonly verificar = (): void => {
-    const v = this.onde.video();
-    const eraPrimeira = this.primeira;
-    this.primeira = false;
+    const v = comFonte(this.onde.video());
+    if (this.primeira) return this.comecar(v);
     if (this.atual ? this.atual.serve(v) : v === null) return;
-    this.soltar();
-    if (!v) return;
-    this.atual = ligar(v, this.a.quadro);
-    if (!eraPrimeira) this.a.aoTrocar?.();
+    if (this.atual) this.desligar();
+    if (v) this.religar(v);
   };
 
-  soltar(): void {
+  private comecar(v: VideoObservavel | null): void {
+    this.primeira = false;
+    if (v) this.atual = this.ultima = ligar(v, this.a.quadro);
+    else this.a.aoVincular?.(false);
+  }
+
+  private religar(v: VideoObservavel): void {
+    const troca = !this.ultima?.serve(v);
+    this.atual = this.ultima = ligar(v, this.a.quadro);
+    this.a.aoVincular?.(true);
+    if (troca) this.a.aoTrocar?.();
+  }
+
+  private desligar(): void {
+    this.encerrar();
+    this.a.aoVincular?.(false);
+  }
+
+  /** Solta a ligação de agora sem avisar (o fim da medição). */
+  encerrar(): void {
     this.atual?.soltar();
     this.atual = null;
   }
 }
 
-/** Observa os quadros entregues ao <video> de agora, religando quando ele (ou o fluxo dele) muda; a prévia que abriu depois do começo também é uma troca (os
- * quadros de antes ficaram de fora). Devolve como parar. */
+/** Observa os quadros entregues ao <video> de agora, religando quando ele (ou o fluxo dele) muda. Devolve como parar. */
 export function observarReligando(onde: OndeOlhar, a: Assinatura): () => void {
   const r = new Religador(onde, a);
   r.verificar();
   const pararVigia = onde.vigiar(r.verificar);
   return () => {
     pararVigia();
-    r.soltar();
+    r.encerrar();
   };
 }

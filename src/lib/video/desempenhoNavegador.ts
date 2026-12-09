@@ -31,9 +31,9 @@ export function depsDoNavegador(onde: { video: () => HTMLVideoElement | null; fl
         return null;
       }
     },
-    observarQuadrosEntregues: (cb, aoTrocar) => {
+    observarQuadrosEntregues: (cb, avisos) => {
       if (typeof HTMLVideoElement === "undefined" || typeof HTMLVideoElement.prototype.requestVideoFrameCallback !== "function") return null;
-      return observarReligando({ video: onde.video, vigiar: vigiarDeTemposEmTempos }, { quadro: cb, aoTrocar });
+      return observarReligando({ video: onde.video, vigiar: vigiarDeTemposEmTempos }, { ...avisos, quadro: cb });
     },
     bateria: () => abrirBateria(),
     energia: () => lerEnergia(),
