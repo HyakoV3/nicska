@@ -22,6 +22,13 @@ describe("formato e qualidade do vídeo", () => {
     expect(r.video).toMatchObject({ facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } });
     expect(restricoesDaCamera("frontal", { altura: 720, fps: 60 }).video).toMatchObject({ facingMode: { ideal: "user" }, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 60 } });
   });
+  it("caracterização: as restrições inteiras de cada câmera, qualidade e mínimo de fps", () => {
+    const todas = (["traseira", "frontal"] as const).flatMap((camera) =>
+      [undefined, { altura: 720, fps: 60 } as const, { altura: 1080, fps: 30 } as const, { altura: 2160, fps: 30 } as const].flatMap((q) => [false, true].map((comMinimo) => restricoesDaCamera(camera, q, comMinimo))),
+    );
+    expect(todas).toMatchSnapshot();
+    expect(restricoesDaCamera("traseira")).toEqual({ audio: false, video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } } });
+  });
   it("o bitrate cresce com a resolução e com a taxa; 720p30 = 2 Mbps (30 s ≈ 8 MB)", () => {
     expect(bitsDoVideo(qualidadePadrao())).toBe(2_000_000);
     const todas = ALTURAS.flatMap((altura) => TAXAS.map((fps) => bitsDoVideo({ altura, fps })));

@@ -7,14 +7,19 @@ export const INICIO_DA_SESSAO = Date.now();
 const ATRASO_MS = 3000;
 let rodou = false;
 
-/** Roda uma vez por sessão; guarda o resultado para Ajustes → Retenção só quando algo foi apagado. */
+/** Guarda o resultado para Ajustes → Retenção só quando algo foi apagado. */
+const guardarSeApagou = (r: Awaited<ReturnType<typeof armazenamento.limparOrfaos>>) => r.n > 0 && salvarLimpezaDeOrfaos({ ...r, quando: Date.now() });
+
+function limpar(): void {
+  armazenamento
+    .limparOrfaos(INICIO_DA_SESSAO)
+    .then(guardarSeApagou)
+    .catch((e) => console.warn("video: a limpeza dos vídeos soltos falhou", e));
+}
+
+/** Roda uma vez por sessão, depois de a tela subir. */
 export function limparOrfaosAoAbrir(): void {
   if (rodou) return;
   rodou = true;
-  setTimeout(() => {
-    armazenamento
-      .limparOrfaos(INICIO_DA_SESSAO)
-      .then((r) => r.n > 0 && salvarLimpezaDeOrfaos({ ...r, quando: Date.now() }))
-      .catch((e) => console.warn("video: a limpeza dos vídeos soltos falhou", e));
-  }, ATRASO_MS);
+  setTimeout(limpar, ATRASO_MS);
 }

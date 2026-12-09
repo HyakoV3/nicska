@@ -3908,3 +3908,11 @@ exports[`caracterização do layout do overlay, por extenso > deitado e em pé, 
   ],
 ]
 `;
+
+exports[`caracterização do quadro da exportação (criarDesenhista) > 720x1280 / alto contraste false: imagem do vídeo e overlay de cada instante, sem "ao vivo" 1`] = `"38b7de75c8d7fce2022430dd6888bff6a6fc75d25745b7856953f9674eaab4ad"`;
+
+exports[`caracterização do quadro da exportação (criarDesenhista) > 720x1280 / alto contraste true: imagem do vídeo e overlay de cada instante, sem "ao vivo" 1`] = `"bc3759a446bc4446e85925047d77d979be1ca81be1180accba468a6ad7d3b885"`;
+
+exports[`caracterização do quadro da exportação (criarDesenhista) > 1280x720 / alto contraste false: imagem do vídeo e overlay de cada instante, sem "ao vivo" 1`] = `"eb481e3a632fb368f98be34d5d889686e9ea10c7be9afc4d7757d46bed846319"`;
+
+exports[`caracterização do quadro da exportação (criarDesenhista) > 1280x720 / alto contraste true: imagem do vídeo e overlay de cada instante, sem "ao vivo" 1`] = `"1124d667720fec7517f531f0314a698410ae6346449a9f5be8b0b687f6980bea"`;

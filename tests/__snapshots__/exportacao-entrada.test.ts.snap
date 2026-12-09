@@ -1,0 +1,10 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`textos do overlay no idioma da tela > rótulos, segundos, pontos, HF com 4 casas e data 1`] = `
+[
+  "1,23",
+  "pontos.total {"n":42}",
+  "pontos.hf {"hf":"5,5000"}",
+  "23/11/2026",
+]
+`;

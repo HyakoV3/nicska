@@ -4,6 +4,7 @@ import { overlayPadrao, type PrefsOverlay } from "../src/lib/preferencias";
 import { estadoDoOverlay, type DadosDoOverlay } from "../src/lib/video/overlay";
 import { PALETA_DE_RECUO, medidorDe, pintarOverlay, type Recursos } from "../src/lib/video/overlayCanvas";
 import { layoutDoOverlay, type OpcoesDoLayout, type TextosDoOverlay } from "../src/lib/video/overlayLayout";
+import { criarDesenhista } from "../src/lib/video/quadroComOverlay";
 
 // Teste de caracterização do overlay no canvas: prende, número a número, as peças do layout e as chamadas de pintura ao contexto 2D, para que as
 // refatorações de estrutura (objetos de parâmetros, funções menores) não mudem nenhum pixel. Se um valor daqui mudar, o desenho mudou. A grade inteira
@@ -144,4 +145,22 @@ describe("caracterização da pintura do overlay", () => {
     m("abc", fonte); // o cache foi esvaziado ao passar de 2000: mede de novo
     expect(log.length).toBe(antes + 1);
   });
+});
+
+describe("caracterização do quadro da exportação (criarDesenhista)", () => {
+  const img = { width: 200, height: 100 } as unknown as CanvasImageSource;
+  for (const altoContraste of [false, true])
+    for (const [l, a] of [
+      [1280, 720],
+      [720, 1280],
+    ] as const)
+      it(`${l}x${a} / alto contraste ${altoContraste}: imagem do vídeo e overlay de cada instante, sem "ao vivo"`, () => {
+        const { ctx, log } = contextoGravador(true);
+        const tela = { canvas: {} as OffscreenCanvas, ctx: ctx as never, largura: l, altura: a };
+        const desenho = { dados: { ...base, aoVivo: true }, prefs: overlayPadrao(), textos, paleta: PALETA_DE_RECUO, avatar: null, logo: img, altoContraste };
+        const desenhar = criarDesenhista(tela, desenho);
+        for (const s of instantes) desenhar(img, s);
+        expect(resumo(log)).toMatchSnapshot();
+        expect(log.slice(0, 2)).toEqual([["=globalAlpha", 1], ["drawImage", "<img>", 0, 0, l, a]]);
+      });
 });

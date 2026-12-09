@@ -87,7 +87,8 @@ function passo(e: EstadoDoLaco, agora: () => number): FimDoPasso {
 /** Liga o laço; devolve quem o desliga. O valor inicial (`inicialS`) já está na tela: o laço só mostra os seguintes. */
 export function ligarLacoDoCronometro(l: LacoDoCronometro, relogio: RelogioDoLaco = relogioDoNavegador()): () => void {
   const inicioTs = relogio.agora();
-  const estado: EstadoDoLaco = { ...l, ultimo: { cs: centesimosDe(l.inicialS), ts: inicioTs } };
+  const ultimo = { cs: centesimosDe(l.inicialS), ts: inicioTs };
+  const estado: EstadoDoLaco = { ...l, ultimo };
   const espera = usaTemporizador(l.taxaHz) ? esperaNaGrade({ relogio, inicioTs, taxaHz: l.taxaHz }) : esperaPorQuadro(relogio);
   const acordar = () => espera.agendar(acordar, passo(estado, relogio.agora));
   espera.agendar(acordar, { agoraTs: inicioTs, adiado: false, liberaTs: inicioTs });
