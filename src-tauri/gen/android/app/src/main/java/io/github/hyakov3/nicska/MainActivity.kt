@@ -1,6 +1,7 @@
 package io.github.hyakov3.nicska
 
 import android.os.Bundle
+import android.view.View
 import android.webkit.WebView
 import androidx.activity.enableEdgeToEdge
 
@@ -26,6 +27,8 @@ class MainActivity : TauriActivity() {
 
   // A ponte do serviço do timer: `window.NkServico`, usada pelo JavaScript para ligar e desligar o serviço em primeiro plano.
   override fun onWebViewCreate(webView: WebView) {
+    // Sem o brilho/elástico de fim de rolagem nem o gesto de puxar para atualizar: no app não há o que recarregar, e o efeito só atrapalha (o CSS `overscroll-behavior` cobre o resto).
+    webView.overScrollMode = View.OVER_SCROLL_NEVER
     val nova = PonteServico(this, webView)
     ponte = nova
     webView.addJavascriptInterface(nova, "NkServico")
