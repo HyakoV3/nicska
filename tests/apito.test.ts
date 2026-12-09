@@ -49,7 +49,7 @@ describe("Apito", () => {
   it("agenda no relógio do áudio, na frequência pedida, e devolve o instante e a latência de saída", async () => {
     const { ctx, oscs } = contextoFalso();
     const apito = new Apito({ contexto: () => ctx });
-    const r = await apito.agendar(2.5, 2800, 0.3);
+    const r = await apito.agendar(2.5, { frequencia: 2800, duracao: 0.3 });
     expect(r).toEqual({ quando: 12.5, atraso: 0.05 });
     expect(oscs).toHaveLength(1);
     expect(oscs[0].frequency.value).toBe(2800);

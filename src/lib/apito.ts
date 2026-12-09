@@ -60,6 +60,53 @@ export type OpcoesApito = {
   compartilhado?: boolean;
 };
 
+/** O tom de um apito: frequência (Hz) e duração (s). */
+export type Tom = { frequencia: number; duracao: number };
+/** Um tom no relógio do áudio: começa em `quando`, sobe até `ganho` em `subida` s e volta a zero nos últimos `descida` s. */
+type Envelope = Tom & { quando: number; ganho: number; subida: number; descida: number };
+
+/** O oscilador (senoide na frequência) e o ganho com o envelope do tom; quem chama liga os dois na saída. */
+function montarTom(ctx: AudioContext, e: Envelope): { osc: OscillatorNode; env: GainNode } {
+  const osc = ctx.createOscillator();
+  osc.type = "sine";
+  osc.frequency.value = e.frequencia;
+  const env = ctx.createGain();
+  env.gain.setValueAtTime(0, e.quando);
+  env.gain.linearRampToValueAtTime(e.ganho, e.quando + e.subida);
+  env.gain.setValueAtTime(e.ganho, e.quando + e.duracao - e.descida);
+  env.gain.linearRampToValueAtTime(0, e.quando + e.duracao);
+  return { osc, env };
+}
+
+/** O saturador do apito (a curva tanh, com sobreamostragem 2×). */
+function saturador(ctx: AudioContext): WaveShaperNode {
+  const s = ctx.createWaveShaper();
+  s.curve = curvaDeSaturacao() as Float32Array<ArrayBuffer>;
+  s.oversample = "2x";
+  return s;
+}
+
+/** Os bytes da voz decodificados no contexto; null (com um aviso no console) se não carregou ou não decodificou. */
+async function decodificarVoz(ctx: AudioContext, voz: () => Promise<ArrayBuffer>): Promise<AudioBuffer | null> {
+  try {
+    const bytes = await voz();
+    return await ctx.decodeAudioData(bytes.slice(0));
+  } catch (e) {
+    console.warn("apito: não foi possível carregar a voz do Standby", e);
+    return null;
+  }
+}
+
+/** Para (se ainda toca) e desliga uma fonte de som. */
+function soltarFonte(fonte: AudioScheduledSourceNode | null): void {
+  try {
+    fonte?.stop();
+  } catch {
+    /* já tinha parado */
+  }
+  fonte?.disconnect();
+}
+
 export class Apito {
   private ctx: AudioContext | null = null;
   private osc: OscillatorNode | null = null;
@@ -83,26 +130,18 @@ export class Apito {
    * Agenda o apito para daqui a `emSegundos` (no relógio do áudio). Devolve o instante agendado (`currentTime`) e a latência de saída, para
    * estimar o início quando o microfone não ouvir o apito; ou null se foi cancelado enquanto esperava.
    */
-  async agendar(emSegundos: number, frequencia = FREQUENCIA_PADRAO, duracao = DURACAO_PADRAO): Promise<{ quando: number; atraso: number } | null> {
+  async agendar(emSegundos: number, tom: Partial<Tom> = {}): Promise<{ quando: number; atraso: number } | null> {
     const minha = ++this.geracao;
     await this.preparar();
     const ctx = this.ctx;
     if (!ctx || minha !== this.geracao) return null;
     this.parar();
     const quando = ctx.currentTime + Math.max(0, emSegundos);
-    const osc = ctx.createOscillator();
-    osc.type = "sine";
-    osc.frequency.value = frequencia;
-    const env = ctx.createGain();
-    env.gain.setValueAtTime(0, quando);
-    env.gain.linearRampToValueAtTime(GANHO, quando + 0.002); // subida de 2 ms: sem estalo, mas ainda um início nítido para o detector
-    env.gain.setValueAtTime(GANHO, quando + duracao - 0.005);
-    env.gain.linearRampToValueAtTime(0, quando + duracao);
+    const { frequencia = FREQUENCIA_PADRAO, duracao = DURACAO_PADRAO } = tom;
+    // subida de 2 ms: sem estalo, mas ainda um início nítido para o detector
+    const { osc, env } = montarTom(ctx, { frequencia, duracao, quando, ganho: GANHO, subida: 0.002, descida: 0.005 });
     // senoide → saturador (quase quadrada, bem mais forte) → envelope com subida e descida curtas → saída
-    const saturador = ctx.createWaveShaper();
-    saturador.curve = curvaDeSaturacao() as Float32Array<ArrayBuffer>;
-    saturador.oversample = "2x";
-    osc.connect(saturador).connect(env).connect(ctx.destination);
+    osc.connect(saturador(ctx)).connect(env).connect(ctx.destination);
     osc.onended = () => {
       if (this.osc === osc) this.osc = null;
     };
@@ -121,14 +160,7 @@ export class Apito {
     const ctx = this.ctx;
     if (!ctx) return 0;
     const agora = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    osc.type = "sine";
-    osc.frequency.value = frequencia;
-    const env = ctx.createGain();
-    env.gain.setValueAtTime(0, agora);
-    env.gain.linearRampToValueAtTime(GANHO_AVISO, agora + 0.005);
-    env.gain.setValueAtTime(GANHO_AVISO, agora + duracao - 0.01);
-    env.gain.linearRampToValueAtTime(0, agora + duracao);
+    const { osc, env } = montarTom(ctx, { frequencia, duracao, quando: agora, ganho: GANHO_AVISO, subida: 0.005, descida: 0.01 });
     osc.connect(env).connect(ctx.destination);
     osc.onended = () => osc.disconnect();
     osc.start(agora);
@@ -146,16 +178,8 @@ export class Apito {
     await this.preparar();
     const ctx = this.ctx;
     if (!ctx) return 0;
-    try {
-      if (!this.bufferDaVoz) {
-        const bytes = await (this.opcoes.voz ?? vozEmbutida)();
-        this.bufferDaVoz = await ctx.decodeAudioData(bytes.slice(0));
-      }
-    } catch (e) {
-      console.warn("apito: não foi possível carregar a voz do Standby", e);
-      return 0;
-    }
-    const buffer = this.bufferDaVoz;
+    const buffer = (this.bufferDaVoz ??= await decodificarVoz(ctx, this.opcoes.voz ?? vozEmbutida));
+    if (!buffer) return 0;
     const fonte = ctx.createBufferSource();
     fonte.buffer = buffer;
     fonte.connect(ctx.destination);
@@ -176,25 +200,14 @@ export class Apito {
   cancelar(): void {
     this.geracao++;
     this.parar();
-    this.calarVoz();
-  }
-
-  private calarVoz(): void {
-    const v = this.voz;
+    const voz = this.voz;
     this.voz = null;
-    try {
-      v?.stop();
-    } catch {
-      /* já tinha acabado */
-    }
-    v?.disconnect();
+    soltarFonte(voz);
   }
 
   /** Cancela e devolve o áudio ao aparelho. */
   fechar(): void {
-    this.geracao++;
-    this.parar();
-    this.calarVoz();
+    this.cancelar();
     const ctx = this.ctx;
     this.ctx = null;
     if (ctx && ctx.state !== "closed" && !this.opcoes.compartilhado) void ctx.close().catch(() => {});
@@ -203,12 +216,6 @@ export class Apito {
   private parar(): void {
     const osc = this.osc;
     this.osc = null;
-    if (!osc) return;
-    try {
-      osc.stop();
-    } catch {
-      /* já tinha parado */
-    }
-    osc.disconnect();
+    soltarFonte(osc);
   }
 }
