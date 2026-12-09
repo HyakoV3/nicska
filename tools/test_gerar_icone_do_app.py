@@ -6,6 +6,7 @@ Uso:  python3 tools/test_gerar_icone_do_app.py
 import contextlib
 import importlib.util
 import io
+import json
 import subprocess
 import sys
 import tempfile
@@ -101,8 +102,8 @@ class SepararCamadas(unittest.TestCase):
         self.assertEqual(len(simbolo), 2)  # o anel e o Ч
 
     def test_montar_svg_recompoe_o_arquivo(self):
-        cabecalho, placa, simbolo = g.separar_camadas(svg("#fdaf00", "#012250", "#fcf5ea"))
-        saida = g.montar_svg(cabecalho, placa + simbolo)
+        camadas = g.separar_camadas(svg("#fdaf00", "#012250", "#fcf5ea"))
+        saida = camadas.svg(camadas.placa + camadas.simbolo)
         self.assertEqual(saida.count("<path"), 3)
         self.assertTrue(saida.endswith("</svg>\n"))
 
@@ -112,7 +113,7 @@ class Desenhar(unittest.TestCase):
         with tempfile.TemporaryDirectory() as t:
             pasta = Path(t)
             with mock.patch.object(g.subprocess, "run", side_effect=efeito):
-                return g.desenhar(pasta / "x.svg", pasta / "x.png", 64)
+                return g.desenhar(pasta / "x.svg", 64)
 
     def test_falha_do_inkscape_mostra_o_que_o_inkscape_disse(self):
         falha = subprocess.CalledProcessError(1, ["inkscape"], output="", stderr="Erro: arquivo corrompido na linha 7\n")
@@ -138,13 +139,22 @@ class Desenhar(unittest.TestCase):
             pasta = Path(t)
 
             def escreve(cmd, **k):
-                Image.new("RGB", (4, 4), (1, 2, 3)).save(pasta / "x.png")
+                Image.new("RGB", (4, 4), (1, 2, 3)).save(pasta / "x-grande.png")
                 return subprocess.CompletedProcess(cmd, 0, "", "")
 
             with mock.patch.object(g.subprocess, "run", side_effect=escreve):
-                im = g.desenhar(pasta / "x.svg", pasta / "x.png", 4)
-            (pasta / "x.png").unlink()  # a imagem não depende mais do arquivo
+                im = g.desenhar(pasta / "x.svg", 4)
+            (pasta / "x-grande.png").unlink()  # a imagem não depende mais do arquivo
             self.assertEqual((im.mode, im.getpixel((0, 0))), ("RGBA", (1, 2, 3, 255)))
+
+
+def principal_com(fonte: Path, ausente: str = "") -> tuple[int, str]:
+    """Roda o principal() com `fonte` e as ferramentas presentes (menos `ausente`); devolve o código de saída e o que ele escreveu no stderr."""
+    erro = io.StringIO()
+    which = lambda f: None if f == ausente else "/usr/bin/x"  # noqa: E731
+    with mock.patch.object(sys, "argv", ["gerar-icone-do-app.py", str(fonte)]), mock.patch.object(g.shutil, "which", side_effect=which), \
+            contextlib.redirect_stderr(erro):
+        return g.principal(), erro.getvalue()
 
 
 class Principal(unittest.TestCase):
@@ -152,10 +162,8 @@ class Principal(unittest.TestCase):
         fonte = AQUI.parent / "design" / "icone" / "icone.svg"
         if not fonte.exists():
             self.skipTest("sem o SVG-fonte")
-        erro = io.StringIO()
-        with mock.patch.object(sys, "argv", ["gerar-icone-do-app.py", str(fonte)]), mock.patch.object(g.shutil, "which", return_value="/usr/bin/x"), \
-                mock.patch.object(g, "desenhar", **patches), contextlib.redirect_stderr(erro):
-            return g.principal(), erro.getvalue()
+        with mock.patch.object(g, "desenhar", **patches):
+            return principal_com(fonte)
 
     def test_falha_do_inkscape_sai_com_mensagem_e_codigo_1_sem_traceback(self):
         codigo, erro = self.roda(side_effect=g.ErroIcone("o Inkscape falhou desenhando completo.svg (código 1): arquivo corrompido"))
@@ -167,12 +175,52 @@ class Principal(unittest.TestCase):
         with tempfile.TemporaryDirectory() as t:
             ruim = Path(t) / "ruim.svg"
             ruim.write_text(CABECA + "<g fill='none'>", encoding="utf-8")  # truncado
-            erro = io.StringIO()
-            with mock.patch.object(sys, "argv", ["gerar-icone-do-app.py", str(ruim)]), mock.patch.object(g.shutil, "which", return_value="/x"), \
-                    contextlib.redirect_stderr(erro):
-                self.assertEqual(g.principal(), 2)
-            self.assertIn("erro:", erro.getvalue())
-            self.assertNotIn("Traceback", erro.getvalue())
+            codigo, erro = principal_com(ruim)
+        self.assertEqual(codigo, 2)
+        self.assertIn("erro:", erro)
+        self.assertNotIn("Traceback", erro)
+
+    def test_fonte_inexistente_ou_ferramenta_ausente_sai_com_codigo_2_e_a_mensagem(self):
+        nao = AQUI / "nao-existe.svg"
+        self.assertEqual(principal_com(nao), (2, f"erro: {nao} não existe\n"))
+        for ausente in ("inkscape", "npx"):  # a fonte só precisa existir: a falta da ferramenta é conferida antes de ler
+            with self.subTest(ausente=ausente):
+                self.assertEqual(principal_com(AQUI / "gerar-icone-do-app.py", ausente), (2, f"erro: falta o programa '{ausente}'\n"))
+
+
+class Gerar(unittest.TestCase):
+    """O caminho inteiro do gerar(), com o Inkscape e o `tauri icon` trocados por imitações."""
+    def setUp(self):
+        t = tempfile.TemporaryDirectory()
+        self.addCleanup(t.cleanup)
+        self.raiz, self.recebido = Path(t.name), {}
+        for pasta in ("static", "src-tauri/icons/ios"):
+            (self.raiz / pasta).mkdir(parents=True)
+
+    def tauri(self, cmd: list[str], codigo: int) -> subprocess.CompletedProcess:
+        manifesto = Path(cmd[-1])
+        self.recebido = {**json.loads(manifesto.read_text(encoding="utf-8")), "arquivos": sorted(p.name for p in manifesto.parent.iterdir())}
+        Image.new("RGBA", (8, 8), (0, 0, 0, 0)).save(self.raiz / "src-tauri" / "icons" / "ios" / "a.png")
+        return subprocess.CompletedProcess(cmd, codigo, "saída do tauri\n", "erro do tauri\n")
+
+    def roda(self, codigo_tauri: int) -> tuple[int, str, str]:
+        camadas, saida, erro = g.separar_camadas(svg("#fdaf00", "#012250", "#fcf5ea")), io.StringIO(), io.StringIO()
+        desenho = mock.patch.object(g, "desenhar", side_effect=lambda s, largura: quadrado(largura, (40, 40, 300, 200)))
+        tauri = mock.patch.object(g.subprocess, "run", side_effect=lambda cmd, **k: self.tauri(cmd, codigo_tauri))
+        with mock.patch.object(g, "RAIZ", self.raiz), desenho, tauri, contextlib.redirect_stdout(saida), contextlib.redirect_stderr(erro):
+            codigo = g.gerar(camadas)
+        return codigo, saida.getvalue(), erro.getvalue()
+
+    def test_gera_o_manifesto_acerta_o_ios_e_grava_o_favicon(self):
+        self.assertEqual(self.roda(0), (0, "saída do tauri\niOS sem canal alfa: 1 arquivos\nstatic/favicon.png: 256x256\n", ""))
+        self.assertEqual(self.recebido, {"default": "padrao.png", "bg_color": "#012250", "android_bg": "fundo.png", "android_fg": "frente.png",
+                                         "android_fg_scale": 100, "android_monochrome": "monocromatico.png", "arquivos": [
+                                             "completo.svg", "frente.png", "fundo.png", "manifesto.json", "monocromatico.png", "padrao.png", "simbolo.svg"]})
+        self.assertEqual((Image.open(self.raiz / "static" / "favicon.png").size, Image.open(self.raiz / "src-tauri/icons/ios/a.png").mode), ((256, 256), "RGB"))
+
+    def test_falha_do_tauri_devolve_o_codigo_dele_e_nao_mexe_no_ios_nem_no_favicon(self):
+        self.assertEqual(self.roda(3), (3, "saída do tauri\n", "erro do tauri\n"))
+        self.assertEqual(((self.raiz / "static" / "favicon.png").exists(), Image.open(self.raiz / "src-tauri/icons/ios/a.png").mode), (False, "RGBA"))
 
 
 def quadrado(lado, caixa, cor=(250, 245, 235, 255)):
