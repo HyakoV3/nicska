@@ -16,6 +16,15 @@ npm run tauri android build -- --apk --target aarch64
 
 O arquivo sai em `src-tauri/gen/android/app/build/outputs/apk/universal/release/`.
 
+**JDK:** use o **21**. O JDK 25 (padrão em algumas distribuições) faz o Gradle falhar com "Toolchain installation ... does not provide the required capabilities: [JAVA_COMPILER]". Para só conferir se o Kotlin compila, sem gerar o APK:
+
+```bash
+cd src-tauri/gen/android
+JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 ANDROID_HOME=$HOME/Android/Sdk ./gradlew -q :app:compileArm64DebugKotlin
+```
+
+O CI não compila o Android: esta é a única conferência do Kotlin antes do aparelho.
+
 ## Assinar (obrigatório para instalar)
 
 O APK sem assinatura não instala. Os APKs de teste são assinados com a **debug keystore padrão do Android SDK** (alias `androiddebugkey`, senha padrão `android`), que fica fora do repositório. Use o `apksigner` do Android SDK (`build-tools`):

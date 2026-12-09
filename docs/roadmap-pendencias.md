@@ -104,7 +104,7 @@ Detalhes e confirmação item a item em [`roadmap-ideas.md`](roadmap-ideas.md) (
 - [x] [C] **L-01** (feito) modo leve: preferência, cartão em Ajustes, preset (overlay ao vivo essencial e `taxaHz` 10), sugestão por RAM, campo no relatório, testes. Falta **[R]** medir o ganho no aparelho (cenário V4 de `medicoes-desempenho.md`).
 - [x] [C] **L-02** (feito, experimental) prévia sem imagem na corrida, atrás da chave do Laboratório (desligada por padrão).
 - [ ] [R] **L-02**: medir no aparelho com bateria baixa (60 s ou mais, com e sem a chave; fps do arquivo com `ffprobe`; o vídeo salvo tem a duração toda; a prévia volta na tentativa seguinte) e decidir se o modo leve passa a ligá-la. Cenário V1 de `medicoes-desempenho.md`.
-- [x] [C] **L-03** (feito, versão mínima) memória do aparelho no relatório (`PonteMemoria.kt`, `memoria.ts`). Falta **[R]** conferir no aparelho que a ponte `NkMemoria` responde (o Kotlin não foi compilado no ambiente de desenvolvimento; o CI não compila o Android).
+- [x] [C] **L-03** (feito, versão mínima) memória do aparelho no relatório (`PonteMemoria.kt`, `memoria.ts`). O Kotlin compila (conferido com o JDK 21); falta **[R]** conferir no aparelho que a ponte `NkMemoria` responde e o relatório traz a memória.
 - [x] [C] **L-05** (feito) `$state.raw` em `DetalhePercurso.svelte`.
 - [ ] [R] Decidir se o modo leve entra no padrão ou só como sugestão, depois de L-04 medir o ganho.
 
