@@ -10,7 +10,6 @@
   import TimerAjustes from "./TimerAjustes.svelte";
   import TimerVivo from "./TimerVivo.svelte";
   import { tocarDescartavel, type montarTentativa } from "./registro";
-  import { Apito } from "./apito";
   import { ESPERA_MAXIMA_DAS_BATIDAS_MS, GRACA_DO_CANCELAR_MS } from "./batidas";
   import { Escuta } from "./escuta";
   import { i18n } from "./i18n/index.svelte";
@@ -18,9 +17,8 @@
   import { ultimaTaxaDoSensor } from "./taxaDoSensor";
   import { lerRegistro, lerTimer, salvarTimer, type PrefsTimer } from "./preferencias";
   import type { Timer, Instantaneo } from "./timer";
-  import { criarTimerDoApp, diagnosticoDaEscuta, opcoesDeVideoDoApp, salvarResultado } from "./timerDoApp";
-  import { cancelarAoEsconder, interromperVideoAoEsconder, ligarServicoAndroid } from "./timerCicloDeVida";
-  import { armazenamento } from "./armazenamento";
+  import { diagnosticoDaEscuta, opcoesDeVideoDoApp, salvarResultado } from "./timerDoApp";
+  import { ligarTimerDaAba } from "./timerLigacao";
   import { GravadorDeVideo } from "./video/gravadorDeVideo";
   import { anuncioDoTimer } from "./timerTexto";
   import { abrirTelaCheia, comecarNaTelaCheia, faseAposTimer, sairDaTelaCheia, type FaseDaTelaCheia } from "./video/telaCheia";
@@ -47,28 +45,12 @@
   let protegida = false;
 
   onMount(() => {
-    const e = new Escuta();
-    escuta = e;
-    const apito = new Apito({ compartilhado: true, contexto: () => e.contexto! });
-    const v = new GravadorDeVideo(armazenamento);
-    video = v;
-    const tm = criarTimerDoApp({ escuta: e, apito, video: v, aoProteger: (p) => (protegida = p) });
-    tm.aoMudar = (i) => {
-      snap = i;
-      tela = faseAposTimer(tela, i.estado); // fim, cancelar ou erro fecham a tela cheia e voltam à aba (Revisão ou aviso)
-    };
-    timer = tm;
-    // App em segundo plano: a escuta para, a menos que o serviço do Android a tenha assumido (`protegida`).
-    const soltarEsconder = cancelarAoEsconder(tm, () => protegida);
-    const soltarServico = ligarServicoAndroid(tm, (p) => (protegida = p));
-    const soltarVideo = interromperVideoAoEsconder(v);
-    return () => {
-      soltarEsconder();
-      soltarServico();
-      soltarVideo();
-      tm.cancelar();
-      e.soltar();
-    };
+    // Fim, cancelar ou erro fecham a tela cheia e voltam à aba (Revisão ou aviso). Em segundo plano a escuta para, a menos que o serviço do Android a tenha assumido (`protegida`).
+    const liga = ligarTimerDaAba((i) => { snap = i; tela = faseAposTimer(tela, i.estado); }, (p) => (protegida = p), () => protegida);
+    escuta = liga.escuta;
+    video = liga.video;
+    timer = liga.timer;
+    return liga.soltar;
   });
 
   // Batidas (I-01): o acelerômetro espera um padrão de batidas no celular. Usado para INICIAR (2 ou 3 batidas, timer parado) e para CANCELAR (1 batida, durante a espera

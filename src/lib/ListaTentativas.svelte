@@ -6,16 +6,16 @@
   import SeletorPercurso from "./SeletorPercurso.svelte";
   import VideoNaLista from "./VideoNaLista.svelte";
   import type { MetaDoVideo } from "./armazenamento/videos";
-  import { fonteDaTentativaSalva } from "./video/dadosDoOverlay";
-  import { metasDosVideos } from "./video/reproducao";
   import { armazenamento } from "./armazenamento";
   import { entregarArquivo } from "./dados";
   import { gerarSrt, nomeDaLegenda, TIPO_SRT } from "./legenda";
   import { criarConfirmacao } from "./confirmacao";
   import type { Atirador, Percurso, Sessao, TentativaGuardada } from "./documento";
   import { hora, motivo, num, seg, textosDaLegenda } from "./formatosHistorico";
+  import { audioDaTentativa, hitFactorDaTentativa, metasDasTentativas, nomeDoPercursoPorId, overlayDaTentativa } from "./historicoTentativas";
+  import { marcasDoVideo } from "./historicoTextos";
   import { i18n } from "./i18n/index.svelte";
-  import { hitFactor, pontuar, resumir, type Pontos } from "./tentativa";
+  import { pontuar, resumir, type Pontos } from "./tentativa";
 
   // As sessões de um percurso (um dia cada) e as tentativas de cada uma: pontuar, ouvir, enviar (o ícone do áudio ou, com vídeo, a pílula vídeo + áudio) e
   // apagar (apagar pede um 2º toque que desarma sozinho).
@@ -47,21 +47,17 @@
   let pedidoDeVideos = 0;
   async function carregarVideos() {
     const meu = ++pedidoDeVideos;
-    const ids = sessoes.flatMap((s) => s.tentativas.map((x) => x.id));
-    const metas = await metasDosVideos(armazenamento, ids).catch(() => ({}));
+    const metas = await metasDasTentativas(sessoes);
     if (meu === pedidoDeVideos) videos = metas;
   }
   $effect(() => {
     void sessoes;
     untrack(() => void carregarVideos());
   });
-  const marcasDoVideo = (m: MetaDoVideo) =>
-    [t("revisao_video.tem_video"), m.fixado ? t("revisao_video.fixado_curto") : "", m.parcial ? t("revisao_video.incompleto") : ""].filter(Boolean).join(" · ");
 
   // Pontuar (ou corrigir a pontuação) de uma tentativa já salva.
   let pontuando = $state<string | null>(null);
   let pontosEmEdicao = $state<Pontos | null>(null);
-  const hfDe = (x: TentativaGuardada) => (x.pontos ? hitFactor(pontuar(x.pontos), x.disparos_ms.at(-1) ?? null) : null);
   function comecarPontuar(x: TentativaGuardada) {
     pontuando = x.id;
     pontosEmEdicao = x.pontos ? { ...x.pontos } : null;
@@ -97,7 +93,7 @@
   async function concluirTroca(nova: TentativaGuardada | null, alvo: string) {
     trocando = null;
     if (!nova) return onerro(t("historico.trocar_percurso_falhou"));
-    const nome = (await armazenamento.percursos()).find((p) => p.id === alvo)?.nome ?? "";
+    const nome = await nomeDoPercursoPorId(alvo);
     const texto = t("historico.trocar_percurso_feito", { nome });
     onaviso({ tipo: "sucesso", texto });
     onmudou();
@@ -132,11 +128,6 @@
     tocando = { parar };
     void a.play().catch(parar);
   }
-
-  /** O áudio guardado da tentativa, para o envio (lido do banco só ao tocar em enviar). */
-  /** O vídeo com os tempos (V3) de uma tentativa salva: os disparos e os pontos guardados; o zero é o da meta do vídeo. */
-  const overlayDoEnvio = (x: TentativaGuardada) => () => ({ fonte: fonteDaTentativaSalva(x, { percurso, atirador }) });
-  const audioDoEnvio = (x: TentativaGuardada) => (x.audio ? { tipo: x.audio.tipo, obter: () => armazenamento.audio(x.id) } : null);
 </script>
 
 {#each sessoes as s (s.dia)}
@@ -159,7 +150,7 @@
             <span class="meta">{[x.editada.apagados || x.editada.inseridos ? t("historico.editada") : "", x.inicio === "estimado" ? t("historico.estimado") : "", x.incompleta ? t("historico.incompleta") : ""].filter(Boolean).join(" · ")}</span>
           {/if}
           {#if x.pontos}
-            {@const hf = hfDe(x)}
+            {@const hf = hitFactorDaTentativa(x)}
             <span class="meta">{t("pontos.total", { n: pontuar(x.pontos) })}{#if hf !== null} · {t("pontos.hf", { hf: num(hf, 4) })}{/if}{#if percurso.pontos_maximos} · {t("pontos.pct", { p: num((Math.max(0, pontuar(x.pontos)) / percurso.pontos_maximos) * 100, 1) })}{/if}</span>
           {/if}
           {#if pontuando === x.id}
@@ -172,7 +163,7 @@
           <div class="acoes-linha">
             <button class="botao" onclick={() => comecarPontuar(x)}>{t("pontos.editar")}</button>
             {#if x.audio}<button class="botao" onclick={() => ouvir(x)}>{t("historico.ouvir")}</button>{/if}
-            <EnviarTentativa id={x.id} quando={x.quando} percurso={percurso.nome} audio={audioDoEnvio(x)} temVideo={!!videos[x.id]} overlay={overlayDoEnvio(x)} {onaviso} />
+            <EnviarTentativa id={x.id} quando={x.quando} percurso={percurso.nome} audio={audioDaTentativa(x)} temVideo={!!videos[x.id]} overlay={overlayDaTentativa(x, { percurso, atirador })} {onaviso} />
             <button class="botao perigo" class:confirmar={confirmando === x.id} onclick={() => apagar(x)}>{confirmando === x.id ? t("historico.apagar_mesmo") : t("historico.apagar")}</button>
           </div>
           <div class="acoes-linha">
