@@ -17,8 +17,8 @@
 <style>
   /* Discreta: pequena, no alto, translúcida; não cobre o enquadramento nem o botão do fundo. */
   .faixa-fps {
-    position: absolute; top: max(0.6rem, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); max-width: calc(100% - 1.6rem); z-index: 2;
-    margin: 0; padding: 0.25rem 0.6rem; border-radius: 1rem; background: rgb(0 0 0 / 0.7); color: white; font-size: 0.8rem; text-align: center;
+    position: absolute; top: max(0.6rem, env(safe-area-inset-top)); left: 0; right: 0; width: fit-content; max-width: calc(100% - 1.6rem); z-index: 2;
+    margin: 0 auto; padding: 0.25rem 0.6rem; border-radius: 1rem; background: rgb(0 0 0 / 0.7); color: white; font-size: 0.8rem; text-align: center;
   }
   :global(:root[data-tema="alto-contraste"]) .faixa-fps { background: black; outline: 0.0625rem solid white; }
 </style>
