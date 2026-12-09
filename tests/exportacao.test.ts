@@ -17,6 +17,7 @@ import {
 } from "../src/lib/video/exportacao";
 import { avisoDoFim, demoraOTamanho, escolhaInicial, escolhasDaJanela, motivoSemTempos, porcentagem } from "../src/lib/video/janelaDeExportacao";
 import { formatoDoGravador } from "../src/lib/video/motorTempoReal";
+import { LIMITE_DO_MOTOR_A, ordemDosMotores } from "../src/lib/video/ordemDosMotores";
 import { CODECS_AVC, configAvc } from "../src/lib/video/motorWebCodecs";
 
 // Exportar o vídeo com os tempos (V3): a escolha do motor pelo que o aparelho tem, a janela (escolhas, a marcada, avisos), o roteiro da exportação com
@@ -194,6 +195,31 @@ describe("roteiro da exportação (motores falsos)", () => {
   it("a pessoa fechar a folha depois de pronto volta 'cancelado' (não é a exportação interrompida)", async () => {
     const { tudo } = passos({ entregar: async () => "cancelado" });
     expect(await exportarEEntregar(tudo, acompanhar().a, new AbortController().signal)).toBe("cancelado");
+  });
+});
+
+describe("vídeo grande demais para o motor A na memória (A5)", () => {
+  /** A entrada com um vídeo que diz ter `bytes` (sem alocar o tamanho de verdade). */
+  const entradaDe = (bytes: number): EntradaDaExportacao => ({ ...entradaFalsa(), video: Object.defineProperty(new Blob(["x"]), "size", { value: bytes }) });
+  it("acima do limite o tempo real vai na frente e o WebCodecs fica de recuo; no limite ou abaixo, a ordem do aparelho", async () => {
+    const roda = async (bytes: number, ids: MotorDeExportacao["id"][]) => {
+      const { tudo } = passos({ preparar: async () => entradaDe(bytes), motores: ids.map((id) => motorFalso(id, "indisponivel")) });
+      const { a, motores } = acompanhar();
+      vi.spyOn(console, "warn").mockImplementation(() => {});
+      await exportarEEntregar(tudo, a, new AbortController().signal);
+      return motores;
+    };
+    expect(LIMITE_DO_MOTOR_A).toBe(256 * 1024 * 1024);
+    expect(await roda(LIMITE_DO_MOTOR_A + 1, ["webcodecs", "tempo-real"])).toEqual(["tempo-real", "webcodecs"]);
+    expect(await roda(LIMITE_DO_MOTOR_A, ["webcodecs", "tempo-real"])).toEqual(["webcodecs", "tempo-real"]);
+    // Sem o motor B no aparelho o A ainda tenta (melhor arriscar que ficar sem vídeo).
+    expect(await roda(LIMITE_DO_MOTOR_A + 1, ["webcodecs"])).toEqual(["webcodecs"]);
+  });
+  it("ordemDosMotores é pura e não muda a lista recebida", () => {
+    const lista = [motorFalso("webcodecs"), motorFalso("tempo-real")];
+    expect(ordemDosMotores(lista, LIMITE_DO_MOTOR_A * 2).map((m) => m.id)).toEqual(["tempo-real", "webcodecs"]);
+    expect(lista.map((m) => m.id)).toEqual(["webcodecs", "tempo-real"]);
+    expect(ordemDosMotores(lista, 1)).toBe(lista);
   });
 });
 

@@ -4,10 +4,10 @@
 // Um motor que descobre no meio que não serve ao vídeo (resolução que o codificador recusa, áudio que não decodifica) joga `MotorIndisponivel` e o próximo
 // tenta; qualquer outra falha é erro. Cancelar aborta o `sinal`: o motor solta decoder, encoder, <video> e URLs e joga `AbortError`.
 import type { TelaAcesa } from "../telaAcesa";
+import { ordemDosMotores } from "./ordemDosMotores";
 import type { DesenhoDoOverlay } from "./quadroComOverlay";
 
 export type IdDoMotor = "webcodecs" | "tempo-real";
-
 /**
  * O que o aparelho oferece (lido em capacidades.ts). `avc`: o VideoEncoder aceita H.264 numa resolução comum (a do vídeo se confere de novo ao exportar).
  * `gravador`: o tipo que o MediaRecorder grava para o motor B (MP4 se der, senão WebM), ou nulo.
@@ -107,11 +107,11 @@ async function tentarMotor(m: MotorDeExportacao, r: Rodada & { entrada: EntradaD
     return { motivo: `${m.id}: ${e instanceof Error ? e.message : String(e)}`.slice(0, 120) };
   }
 }
-/** Tenta os motores na ordem; `MotorIndisponivel` passa ao próximo; sem nenhum que sirva, `MotorIndisponivel`. */
+/** Tenta os motores na ordem (`ordemDosMotores` pelo tamanho do vídeo); `MotorIndisponivel` passa ao próximo; sem nenhum que sirva, `MotorIndisponivel`. */
 async function rodarMotores(r: Rodada, entrada: EntradaDaExportacao): Promise<Blob> {
   const motivos: string[] = [];
   const comEntrada = { ...r, entrada };
-  for (const m of r.motores) {
+  for (const m of ordemDosMotores(r.motores, entrada.video.size)) {
     const tentativa = await tentarMotor(m, comEntrada);
     if ("blob" in tentativa) return tentativa.blob;
     motivos.push(tentativa.motivo);
