@@ -1,6 +1,8 @@
 // A3: o fps que a câmera configurou abaixo do pedido (pouca luz, economia de energia) aparece no relatório e na tela; o `min` do frameRate recua sem falhar.
 import { describe, expect, it, vi } from "vitest";
+import { laboratorioPadrao, overlayPadrao } from "../src/lib/preferencias";
 import { abrirCameraComRecuo } from "../src/lib/video/camera";
+import { MedidorDeDesempenho, ambienteDoAparelho, type ConfigDaCamera } from "../src/lib/video/desempenho";
 import { restricoesDaCamera } from "../src/lib/video/formato";
 import { cameraLenta, fpsAbaixoDoPedido, fpsDoFluxo } from "../src/lib/video/fpsDaCamera";
 
@@ -89,5 +91,22 @@ describe("abrir a câmera com o mínimo de fps e recuo", () => {
   it("sem getSettings (aparelho que não diz): sem aviso", async () => {
     const r = await abrirCameraComRecuo(vi.fn().mockResolvedValue(fluxo({})), "traseira", { altura: 720, fps: 30 });
     expect(r).toMatchObject({ fpsConfigurado: null, fpsAbaixo: false });
+  });
+});
+
+describe("relatório de desempenho: cameraLenta (campo opcional, versao 1)", () => {
+  it.each([
+    [{ largura: 1280, altura: 720, fps: 15 }, { fpsPedido: 30, fpsConfigurado: 15 }],
+    [{ largura: 1280, altura: 720, fps: 30 }, undefined],
+    [{ largura: 1280, altura: 720, fps: 24 }, undefined],
+    [null, undefined],
+  ])("câmera configurada em %o com 30 pedidos → %o (ausente sem o dado ou dentro de 0,8x)", (camera: ConfigDaCamera | null, lenta) => {
+    let agora = 0;
+    const m = new MedidorDeDesempenho({ pedirQuadro: () => 1, cancelarQuadro: () => {}, agora: () => agora, agoraIso: () => "2026-12-09T10:00:00.000Z", cameraReal: () => camera });
+    m.iniciar({ app: "teste", ambiente: ambienteDoAparelho({}), qualidadePedida: { altura: 720, fps: 30 }, cameraPedida: "traseira", overlay: overlayPadrao(), laboratorio: laboratorioPadrao() });
+    agora = 1000;
+    const r = m.parar()!;
+    expect(r.cameraLenta).toEqual(lenta);
+    expect("cameraLenta" in r).toBe(lenta !== undefined);
   });
 });

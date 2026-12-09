@@ -130,19 +130,6 @@ describe("MedidorDeDesempenho", () => {
     expect(r.ambiente).toEqual({ userAgent: "UA", devicePixelRatio: 2.5, tela: { largura: 1080, altura: 2400 }, nucleos: 8, memoriaGb: 4 });
     expect(r.laboratorio).toEqual(laboratorioPadrao());
   });
-  it.each([
-    [{ largura: 1280, altura: 720, fps: 15 }, { fpsPedido: 30, fpsConfigurado: 15 }],
-    [{ largura: 1280, altura: 720, fps: 30 }, undefined],
-    [{ largura: 1280, altura: 720, fps: 24 }, undefined],
-    [null, undefined],
-  ])("A3: câmera configurada em %o com 30 pedidos → cameraLenta %o (ausente sem o dado ou dentro de 0,8x)", (camera, lenta) => {
-    const { m, avancar } = montar({ cameraReal: () => camera });
-    m.iniciar({ ...contexto(), qualidadePedida: { altura: 720, fps: 30 } });
-    avancar(1000);
-    const r = m.parar()!;
-    expect(r.cameraLenta).toEqual(lenta);
-    expect("cameraLenta" in r).toBe(lenta !== undefined);
-  });
   it("registra o modo leve no relatório; sem ele, o campo não existe (relatórios antigos)", () => {
     const a = montar();
     a.m.iniciar({ ...contexto(), modoLeve: true });
