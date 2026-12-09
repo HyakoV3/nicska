@@ -1,11 +1,9 @@
 """Testes de caracterização do tools/verificar-traducoes.py: as mensagens e o código de saída."""
 
-import tempfile
 import unittest
-from pathlib import Path
 from unittest import mock
 
-from apoio_testes import carregar, rodar_main
+from apoio_testes import carregar, pasta_temporaria, rodar_main
 
 vt = carregar("verificar-traducoes.py")
 
@@ -23,7 +21,7 @@ PT = """export const pt = {
 
 class TesteVerificarTraducoes(unittest.TestCase):
     def setUp(self):
-        self.pasta = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.pasta = pasta_temporaria(self)
 
     def rodar(self, arquivos):
         """(saída, código de saída) do main() numa pasta i18n temporária com os arquivos dados."""

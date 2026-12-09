@@ -1,11 +1,10 @@
 """Testes de caracterização do tools/gerar-site.py: o site gerado é byte a byte o que está em site/."""
 
-import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
 
-from apoio_testes import AQUI, carregar, rodar_main
+from apoio_testes import AQUI, carregar, pasta_temporaria, rodar_main
 
 gs = carregar("gerar-site.py")
 
@@ -15,7 +14,7 @@ GERADOS = ["style.css", "index.html", "en/index.html", "es/index.html", "privaci
 
 class TesteGerarSite(unittest.TestCase):
     def test_gera_o_site_igual_ao_versionado(self):
-        pasta = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        pasta = pasta_temporaria(self)
         with mock.patch.object(gs, "SITE", pasta):
             self.assertEqual(rodar_main(gs), ("site/ gerado\n", None))
         self.assertEqual(sorted(str(p.relative_to(pasta)) for p in pasta.rglob("*") if p.is_file()), sorted(GERADOS))

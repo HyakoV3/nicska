@@ -4,6 +4,7 @@ guardando a saída e o código de saída."""
 import contextlib
 import importlib.util
 import io
+import tempfile
 from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent
@@ -15,6 +16,13 @@ def carregar(arquivo):
     modulo = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(modulo)
     return modulo
+
+
+def pasta_temporaria(teste):
+    """Uma pasta temporária apagada no fim do teste (o `enterContext` do unittest só existe a partir do Python 3.11)."""
+    tmp = tempfile.TemporaryDirectory()
+    teste.addCleanup(tmp.cleanup)
+    return Path(tmp.name)
 
 
 def codigo_de_saida(funcao):

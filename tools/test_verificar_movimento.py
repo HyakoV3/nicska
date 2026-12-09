@@ -1,11 +1,9 @@
 """Testes de caracterização do tools/verificar-movimento.py: as mensagens e o código de saída."""
 
-import tempfile
 import unittest
-from pathlib import Path
 from unittest import mock
 
-from apoio_testes import carregar, rodar_main
+from apoio_testes import carregar, pasta_temporaria, rodar_main
 
 vm = carregar("verificar-movimento.py")
 
@@ -21,7 +19,7 @@ CSS_BOM = """/* animation: x; fora, mas comentado */
 
 class TesteVerificarMovimento(unittest.TestCase):
     def setUp(self):
-        self.src = Path(self.enterContext(tempfile.TemporaryDirectory())) / "src"
+        self.src = pasta_temporaria(self) / "src"
 
     def rodar(self, arquivos):
         """(saída, código de saída) do main() numa árvore src/ temporária com os arquivos dados."""
