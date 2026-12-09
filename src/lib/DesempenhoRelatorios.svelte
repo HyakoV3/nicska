@@ -1,10 +1,10 @@
 <script lang="ts">
   import Aviso from "./Aviso.svelte";
-  import { entregarArquivo, hoje, mensagemDeErro, versaoDoApp } from "./dados";
-  import { data } from "./formatosHistorico";
+  import { mensagemDeErro } from "./dados";
   import { i18n } from "./i18n/index.svelte";
   import { apagarRelatoriosDeDesempenho, lerRelatoriosDeDesempenho } from "./preferencias";
-  import { arquivoDeRelatorios, energiaFracaNoInicio, fpsConfigurado, fpsRealDaFase, linhaDaTabela, motivosDoRelatorio, resumoDaFase, type FaseDeMedicao } from "./video/desempenho";
+  import { energiaFracaNoInicio, fpsConfigurado, fpsRealDaFase, linhaDaTabela, motivosDoRelatorio, resumoDaFase, type FaseDeMedicao } from "./video/desempenho";
+  import { entregarRelatorios, quandoDoRelatorio as quando } from "./video/desempenhoEntrega";
 
   // Ajustes → Diagnóstico de desempenho: a lista dos relatórios guardados (data, qualidade, o que estava ligado e, por fase, o p95 e os quadros acima de 50 ms),
   // o botão que entrega TODOS num arquivo .json (a folha de compartilhar do aparelho; no navegador, baixa), o que copia uma linha por relatório no formato da
@@ -15,10 +15,6 @@
   let apagando = $state(false);
 
   const FASES = [["standby", "ajustes.desempenho_antes"], ["correndo", "ajustes.desempenho_correndo"]] as const satisfies readonly (readonly [FaseDeMedicao, Parameters<typeof i18n.t>[0]])[];
-  const quando = (iso: string) => {
-    const ms = Date.parse(iso);
-    return Number.isFinite(ms) ? data(ms) : iso;
-  };
   const faseTexto = (r: (typeof relatorios)[number], fase: FaseDeMedicao, rotulo: Parameters<typeof i18n.t>[0]) => {
     const f = resumoDaFase(r, fase);
     const fps = fpsRealDaFase(r, fase); // o ENTREGUE pela câmera (o configurado vai na linha própria)
@@ -55,39 +51,39 @@
 
   /** O texto que não deu para copiar: fica à vista, para selecionar à mão. */
   let naoCopiado = $state<string | null>(null);
-  async function copiarResumo() {
+  const avisar = (tipo: "sucesso" | "erro", texto: string) => (aviso = { tipo, texto });
+  /** Antes de copiar ou compartilhar: sem aviso, sem o segundo toque do apagar e sem o texto não copiado. */
+  function limparAvisos() {
     aviso = null;
     apagando = false;
     naoCopiado = null;
+  }
+  async function copiarResumo() {
+    limparAvisos();
     const texto = lerRelatoriosDeDesempenho().map((r) => linhaDaTabela(r, { cenario: cenario(r), observacoes: energiaFraca(r) })).join("\n");
     try {
       await navigator.clipboard.writeText(texto);
-      aviso = { tipo: "sucesso", texto: t("ajustes.desempenho_copiado") };
+      avisar("sucesso", t("ajustes.desempenho_copiado"));
     } catch {
       naoCopiado = texto;
-      aviso = { tipo: "erro", texto: t("ajustes.desempenho_copiar_falhou") };
+      avisar("erro", t("ajustes.desempenho_copiar_falhou"));
     }
   }
 
   async function compartilhar() {
-    aviso = null;
-    apagando = false;
-    naoCopiado = null;
+    limparAvisos();
     try {
-      const texto = JSON.stringify(arquivoDeRelatorios(lerRelatoriosDeDesempenho(), { app: versaoDoApp(), exportadoEm: new Date().toISOString() }), null, 2);
-      await entregarArquivo(new Blob([texto], { type: "application/json" }), `nicska-desempenho-${hoje()}.json`);
-      aviso = { tipo: "sucesso", texto: t("ajustes.desempenho_compartilhado") };
+      await entregarRelatorios();
+      avisar("sucesso", t("ajustes.desempenho_compartilhado"));
     } catch (e) {
-      aviso = { tipo: "erro", texto: mensagemDeErro(e, t) };
+      avisar("erro", mensagemDeErro(e, t));
     }
   }
   function apagar() {
     if (!apagando) return void (apagando = true);
     apagarRelatoriosDeDesempenho();
     relatorios = [];
-    apagando = false;
-    aviso = null;
-    naoCopiado = null;
+    limparAvisos();
   }
 </script>
 

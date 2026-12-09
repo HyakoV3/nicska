@@ -33,16 +33,16 @@ describe("armazenamento de vídeos (caracterização)", () => {
     const passos: unknown[] = [];
     const anotar = async (nome: string, p: Promise<unknown>) => passos.push([nome, await p.then((r) => r, (e: Error) => `erro: ${e.message}`)]);
 
-    await anotar("iniciar a", a.iniciarVideo("a", "video/webm"));
+    await anotar("iniciar a", a.iniciarVideo("a", { tipo: "video/webm" }));
     agora += 1000;
-    await anotar("iniciar b", a.iniciarVideo("b", "video/mp4", 340));
+    await anotar("iniciar b", a.iniciarVideo("b", { tipo: "video/mp4", inicioDoVideoMs: 340 }));
     for (let n = 0; n < 3; n++) {
       agora += 10;
-      await anotar(`pedaço a${n}`, a.gravarPedaco("a", n, bloco(100 + n)));
+      await anotar(`pedaço a${n}`, a.gravarPedaco({ id: "a", n, dados: bloco(100 + n) }));
     }
-    await anotar("pedaço b fora de ordem", a.gravarPedaco("b", 4, bloco(9, "video/mp4")));
-    await anotar("pedaço b1", a.gravarPedaco("b", 1, bloco(5, "video/mp4")));
-    await anotar("pedaço sem iniciar", a.gravarPedaco("x", 0, bloco(1)));
+    await anotar("pedaço b fora de ordem", a.gravarPedaco({ id: "b", n: 4, dados: bloco(9, "video/mp4") }));
+    await anotar("pedaço b1", a.gravarPedaco({ id: "b", n: 1, dados: bloco(5, "video/mp4") }));
+    await anotar("pedaço sem iniciar", a.gravarPedaco({ id: "x", n: 0, dados: bloco(1) }));
     agora += 5;
     await anotar("finalizar a", a.finalizarVideo("a", false));
     await anotar("finalizar b parcial", a.finalizarVideo("b", true));
@@ -59,11 +59,11 @@ describe("armazenamento de vídeos (caracterização)", () => {
     passos.push(["lojas depois de gravar", await lojas(a)]);
 
     agora += 2 * DIA_MS;
-    await anotar("iniciar c", a.iniciarVideo("c", "video/webm"));
-    await anotar("pedaço c", a.gravarPedaco("c", 0, bloco(400)));
+    await anotar("iniciar c", a.iniciarVideo("c", { tipo: "video/webm" }));
+    await anotar("pedaço c", a.gravarPedaco({ id: "c", n: 0, dados: bloco(400) }));
     await anotar("limpar (espaço)", a.limparVideos({ bytes: 450, dias: null }));
     await anotar("limpar (prazo, preservando c)", a.limparVideos({ bytes: 10_000, dias: 1 }, ["c"]));
-    await anotar("reiniciar b", a.iniciarVideo("b", "video/webm"));
+    await anotar("reiniciar b", a.iniciarVideo("b", { tipo: "video/webm" }));
     await anotar("apagar c", a.apagarVideo("c"));
     passos.push(["lojas depois de limpar", await lojas(a)]);
     expect(passos).toMatchSnapshot();
@@ -74,14 +74,14 @@ describe("armazenamento de vídeos (caracterização)", () => {
     const a = new Armazenamento(() => new IDBFactory());
     for (let i = 0; i < 23; i++) {
       const id = `v${String(i).padStart(2, "0")}`;
-      await a.iniciarVideo(id, "video/webm");
-      if (i % 4 !== 0) await a.gravarPedaco(id, 0, bloco(10 + i));
+      await a.iniciarVideo(id, { tipo: "video/webm" });
+      if (i % 4 !== 0) await a.gravarPedaco({ id, n: 0, dados: bloco(10 + i) });
       if (i % 3 !== 0) await a.finalizarVideo(id, false);
     }
     await a.fixarVideo("v05", true);
     agora += 3 * DIA_MS;
-    const r1 = await a.limparOrfaos(agora - 1000, ["v07", "v08"], agora);
-    const r2 = await a.limparOrfaos(agora - 1000, [], agora);
+    const r1 = await a.limparOrfaos(agora - 1000, { protegidos: ["v07", "v08"], agora });
+    const r2 = await a.limparOrfaos(agora - 1000, { agora });
     expect({ r1, r2, lojas: await lojas(a) }).toMatchSnapshot();
   });
 });

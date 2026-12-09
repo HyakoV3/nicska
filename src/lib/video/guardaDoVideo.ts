@@ -41,12 +41,12 @@ export class GuardaDoVideo {
   comecar(v: VideoNovo): Promise<void> {
     this.pendente = v.id;
     this.faxina.ocupar(v.id);
-    return this.faxina.fila.enfileirar(() => this.loja.iniciarVideo(v.id, v.tipo, v.atrasoMs));
+    return this.faxina.fila.enfileirar(() => this.loja.iniciarVideo(v.id, { tipo: v.tipo, inicioDoVideoMs: v.atrasoMs }));
   }
 
   /** Um pedaço vai à fila; a promessa falha se a escrita falhar (espaço cheio). */
   pedaco(p: PedacoDoVideo): Promise<void> {
-    return this.faxina.fila.enfileirar(() => this.loja.gravarPedaco(p.id, p.n, p.dados));
+    return this.faxina.fila.enfileirar(() => this.loja.gravarPedaco(p));
   }
 
   /** Marca o vídeo como terminado (inteiro ou parcial); a faxina guardada vai à fila depois disso. Nunca falha. */

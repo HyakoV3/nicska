@@ -98,8 +98,8 @@ function lojaQueAnota(falhar = new Set<string>()): LojaDeVideos {
     return Promise.resolve();
   };
   return {
-    iniciarVideo: (id, tipo, atraso) => passo("iniciarVideo", `iniciarVideo(${id},${tipo},${atraso})`),
-    gravarPedaco: async (id, n, b) => passo("gravarPedaco", `gravarPedaco(${id},${n},${await b.text()})`),
+    iniciarVideo: (id, { tipo, inicioDoVideoMs: atraso }) => passo("iniciarVideo", `iniciarVideo(${id},${tipo},${atraso})`),
+    gravarPedaco: async ({ id, n, dados: b }) => passo("gravarPedaco", `gravarPedaco(${id},${n},${await b.text()})`),
     finalizarVideo: (id, parcial) => passo("finalizarVideo", `finalizarVideo(${id},${parcial})`),
     apagarVideo: (id) => passo("apagarVideo", `apagarVideo(${id})`),
     limparVideos: (l, manter) => passo("limparVideos", `limparVideos(${l.bytes},${l.dias},[${manter}])`).then(() => []),

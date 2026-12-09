@@ -22,17 +22,23 @@ async function mudarMetaNa(t: IDBTransaction, { id, mudar }: { id: string; mudar
   if (meta) t.objectStore("videos").put(mudar(meta), id);
 }
 
-/** A mesma mudança, pronta para entregar à `transacao`. */
-const mudandoMeta = (id: string, mudar: (m: MetaDoVideo) => MetaDoVideo) => (t: IDBTransaction) => mudarMetaNa(t, { id, mudar });
+/** A mesma mudança, pronta para entregar à `transacao` (também usada por videos.ts, no fixar). */
+export const mudandoMeta = (id: string, mudar: (m: MetaDoVideo) => MetaDoVideo) => (t: IDBTransaction) => mudarMetaNa(t, { id, mudar });
+
+/** O vídeo novo: o tipo e o deslocamento do vídeo em relação ao áudio (sem ele, 0). */
+export type InicioDoVideo = { tipo: string; inicioDoVideoMs?: number };
 
 /** Apaga o que havia em `id` e grava a meta de um vídeo novo, ainda sem pedaços. */
-function recomecarNa(t: IDBTransaction, { id, tipo, inicioDoVideoMs }: { id: string; tipo: string; inicioDoVideoMs: number }): void {
+function recomecarNa(t: IDBTransaction, { id, tipo, inicioDoVideoMs = 0 }: InicioDoVideo & { id: string }): void {
   apagarVideoNa(t, id);
   t.objectStore("videos").put({ tipo, pedacos: 0, bytes: 0, parcial: false, fixado: false, finalizado: false, atualizadoEm: Date.now(), inicioDoVideoMs } satisfies MetaDoVideo, id);
 }
 
+/** O pedaço `n` do vídeo `id`. */
+export type PedacoGuardado = { id: string; n: number; dados: Blob };
+
 /** Guarda o pedaço `n` e atualiza a conta da meta; recusa se o vídeo não foi iniciado. */
-async function gravarPedacoNa(t: IDBTransaction, { id, n, dados }: { id: string; n: number; dados: Blob }): Promise<void> {
+async function gravarPedacoNa(t: IDBTransaction, { id, n, dados }: PedacoGuardado): Promise<void> {
   const meta = await lerMetaNa(t, id);
   if (!meta) throw new Error("vídeo não iniciado");
   t.objectStore("videos_pedacos").put(dados, [id, n]);
@@ -41,13 +47,14 @@ async function gravarPedacoNa(t: IDBTransaction, { id, n, dados }: { id: string;
 
 export class ArmazenamentoDaGravacaoDeVideos extends ArmazenamentoDeAvatares {
   /** Abre o registro do vídeo (sem pedaços ainda), com o deslocamento do vídeo em relação ao áudio. Recomeçar com o mesmo id apaga o que havia. */
-  async iniciarVideo(id: string, tipo: string, inicioDoVideoMs = 0): Promise<void> {
+  async iniciarVideo(id: string, v: InicioDoVideo): Promise<void> {
     const b = await this.abrir();
-    await transacao(b, ["videos", "videos_pedacos"], "readwrite", (t) => recomecarNa(t, { id, tipo, inicioDoVideoMs }));
+    await transacao(b, ["videos", "videos_pedacos"], "readwrite", (t) => recomecarNa(t, { ...v, id }));
   }
 
   /** Guarda o pedaço `n` e atualiza a conta, numa transação só (uma queda no meio deixa o que já foi gravado). */
-  async gravarPedaco(id: string, n: number, dados: Blob): Promise<void> {
+  async gravarPedaco(p: PedacoGuardado): Promise<void> {
+    const { id, n, dados } = p;
     const b = await this.abrir();
     await transacao(b, ["videos", "videos_pedacos"], "readwrite", (t) => gravarPedacoNa(t, { id, n, dados }));
   }
@@ -81,11 +88,5 @@ export class ArmazenamentoDaGravacaoDeVideos extends ArmazenamentoDeAvatares {
   async apagarVideo(id: string): Promise<void> {
     const b = await this.abrir();
     await transacao(b, ["videos", "videos_pedacos"], "readwrite", (t) => apagarVideoNa(t, id));
-  }
-
-  /** "Fixar": o vídeo não entra na limpeza automática (conceito novo, só local). */
-  async fixarVideo(id: string, fixado: boolean): Promise<void> {
-    const b = await this.abrir();
-    await transacao(b, ["videos"], "readwrite", mudandoMeta(id, (m) => ({ ...m, fixado })));
   }
 }

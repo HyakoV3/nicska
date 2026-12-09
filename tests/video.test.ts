@@ -88,29 +88,29 @@ describe("política de guardar vídeos (espaço e prazo)", () => {
     expect(Math.floor(limitesDeVideoPadrao().bytes / maior)).toBeGreaterThanOrEqual(4);
   });
   it("o vídeo recém-salvo nunca é apagado, nem sozinho acima do espaço nem pelo prazo", () => {
-    expect(aApagar([v("novo", 0, 600 * MB)], { bytes: 100 * MB, dias: null }, AGORA, ["novo"])).toEqual([]);
-    expect(aApagar([v("velho", 5, 300 * MB), v("novo", 0, 600 * MB)], { bytes: 100 * MB, dias: null }, AGORA, ["novo"])).toEqual(["velho"]);
-    expect(aApagar([v("novo", 40, 4 * MB)], { bytes: 100 * MB, dias: 30 }, AGORA, ["novo"])).toEqual([]);
+    expect(aApagar([v("novo", 0, 600 * MB)], { bytes: 100 * MB, dias: null, agora: AGORA, preservar: ["novo"] })).toEqual([]);
+    expect(aApagar([v("velho", 5, 300 * MB), v("novo", 0, 600 * MB)], { bytes: 100 * MB, dias: null, agora: AGORA, preservar: ["novo"] })).toEqual(["velho"]);
+    expect(aApagar([v("novo", 40, 4 * MB)], { bytes: 100 * MB, dias: 30, agora: AGORA, preservar: ["novo"] })).toEqual([]);
     // sem preservar (o "Apagar agora" da pessoa), a política vale inteira
-    expect(aApagar([v("a", 1, 600 * MB)], { bytes: 100 * MB, dias: null }, AGORA)).toEqual(["a"]);
+    expect(aApagar([v("a", 1, 600 * MB)], { bytes: 100 * MB, dias: null, agora: AGORA })).toEqual(["a"]);
   });
   it("apaga o que passou do prazo, mesmo cabendo no espaço", () => {
-    expect(aApagar([v("velho", 40), v("novo", 3)], { bytes: 100 * MB, dias: 30 }, AGORA)).toEqual(["velho"]);
-    expect(aApagar([v("a", 8), v("b", 7)], { bytes: 100 * MB, dias: 7 }, AGORA)).toEqual(["a"]);
+    expect(aApagar([v("velho", 40), v("novo", 3)], { bytes: 100 * MB, dias: 30, agora: AGORA })).toEqual(["velho"]);
+    expect(aApagar([v("a", 8), v("b", 7)], { bytes: 100 * MB, dias: 7, agora: AGORA })).toEqual(["a"]);
   });
   it("sem prazo, só o espaço conta: apaga do mais antigo ao mais novo até caber", () => {
-    expect(aApagar([v("a", 300, 4 * MB), v("b", 200, 4 * MB), v("c", 1, 4 * MB)], { bytes: 5 * MB, dias: null }, AGORA)).toEqual(["a", "b"]);
+    expect(aApagar([v("a", 300, 4 * MB), v("b", 200, 4 * MB), v("c", 1, 4 * MB)], { bytes: 5 * MB, dias: null, agora: AGORA })).toEqual(["a", "b"]);
   });
   it("o que o prazo já apagou conta como livre antes de olhar o espaço", () => {
-    expect(aApagar([v("velho", 40, 8 * MB), v("b", 2, 4 * MB), v("c", 1, 4 * MB)], { bytes: 8 * MB, dias: 30 }, AGORA)).toEqual(["velho"]);
+    expect(aApagar([v("velho", 40, 8 * MB), v("b", 2, 4 * MB), v("c", 1, 4 * MB)], { bytes: 8 * MB, dias: 30, agora: AGORA })).toEqual(["velho"]);
   });
   it("fixados nunca são apagados, nem pelo prazo nem pelo espaço", () => {
-    expect(aApagar([v("fixo", 400, 9 * MB, true), v("b", 2, 4 * MB), v("c", 1, 4 * MB)], { bytes: 5 * MB, dias: 30 }, AGORA)).toEqual(["b", "c"]);
-    expect(aApagar([v("fixo", 400, MB, true)], { bytes: MB, dias: 7 }, AGORA)).toEqual([]);
+    expect(aApagar([v("fixo", 400, 9 * MB, true), v("b", 2, 4 * MB), v("c", 1, 4 * MB)], { bytes: 5 * MB, dias: 30, agora: AGORA })).toEqual(["b", "c"]);
+    expect(aApagar([v("fixo", 400, MB, true)], { bytes: MB, dias: 7, agora: AGORA })).toEqual([]);
   });
   it("não apaga nada dentro dos limites ou sem vídeos", () => {
-    expect(aApagar([v("a", 1)], limitesDeVideoPadrao(), AGORA)).toEqual([]);
-    expect(aApagar([], limitesDeVideoPadrao(), AGORA)).toEqual([]);
+    expect(aApagar([v("a", 1)], { ...limitesDeVideoPadrao(), agora: AGORA })).toEqual([]);
+    expect(aApagar([], { ...limitesDeVideoPadrao(), agora: AGORA })).toEqual([]);
   });
 });
 
@@ -126,8 +126,8 @@ describe("formatarEspaco", () => {
 describe("armazenamento de vídeo em pedaços", () => {
   it("grava pedaços, finaliza e monta o vídeo inteiro", async () => {
     const a = novo();
-    await a.iniciarVideo("t1", "video/webm");
-    for (let n = 0; n < 3; n++) await a.gravarPedaco("t1", n, bloco(100 + n));
+    await a.iniciarVideo("t1", { tipo: "video/webm" });
+    for (let n = 0; n < 3; n++) await a.gravarPedaco({ id: "t1", n, dados: bloco(100 + n) });
     await a.finalizarVideo("t1", false);
     expect(await a.metaDoVideo("t1")).toMatchObject({ tipo: "video/webm", pedacos: 3, bytes: 303, parcial: false, fixado: false });
     const v = await a.video("t1");
@@ -136,8 +136,8 @@ describe("armazenamento de vídeo em pedaços", () => {
   });
   it("queda no meio: o que já foi gravado fica, marcado como parcial", async () => {
     const a = novo();
-    await a.iniciarVideo("t1", "video/webm");
-    await a.gravarPedaco("t1", 0, bloco(50));
+    await a.iniciarVideo("t1", { tipo: "video/webm" });
+    await a.gravarPedaco({ id: "t1", n: 0, dados: bloco(50) });
     await a.finalizarVideo("t1", true);
     expect((await a.metaDoVideo("t1"))?.parcial).toBe(true);
     expect((await a.video("t1"))?.size).toBe(50);
@@ -146,19 +146,19 @@ describe("armazenamento de vídeo em pedaços", () => {
     const a = novo();
     expect(await a.video("x")).toBeNull();
     expect(await a.metaDoVideo("x")).toBeNull();
-    await a.iniciarVideo("t1", "video/webm");
+    await a.iniciarVideo("t1", { tipo: "video/webm" });
     expect(await a.video("t1")).toBeNull();
-    await expect(a.gravarPedaco("outro", 0, bloco(1))).rejects.toThrow();
+    await expect(a.gravarPedaco({ id: "outro", n: 0, dados: bloco(1) })).rejects.toThrow();
   });
   it("recomeçar com o mesmo id apaga o que havia; apagar leva os pedaços e só os dele", async () => {
     const a = novo();
-    await a.iniciarVideo("t1", "video/webm");
-    await a.gravarPedaco("t1", 0, bloco(10));
-    await a.iniciarVideo("t2", "video/webm");
-    await a.gravarPedaco("t2", 0, bloco(20));
-    await a.iniciarVideo("t1", "video/webm");
+    await a.iniciarVideo("t1", { tipo: "video/webm" });
+    await a.gravarPedaco({ id: "t1", n: 0, dados: bloco(10) });
+    await a.iniciarVideo("t2", { tipo: "video/webm" });
+    await a.gravarPedaco({ id: "t2", n: 0, dados: bloco(20) });
+    await a.iniciarVideo("t1", { tipo: "video/webm" });
     expect(await a.video("t1")).toBeNull();
-    await a.gravarPedaco("t1", 0, bloco(5));
+    await a.gravarPedaco({ id: "t1", n: 0, dados: bloco(5) });
     await a.apagarVideo("t1");
     expect(await a.video("t1")).toBeNull();
     expect((await a.video("t2"))?.size).toBe(20);
@@ -167,26 +167,26 @@ describe("armazenamento de vídeo em pedaços", () => {
     const a = novo();
     await a.salvarPercurso({ id: "p1", nome: "P", disparos_minimos: 6, criado_em: 1 });
     const t = await a.salvarTentativa({ id: "t1", percurso_id: "p1", quando: 5, disparos: [], total_ms: 1000, atirador_id: "eu" } as never);
-    await a.iniciarVideo(t.id, "video/webm");
-    await a.gravarPedaco(t.id, 0, bloco(10));
+    await a.iniciarVideo(t.id, { tipo: "video/webm" });
+    await a.gravarPedaco({ id: t.id, n: 0, dados: bloco(10) });
     await a.apagarTentativa(t.id);
     expect(await a.video(t.id)).toBeNull();
-    await a.iniciarVideo("v2", "video/webm");
-    await a.gravarPedaco("v2", 0, bloco(10));
+    await a.iniciarVideo("v2", { tipo: "video/webm" });
+    await a.gravarPedaco({ id: "v2", n: 0, dados: bloco(10) });
     await a.apagarTudo();
     expect(await a.video("v2")).toBeNull();
     expect(await a.resumoDosVideos()).toEqual({ videos: 0, bytes: 0 });
   });
   it("o vídeo não entra no backup", async () => {
     const a = novo();
-    await a.iniciarVideo("t1", "video/webm");
+    await a.iniciarVideo("t1", { tipo: "video/webm" });
     expect(Object.keys(await a.tudo())).toEqual(["atiradores", "percursos", "tentativas"]);
   });
   it("resumo, fixar e limpeza pela política", async () => {
     const a = novo();
     for (const id of ["a", "b", "c"]) {
-      await a.iniciarVideo(id, "video/webm");
-      await a.gravarPedaco(id, 0, bloco(10));
+      await a.iniciarVideo(id, { tipo: "video/webm" });
+      await a.gravarPedaco({ id, n: 0, dados: bloco(10) });
       await new Promise((r) => setTimeout(r, 3));
     }
     expect(await a.resumoDosVideos()).toEqual({ videos: 3, bytes: 30 });
@@ -197,11 +197,11 @@ describe("armazenamento de vídeo em pedaços", () => {
   });
   it("a limpeza preserva o vídeo recém-salvo mesmo maior que o espaço", async () => {
     const a = novo();
-    await a.iniciarVideo("velho", "video/webm", 0);
-    await a.gravarPedaco("velho", 0, bloco(10));
+    await a.iniciarVideo("velho", { tipo: "video/webm", inicioDoVideoMs: 0 });
+    await a.gravarPedaco({ id: "velho", n: 0, dados: bloco(10) });
     await a.finalizarVideo("velho", false);
-    await a.iniciarVideo("novo", "video/webm", 0);
-    await a.gravarPedaco("novo", 0, bloco(50));
+    await a.iniciarVideo("novo", { tipo: "video/webm", inicioDoVideoMs: 0 });
+    await a.gravarPedaco({ id: "novo", n: 0, dados: bloco(50) });
     await a.finalizarVideo("novo", false);
     expect(await a.limparVideos({ bytes: 20, dias: null }, ["novo"])).toEqual(["velho"]);
     expect(await a.video("novo")).not.toBeNull();

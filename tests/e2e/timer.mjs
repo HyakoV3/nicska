@@ -260,6 +260,31 @@ async function principal() {
   confere(await esperarAte(`!!document.querySelector('#cartao-registro')`), "Ajustes mostra o cartão Registro (Só áudio / Áudio + vídeo saiu da aba Cronômetro, V2b)");
   await foto("ajustes");
 
+  // 6b. Diagnóstico de desempenho (DesempenhoRelatorios): com um relatório guardado, copiar o resumo (e o recuo quando a área de transferência recusa),
+  // entregar o arquivo .json (no navegador, um download) e apagar com dois toques.
+  const relatorio = { versao: 1, quando: "2026-11-24T10:00:00.000Z", app: "e2e", qualidadePedida: { altura: 720, fps: 30 }, fases: { standby: { n: 3, p95Ms: 12, acima: {} }, correndo: { n: 5, p95Ms: 20.5, acima: { 50: 1 } } } };
+  await av(`localStorage.setItem('diag.desempenho', ${lit(JSON.stringify([relatorio]))}); window.__antesDeRecarregar = true`);
+  await enviar("Page.reload");
+  await esperarAte(`!window.__antesDeRecarregar && !!document.querySelector('#cartao-desempenho summary')`);
+  await av(`document.querySelector('#cartao-desempenho summary').click()`);
+  confere(await esperarAte(`document.querySelectorAll('#cartao-desempenho .lista li').length === 1`), "Diagnóstico de desempenho: o relatório guardado aparece na lista");
+  const botaoDoDiagnostico = (i) => `document.querySelectorAll('#cartao-desempenho .botoes button')[${i}]`;
+  await av(`navigator.clipboard.writeText = async (t) => { window.__copiado = t; }; ${botaoDoDiagnostico(1)}.click()`);
+  confere(await esperarAte(`!!document.querySelector('#cartao-desempenho .aviso.sucesso')`), "copiar o resumo avisa que copiou");
+  const copiado = await av(`window.__copiado`);
+  confere(typeof copiado === "string" && copiado.startsWith("| 2026-11-24 10:00 UTC |") && copiado.includes("| 720p30 ·") && copiado.endsWith("| 2026-11-24T10:00:00.000Z |"), `o resumo copiado é a linha da tabela (${copiado})`);
+  confere((await av(`!!document.querySelector('#cartao-desempenho textarea')`)) === false, "copiado, o texto não fica à vista");
+  await av(`navigator.clipboard.writeText = async () => { throw new Error('negado'); }; ${botaoDoDiagnostico(1)}.click()`);
+  confere(await esperarAte(`document.querySelector('#cartao-desempenho textarea')?.value === ${lit(copiado)} && !!document.querySelector('#cartao-desempenho .aviso.erro')`), "sem área de transferência, o resumo fica à vista para copiar à mão, com o aviso de erro");
+  await av(`HTMLAnchorElement.prototype.click = function () { window.__baixado = { nome: this.download, url: this.href }; }; ${botaoDoDiagnostico(0)}.click()`);
+  confere(await esperarAte(`!!window.__baixado && !document.querySelector('#cartao-desempenho textarea') && !!document.querySelector('#cartao-desempenho .aviso.sucesso')`), "entregar o arquivo limpa o texto não copiado e avisa que entregou");
+  const arquivo = await av(`fetch(window.__baixado.url).then((r) => r.json()).then((j) => ({ nome: window.__baixado.nome, formato: j.formato, app: typeof j.app, n: j.relatorios.length, quando: j.relatorios[0].quando, chaves: Object.keys(j) }))`);
+  confere(/^nicska-desempenho-\d{4}-\d{2}-\d{2}\.json$/.test(arquivo?.nome) && arquivo.formato === "nicska-desempenho/1" && arquivo.app === "string" && arquivo.n === 1 && arquivo.quando === relatorio.quando && arquivo.chaves.join() === "formato,app,exportadoEm,relatorios", `o arquivo entregue tem todos os relatórios (${JSON.stringify(arquivo)})`);
+  await av(`${botaoDoDiagnostico(2)}.click()`);
+  confere(await esperarAte(`${botaoDoDiagnostico(2)}.classList.contains('perigo') && document.querySelectorAll('#cartao-desempenho .lista li').length === 1`), "apagar pede um segundo toque");
+  await av(`${botaoDoDiagnostico(2)}.click()`);
+  confere(await esperarAte(`document.querySelectorAll('#cartao-desempenho .lista li').length === 0 && !document.querySelector('#cartao-desempenho .aviso') && JSON.parse(localStorage.getItem('diag.desempenho') ?? '[]').length === 0`), "o segundo toque apaga os relatórios e os avisos");
+
   // 7. a escuta (Etapa 2): o worklet carrega no build do Vite, o microfone falso toca o WAV e o detector acha o apito e os tiros
   await enviar("Page.navigate", { url: `http://127.0.0.1:${PORTA_VITE}/` });
   await esperarAte(`document.querySelectorAll('[role=tab]').length === 3`);
@@ -629,6 +654,31 @@ async function principal() {
   confere(await esperarAte(`!document.querySelector('.barra-fixa')`), "o Cancelar da outra aba cancela o Standby (a barra some, pois o timer voltou a parado)");
   await av(`document.querySelector('#aba-timer').click()`);
   confere(await esperarAte(`document.querySelector('.grande-botao')?.textContent.trim() === ${lit(antes)}`), "de volta ao Timer, o botão é o Standby de novo");
+
+  // 12. modo vídeo (TelaCheia.svelte), com a câmera falsa do Chrome: o aviso do enquadramento na primeira vez, o Standby que começa sozinho com a câmera
+  // pronta, os bloqueios de toque desligados pelo Laboratório, a dica do Voltar com a tentativa correndo, o segurar para parar e o relatório de desempenho
+  // guardado ao fechar ("Medir desempenho" ligado).
+  await av(`localStorage.setItem('prefs.registro', JSON.stringify({ modo: 'video', camera: 'traseira' })); localStorage.setItem('prefs.laboratorio', JSON.stringify({ medirDesempenho: true, bloqueiosDeToque: false })); localStorage.setItem('prefs.timer', JSON.stringify({ atrasoMinMs: 1000, atrasoMaxMs: 1000, sensibilidade: 0.6, tempoMortoMs: 60, silencioMs: 3000 })); localStorage.removeItem('prefs.avisoEnquadrarVisto'); localStorage.removeItem('diag.desempenho'); window.__antesDeRecarregar = true`);
+  await enviar("Page.reload");
+  await esperarAte(`!window.__antesDeRecarregar && !!document.querySelector('.grande-botao')`, 15000);
+  await av(`document.querySelector('.grande-botao').click()`);
+  const telaCheia = `document.querySelector('dialog.tela-cheia')`;
+  confere(await esperarAte(`${telaCheia}?.open === true && !!${telaCheia}.querySelector('.janela')`), "modo vídeo: o Standby abre a tela cheia, com o aviso do enquadramento na primeira vez");
+  confere((await av(`document.documentElement.dataset.semBloqueiosDeToque === '' && !${telaCheia}.classList.contains('bloqueios')`)) === true, "bloqueios de toque desligados no Laboratório: a tela cheia abre sem eles");
+  await av(`${telaCheia}.querySelector('.janela .botao.primario').click()`);
+  confere(await esperarAte(`!!${telaCheia}?.querySelector('button.segurar')`, 15000), "fechado o aviso, com a câmera pronta o Standby começa sozinho");
+  confere(await esperarAte(`!!${telaCheia}?.querySelector('button.segurar.correndo')`, 15000), "depois do apito, o botão passa a ser o de segurar");
+  await av(`${telaCheia}.dispatchEvent(new Event('cancel', { cancelable: true }))`);
+  confere(await esperarAte(`!!${telaCheia}?.querySelector('.dica') && !!${telaCheia}.querySelector('button.segurar.correndo')`), "correndo, o Voltar (Esc) só mostra a dica de segurar");
+  await av(`(async () => {
+    const b = document.querySelector('dialog.tela-cheia button.segurar');
+    b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+    await new Promise((r) => setTimeout(r, 1400));
+    b.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
+  })()`);
+  confere(await esperarAte(`!${telaCheia} && document.documentElement.dataset.semBloqueiosDeToque === undefined`, 10000), "segurar para: a tela cheia fecha e devolve os bloqueios de toque");
+  const medido = await av(`(() => { const l = JSON.parse(localStorage.getItem('diag.desempenho') ?? '[]'); const r = l[0]; return r && { n: l.length, versao: r.versao, standby: typeof r.fases?.standby?.n, correndo: typeof r.fases?.correndo?.n, bloqueios: r.bloqueiosDeToque, medir: r.laboratorio?.medirDesempenho, altura: r.qualidadePedida?.altura }; })()`);
+  confere(medido?.n === 1 && medido.versao === 1 && medido.standby === "number" && medido.correndo === "number" && medido.bloqueios === false && medido.medir === true && medido.altura > 0, `ao fechar, o relatório de desempenho foi guardado (${JSON.stringify(medido)})`);
 
   confere(erros.length === 0, `nenhuma exceção na página${erros.length ? `: ${erros[0]}` : ""}`);
   ws.close();

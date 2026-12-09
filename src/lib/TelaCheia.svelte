@@ -17,10 +17,11 @@
   import { contextoDaAdaptacao, efeitosDaSessao, type AvisoDaEnergia, type PlanoDeAdaptacao } from "./video/adaptacao";
   import { abrirAdaptacao } from "./video/adaptacaoDaTela";
   import { chaveDoSemVideo } from "./video/avisos";
-  import { MedidorDeDesempenho } from "./video/desempenho";
+  import { MedidorDeDesempenho, type ContextoDoRelatorio } from "./video/desempenho";
   import { ambienteDoNavegador, depsDoNavegador } from "./video/desempenhoNavegador";
   import type { GravadorDeVideo } from "./video/gravadorDeVideo";
-  import { acaoDoBotao, acaoDoVoltar, type FaseDaTelaCheia } from "./video/telaCheia";
+  import { acaoDoBotao, acaoDoVoltar, type AcaoDoVoltar, type FaseDaTelaCheia } from "./video/telaCheia";
+  import { aoFecharMedicao, comecarMedicao, criarDica, liberarToques, soltarJuntos } from "./video/telaCheiaEfeitos";
 
   // A tela cheia do modo vídeo (V2b), por cima de tudo (<dialog> modal: camada de cima, o resto fica inerte). Passo 1, enquadrar: a câmera ocupa a tela, o
   // aviso de distância, o de privacidade na primeira vez e Começar / Sair. Passo 2, depois do Começar: o Standby de verdade (o Timer, com o fluxo desta câmera
@@ -63,12 +64,7 @@
   // liberado) e o `touch-action: pan-x pan-y` do <html> (+layout.svelte) fica livre enquanto ela está aberta. O viewport (`user-scalable=no` em app.html) NÃO muda:
   // trocá-lo em tempo de execução pode deixar a página ampliada ao sair, e o efeito no WebView não foi testado.
   const bloqueios = lab.bloqueiosDeToque;
-  $effect(() => {
-    if (bloqueios) return;
-    const raiz = document.documentElement;
-    raiz.dataset.semBloqueiosDeToque = "";
-    return () => void delete raiz.dataset.semBloqueiosDeToque;
-  });
+  $effect(() => (bloqueios ? undefined : liberarToques()));
   const enquadrar = $derived(fase === "enquadrar");
   const botao = $derived(acaoDoBotao(fase));
   let caixa = $state<HTMLDialogElement | null>(null);
@@ -90,20 +86,14 @@
 
   // A dica "segure para parar": ao soltar cedo ou no Voltar com a tentativa correndo; some sozinha.
   let dica = $state(false);
-  let relogioDaDica: ReturnType<typeof setTimeout> | null = null;
-  function mostrarDica() {
-    dica = true;
-    if (relogioDaDica) clearTimeout(relogioDaDica);
-    relogioDaDica = setTimeout(() => (dica = false), 4000);
-  }
-  $effect(() => () => void (relogioDaDica && clearTimeout(relogioDaDica)));
+  const dicaDeSegurar = criarDica((visivel) => (dica = visivel));
+  $effect(() => dicaDeSegurar.soltar);
 
   /** O Voltar do Android e o Esc: o que a regra mandar para o passo de agora. */
+  const NO_VOLTAR: Record<AcaoDoVoltar, () => void> = { sair: () => aoSair(), cancelar: () => aoCancelar(), dica: () => dicaDeSegurar.mostrar() };
   function voltar() {
     const a = acaoDoVoltar(fase);
-    if (a === "sair") aoSair();
-    else if (a === "cancelar") aoCancelar();
-    else if (a === "dica") mostrarDica();
+    if (a) NO_VOLTAR[a]();
     return a;
   }
   // Um nível de Voltar enquanto aberta. Correndo, o Voltar só mostra a dica: o nível saiu da pilha, então `voltas` o registra de novo.
@@ -126,43 +116,23 @@
     };
   });
   const aoFechar = () => !desmontando && caixa && !caixa.open && caixa.showModal();
-  $effect(() => {
-    const tela = manterTelaAcesa();
-    const barras = manterImersivo();
-    return () => {
-      tela.soltar();
-      barras.soltar();
-    };
-  });
+  $effect(() => soltarJuntos(manterTelaAcesa(), manterImersivo()));
   $effect(() => {
     if (enquadrar) return;
     travarOrientacao();
     return soltarOrientacao;
   });
   // O medidor de desempenho (video/desempenho.ts): começa quando a tentativa começa (saiu do enquadrar), troca de fase quando a escuta começa e para ao fechar,
-  // guardando o relatório. Só com "Medir desempenho" ligado no Laboratório. Nunca atrapalha a gravação: qualquer falha é ignorada.
+  // guardando o relatório. Só com "Medir desempenho" ligado no Laboratório. Nunca atrapalha a gravação: qualquer falha é ignorada (video/telaCheiaEfeitos.ts).
   const medidor = lab.medirDesempenho
     ? new MedidorDeDesempenho(depsDoNavegador({ video: () => caixa?.querySelector("video") ?? null, fluxo: () => fluxo }))
     : null;
+  const contextoDaMedicao = (): ContextoDoRelatorio => ({ app: versaoDoApp(), ambiente: ambienteDoNavegador(), qualidadePedida: escolhida, cameraPedida: camera, overlay: lerOverlay(), laboratorio: lab, bloqueiosDeToque: lab.bloqueiosDeToque, latenciaDaEscuta: lab.latenciaDaEscuta, ...noRelatorio });
   $effect(() => {
     if (!medidor || enquadrar) return;
-    untrack(() => {
-      try {
-        medidor.iniciar({ app: versaoDoApp(), ambiente: ambienteDoNavegador(), qualidadePedida: escolhida, cameraPedida: camera, overlay: lerOverlay(), laboratorio: lab, bloqueiosDeToque: lab.bloqueiosDeToque, latenciaDaEscuta: lab.latenciaDaEscuta, ...noRelatorio });
-      } catch {
-        /* sem medição */
-      }
-    });
-    const soltarPedacos = gravador?.()?.ouvirPedacos(() => medidor.registrarPedaco());
-    return () => {
-      soltarPedacos?.();
-      try {
-        const r = medidor.parar();
-        if (r) guardarRelatorioDeDesempenho(r);
-      } catch {
-        /* sem medição */
-      }
-    };
+    untrack(() => comecarMedicao(medidor, contextoDaMedicao));
+    // Os pedaços do gravador são ligados FORA do `untrack` (como antes): o efeito acompanha o `gravador`.
+    return aoFecharMedicao(medidor, { soltarPedacos: gravador?.()?.ouvirPedacos(() => medidor.registrarPedaco()), guardar: guardarRelatorioDeDesempenho });
   });
   $effect(() => {
     // `medindo` não é reativo: ler `fase` e `enquadrar` ANTES de qualquer retorno, para o efeito rodar de novo quando elas mudam (a fase "correndo" depende disso).
@@ -171,9 +141,7 @@
     if (parado || !medidor?.medindo) return;
     medidor.marcarFase(f === "correndo" ? "correndo" : "standby");
   });
-  $effect(() => {
-    if (fluxo) medidor?.capturarCamera();
-  });
+  $effect(() => void (fluxo && medidor?.capturarCamera()));
   const cancelarEvento = (e: Event) => {
     e.preventDefault(); // o Esc passa por aqui: quem decide é a regra do Voltar
     voltar();
@@ -206,7 +174,7 @@
     {#if lab.overlayAoVivo}<OverlayAoVivo {snap} {agoraDaEscutaS} {percursoId} leve={!!efeitos?.leve} />{/if}
     {#if snap.semVideo}<p class="aviso-video" role="status">{t(chaveDoSemVideo(snap.semVideo))}</p>{/if}
     <div class="canto">
-      {#if botao}<BotaoSegurar acao={botao} {aoCancelar} {aoParar} aoCedo={mostrarDica} />{/if}
+      {#if botao}<BotaoSegurar acao={botao} {aoCancelar} {aoParar} aoCedo={dicaDeSegurar.mostrar} />{/if}
       {#if dica}<p class="dica" role="status">{t("tela_video.segure_dica")}</p>{/if}
     </div>
   {/if}

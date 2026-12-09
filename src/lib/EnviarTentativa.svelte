@@ -68,8 +68,8 @@
     });
   const enviarVideo = () =>
     enviar("video", async () => {
-      const blob = await videoParaEnviar(armazenamento, id);
-      return blob && compartilharVideo(blob, nomeDoVideo(quando, blob.type, percurso), t("compartilhar_video.enviar_video"));
+      const blob = await videoParaEnviar(id, { loja: armazenamento });
+      return blob && compartilharVideo(blob, nomeDoVideo({ criadaEm: quando, percurso }, blob.type), t("compartilhar_video.enviar_video"));
     });
   const nota = $derived(t(overlay ? "exportar.nota" : "compartilhar_video.nota"));
   const tituloDoVideo = $derived(`${t("compartilhar_video.enviar_video")}. ${nota}`);
@@ -115,7 +115,7 @@
   </div>
   {#if pedido}
     <Janela titulo={t("compartilhar_video.enviar_video")} onfechar={fecharJanela}>
-      <ExportarVideo pedido={{ id, ...pedido }} nomeCru={nomeDoVideo(quando, "video/webm", percurso)} onsem={semOsTempos} onfim={aoFimDaExportacao} oncancelar={fecharJanela} />
+      <ExportarVideo pedido={{ id, ...pedido }} nomeCru={nomeDoVideo({ criadaEm: quando, percurso }, "video/webm")} onsem={semOsTempos} onfim={aoFimDaExportacao} oncancelar={fecharJanela} />
     </Janela>
   {/if}
 {:else if extra}

@@ -64,10 +64,10 @@ describe("escolha do motor", () => {
 describe("nome, tipo e bitrate do arquivo exportado", () => {
   const quando = new Date(2026, 10, 23, 14, 7).getTime();
   it("nicska-<percurso>-<data>-tempos com a extensão do que saiu", () => {
-    const cru = nomeDoVideo(quando, "video/webm", "El Presidente!");
+    const cru = nomeDoVideo({ criadaEm: quando, percurso: "El Presidente!" }, "video/webm");
     expect(nomeComTempos(cru, "video/mp4")).toBe("nicska-el-presidente-2026-11-23-1407-tempos.mp4");
     expect(nomeComTempos(cru, "video/webm;codecs=vp8,opus")).toBe("nicska-el-presidente-2026-11-23-1407-tempos.webm");
-    expect(nomeComTempos(nomeDoVideo(quando, "video/webm"), "video/mp4")).toBe("nicska-2026-11-23-1407-tempos.mp4");
+    expect(nomeComTempos(nomeDoVideo({ criadaEm: quando }, "video/webm"), "video/mp4")).toBe("nicska-2026-11-23-1407-tempos.mp4");
   });
   it("bitrate: o gravado com folga, entre 1 e 8 Mbps; sem duração, 2 Mbps", () => {
     expect(bitrateDaExportacao(7_500_000, 30)).toBe(2_500_000);
@@ -121,7 +121,7 @@ describe("roteiro da exportação (motores falsos)", () => {
     const soltar = vi.fn();
     const { tudo, tela, entregar } = passos({ preparar: async () => entradaFalsa(soltar) });
     const { a, progresso, motores } = acompanhar();
-    expect(await exportarEEntregar(tudo, a, new AbortController().signal)).toBe("ok");
+    expect(await exportarEEntregar(tudo, { ...a, sinal: new AbortController().signal })).toBe("ok");
     expect(progresso).toEqual([0, 0.25, 0.5, 1]);
     expect(motores).toEqual(["webcodecs"]);
     expect(entregar).toHaveBeenCalledWith(expect.objectContaining({ type: "video/mp4" }));
@@ -134,10 +134,10 @@ describe("roteiro da exportação (motores falsos)", () => {
     const { tudo } = passos({ motores: [motorFalso("webcodecs", "indisponivel"), motorFalso("tempo-real")] });
     const { a, motores } = acompanhar();
     vi.spyOn(console, "warn").mockImplementation(() => {});
-    expect(await exportarEEntregar(tudo, a, new AbortController().signal)).toBe("ok");
+    expect(await exportarEEntregar(tudo, { ...a, sinal: new AbortController().signal })).toBe("ok");
     expect(motores).toEqual(["webcodecs", "tempo-real"]);
     const nenhum = passos({ motores: [motorFalso("webcodecs", "indisponivel")] });
-    expect(await exportarEEntregar(nenhum.tudo, acompanhar().a, new AbortController().signal)).toBe("erro");
+    expect(await exportarEEntregar(nenhum.tudo, { ...acompanhar().a, sinal: new AbortController().signal })).toBe("erro");
     expect(nenhum.entregar).not.toHaveBeenCalled();
   });
 
@@ -146,10 +146,10 @@ describe("roteiro da exportação (motores falsos)", () => {
     const segundo = motorFalso("tempo-real");
     const espia = vi.spyOn(segundo, "exportar");
     const { tudo } = passos({ motores: [motorFalso("webcodecs", "falha"), segundo] });
-    expect(await exportarEEntregar(tudo, acompanhar().a, new AbortController().signal)).toBe("ok");
+    expect(await exportarEEntregar(tudo, { ...acompanhar().a, sinal: new AbortController().signal })).toBe("ok");
     expect(espia).toHaveBeenCalledOnce();
     const { tudo: todos, tela } = passos({ motores: [motorFalso("webcodecs", "falha"), motorFalso("tempo-real", "falha")] });
-    expect(await exportarEEntregar(todos, acompanhar().a, new AbortController().signal)).toBe("erro");
+    expect(await exportarEEntregar(todos, { ...acompanhar().a, sinal: new AbortController().signal })).toBe("erro");
     expect(tela.soltar).toHaveBeenCalledOnce();
   });
 
@@ -157,11 +157,11 @@ describe("roteiro da exportação (motores falsos)", () => {
     vi.spyOn(console, "warn").mockImplementation(() => {});
     const { tudo } = passos({ motores: [motorFalso("webcodecs", "falha")] });
     const detalhes: string[] = [];
-    await exportarEEntregar(tudo, { ...acompanhar().a, aoFalhar: (d) => detalhes.push(d) }, new AbortController().signal);
+    await exportarEEntregar(tudo, { ...acompanhar().a, aoFalhar: (d) => detalhes.push(d), sinal: new AbortController().signal });
     expect(detalhes).toHaveLength(1);
     expect(detalhes[0]).toMatch(/^motores — .*nenhum serve \(webcodecs: /);
     const nenhum = passos({ motores: [motorFalso("webcodecs", "indisponivel")] });
-    await exportarEEntregar(nenhum.tudo, { ...acompanhar().a, aoFalhar: (d) => detalhes.push(d) }, new AbortController().signal);
+    await exportarEEntregar(nenhum.tudo, { ...acompanhar().a, aoFalhar: (d) => detalhes.push(d), sinal: new AbortController().signal });
     expect(detalhes[1]).toMatch(/^motores — .*nenhum serve \(webcodecs: /);
   });
   it("detalheDaFalha junta etapa, nome e mensagem, corta o excesso e aceita qualquer coisa jogada", () => {
@@ -175,7 +175,7 @@ describe("roteiro da exportação (motores falsos)", () => {
     const motor = motorFalso("webcodecs", "espera");
     const { tudo, tela, entregar } = passos({ motores: [motor] });
     const controle = new AbortController();
-    const fim = exportarEEntregar(tudo, acompanhar().a, controle.signal);
+    const fim = exportarEEntregar(tudo, { ...acompanhar().a, sinal: controle.signal });
     await new Promise((r) => setTimeout(r, 0));
     controle.abort();
     expect(await fim).toBe("interrompida");
@@ -188,14 +188,14 @@ describe("roteiro da exportação (motores falsos)", () => {
     const motor = motorFalso("webcodecs");
     const espia = vi.spyOn(motor, "exportar");
     const { tudo, tela } = passos({ preparar: async () => null, motores: [motor] });
-    expect(await exportarEEntregar(tudo, acompanhar().a, new AbortController().signal)).toBe("sem");
+    expect(await exportarEEntregar(tudo, { ...acompanhar().a, sinal: new AbortController().signal })).toBe("sem");
     expect(espia).not.toHaveBeenCalled();
     expect(tela.soltar).toHaveBeenCalledOnce();
   });
 
   it("a pessoa fechar a folha depois de pronto volta 'cancelado' (não é a exportação interrompida)", async () => {
     const { tudo } = passos({ entregar: async () => "cancelado" });
-    expect(await exportarEEntregar(tudo, acompanhar().a, new AbortController().signal)).toBe("cancelado");
+    expect(await exportarEEntregar(tudo, { ...acompanhar().a, sinal: new AbortController().signal })).toBe("cancelado");
   });
 });
 
@@ -262,7 +262,7 @@ describe("os dados do overlay (a mesma montagem do player e da exportação)", (
   });
   it("Histórico: os disparos e os pontos salvos, o percurso e quem atira", () => {
     const x = { disparos_ms: [900, 1300], pontos, incompleta: true as const, data: "2026-11-23T12:00:00Z" };
-    expect(fonteDaTentativaSalva(x, { nome: "Bill Drill", divisao: "Open" }, { id: "a", nome: "Ana" })).toEqual({
+    expect(fonteDaTentativaSalva(x, { percurso: { nome: "Bill Drill", divisao: "Open" }, atirador: { id: "a", nome: "Ana" } })).toEqual({
       disparosMs: [900, 1300], pontos, incompleta: true, atirador: { id: "a", nome: "Ana" }, percurso: "Bill Drill", divisao: "Open", data: x.data,
     });
   });

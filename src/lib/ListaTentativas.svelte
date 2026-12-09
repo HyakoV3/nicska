@@ -135,7 +135,7 @@
 
   /** O áudio guardado da tentativa, para o envio (lido do banco só ao tocar em enviar). */
   /** O vídeo com os tempos (V3) de uma tentativa salva: os disparos e os pontos guardados; o zero é o da meta do vídeo. */
-  const overlayDoEnvio = (x: TentativaGuardada) => () => ({ fonte: fonteDaTentativaSalva(x, percurso, atirador) });
+  const overlayDoEnvio = (x: TentativaGuardada) => () => ({ fonte: fonteDaTentativaSalva(x, { percurso, atirador }) });
   const audioDoEnvio = (x: TentativaGuardada) => (x.audio ? { tipo: x.audio.tipo, obter: () => armazenamento.audio(x.id) } : null);
 </script>
 
