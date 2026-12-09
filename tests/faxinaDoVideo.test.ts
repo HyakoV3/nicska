@@ -102,7 +102,7 @@ describe("A6: a faxina do banco em prioridade baixa", () => {
     const { v, pedido } = montar();
     await v.iniciar(pedido);
     await v.parar();
-    await v.confirmar("t1", { bytes: 1, dias: null }); // não fica preso à faxina
+    await v.confirmar({ id: "t1", limites: { bytes: 1, dias: null } }); // não fica preso à faxina
     await v.iniciar({ ...pedido, id: "t2" });
     await vi.advanceTimersByTimeAsync(ESPERA_DA_FAXINA_MS);
     expect(diario).not.toContain("limpar [t1,t2]");
@@ -155,7 +155,7 @@ describe("A6: a faxina do banco em prioridade baixa", () => {
     const { v, pedido } = montar();
     await v.iniciar({ ...pedido, id: "t0" });
     await v.parar();
-    await v.confirmar("t0", { bytes: 1, dias: null }); // a retenção fica para a faxina
+    await v.confirmar({ id: "t0", limites: { bytes: 1, dias: null } }); // a retenção fica para a faxina
     const { t, escuta } = montarTimer({ video: v });
     Object.assign(escuta, { fluxoDoMicrofone: null }); // vídeo mudo: o falso do microfone não tem faixas
     let microfoneAbriu!: () => void;

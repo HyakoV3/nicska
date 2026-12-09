@@ -105,5 +105,5 @@ export async function salvarResultado({ r, percursoId, video }: Salvamento, rev:
   if (!r || !percursoId) throw new Error("sem percurso");
   const tentativa = await montarTentativa(r, percursoId, rev, id);
   await armazenamento.salvarTentativa(tentativa, r.audio ? { blob: r.audio.blob, tipo: r.audio.tipo, segundos: r.audio.segundos } : undefined);
-  await video?.confirmar(id, lerRetencao(), rev.zeroNoAudioS); // nunca lança: uma limpeza que falha não desfaz o salvar
+  await video?.confirmar({ id, limites: lerRetencao(), zeroNoAudioS: rev.zeroNoAudioS }); // nunca lança: uma limpeza que falha não desfaz o salvar
 }
