@@ -534,6 +534,7 @@ export const en: Dicionario = {
   "tela_video.aviso_energia": "Low battery or battery saver on: the video may freeze.",
   "tela_video.aviso_energia_leve": "In Settings, light mode saves the screen.",
   "tela_video.aviso_adaptada": "{motivo}: the recording was adapted so it does not freeze (simpler screen, no image during the run, at most 1080p30).",
+  "tela_video.fps_baixo": "The camera is at {fps} fps (requested: {pedido}). Low light or battery saver? The video may look choppy.",
   "tela_video.motivo_economia": "Battery saver on",
   "tela_video.motivo_bateria": "Low battery",
   "tela_video.motivo_termico": "Phone is hot",

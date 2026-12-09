@@ -534,6 +534,7 @@ export const pt = {
   "tela_video.aviso_energia": "Bateria baixa ou economia de energia ativa: o vídeo pode travar.",
   "tela_video.aviso_energia_leve": "Em Ajustes, o modo leve poupa a tela.",
   "tela_video.aviso_adaptada": "{motivo}: a gravação foi adaptada para não travar (tela mais simples, sem imagem na corrida, no máximo 1080p30).",
+  "tela_video.fps_baixo": "A câmera está em {fps} fps (pedido: {pedido}). Pouca luz ou economia de energia? O vídeo pode sair aos trancos.",
   "tela_video.motivo_economia": "Economia de energia ativa",
   "tela_video.motivo_bateria": "Bateria baixa",
   "tela_video.motivo_termico": "Aparelho quente",

@@ -4,6 +4,7 @@ import { fpsReal } from "./desempenhoIntervalos";
 import { ColetorDeEnergia } from "./desempenhoEnergia";
 import { ColetorDeEntregues } from "./desempenhoEntregues";
 import { ColetorDePedacos, ColetorDeTarefasLongas, LacoDeQuadros } from "./desempenhoQuadros";
+import { cameraLenta } from "./fpsDaCamera";
 import type { ConfigDaCamera, ContextoDoRelatorio, DepsDoMedidor, FaseDeMedicao, RelatorioDeDesempenho } from "./desempenhoTipos";
 
 export type Medicao = {
@@ -64,6 +65,12 @@ function soltar(m: Medicao): number {
   return agora;
 }
 
+/** A câmera configurada e, só se ela ficou abaixo de 0,8x do fps pedido (A3), o par pedido/configurado. */
+function cameraDoRelatorio(m: Medicao): Pick<RelatorioDeDesempenho, "cameraReal" | "cameraLenta"> {
+  const lenta = cameraLenta(m.contexto.qualidadePedida.fps, m.camera?.fps);
+  return lenta ? { cameraReal: m.camera, cameraLenta: lenta } : { cameraReal: m.camera };
+}
+
 /** Termina a medição e devolve o relatório (a ordem das chaves é a do JSON guardado). */
 export function fecharMedicao(m: Medicao): RelatorioDeDesempenho {
   const duracaoMs = Math.round(soltar(m) - m.inicioMs);
@@ -75,7 +82,7 @@ export function fecharMedicao(m: Medicao): RelatorioDeDesempenho {
     quando: m.d.agoraIso(),
     duracaoMs,
     ...m.contexto,
-    cameraReal: m.camera,
+    ...cameraDoRelatorio(m),
     fases: m.quadros.resumo(),
     tarefasLongas: m.longas.resumo(),
     quadrosDoVideo: video,
