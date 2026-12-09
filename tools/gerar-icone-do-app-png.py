@@ -21,6 +21,8 @@ from pathlib import Path
 
 from PIL import Image, ImageChops, ImageDraw
 
+from icone_comum import abrir_rgba, centralizado, rente
+
 RAIZ = Path(__file__).resolve().parent.parent
 COR = RAIZ / "design" / "icone" / "nicska-simbolo.png"
 FUNDO = (0x14, 0x18, 0x1F, 255)
@@ -37,14 +39,11 @@ TAMANHOS = {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192} 
 
 
 def recorte(img: Image.Image) -> Image.Image:
-    caixa = img.getchannel("A").point(lambda v: 255 if v > 24 else 0).getbbox()
-    if caixa is None:
+    """O símbolo recortado rente ao conteúdo (alfa acima de 24) e completado para quadrado, centralizado; sai do script se estiver vazio."""
+    c = rente(img, 24)
+    if c is None:
         sys.exit("símbolo vazio")
-    c = img.crop(caixa)
-    lado = max(c.size)
-    tela = Image.new("RGBA", (lado, lado), (0, 0, 0, 0))
-    tela.paste(c, ((lado - c.width) // 2, (lado - c.height) // 2))
-    return tela
+    return centralizado(c, max(c.size))
 
 
 def simbolo_em(tela: int, fracao: float, img: Image.Image) -> Image.Image:
@@ -64,19 +63,21 @@ def silhueta_mono(img: Image.Image) -> Image.Image:
     return Image.merge("RGBA", (*(Image.new("L", img.size, 255),) * 3, alfa))
 
 
+def gravar_adaptativo(img: Image.Image, nome: str) -> None:
+    """Uma camada do ícone adaptativo (o símbolo na zona segura da tela de 108 dp) em `mipmap-*/nome`, nas cinco densidades."""
+    for dens, leg in TAMANHOS.items():
+        simbolo_em(round(leg * 108 / 48), OCUPACAO_ADAPTATIVA, img).save(RES / f"mipmap-{dens}" / nome)
+
+
 def gerar_monocromaticos(cor: Image.Image) -> None:
     """`cor` é o recorte quadrado do símbolo; a silhueta usa o MESMO recorte, então fica alinhada ao primeiro plano em cores."""
-    mono = silhueta_mono(cor)
-    for dens, leg in TAMANHOS.items():
-        simbolo_em(round(leg * 108 / 48), OCUPACAO_ADAPTATIVA, mono).save(RES / f"mipmap-{dens}" / "ic_launcher_monochrome.png")
+    gravar_adaptativo(silhueta_mono(cor), "ic_launcher_monochrome.png")
 
 
-def gerar_primeiros_planos(cor: Image.Image) -> None:
-    for dens, leg in TAMANHOS.items():
-        simbolo_em(round(leg * 108 / 48), OCUPACAO_ADAPTATIVA, cor).save(RES / f"mipmap-{dens}" / "ic_launcher_foreground.png")
-
-
-def escrever_xml_adaptativo() -> None:
+def gerar_adaptativos(cor: Image.Image) -> None:
+    """Primeiro plano e silhueta monocromática do ícone adaptativo, mais o XML que os declara."""
+    gravar_adaptativo(cor, "ic_launcher_foreground.png")
+    gerar_monocromaticos(cor)
     (RES / "mipmap-anydpi-v26" / "ic_launcher.xml").write_text(XML_ADAPTATIVO, encoding="utf-8")
 
 
@@ -94,32 +95,33 @@ def sobre_fundo(frente: Image.Image, forma: str = "quadrado") -> Image.Image:
     return base
 
 
-def main() -> None:
-    cor = recorte(Image.open(COR).convert("RGBA"))
-    if "--so-adaptativo" in sys.argv or "--so-monocromatico" in sys.argv:
-        gerar_primeiros_planos(cor)
-        gerar_monocromaticos(cor)
-        escrever_xml_adaptativo()
-        print("Gerados: ic_launcher_foreground.png e ic_launcher_monochrome.png (5 densidades) e mipmap-anydpi-v26/ic_launcher.xml.")
-        return
-
+def gerar_padrao(cor: Image.Image) -> None:
+    """O favicon e, pelo `tauri icon`, os ícones de desktop, iOS, Windows e loja (que também escreve mipmaps, refeitos depois)."""
     # Favicon (o logo do cabeçalho): quadrado cheio; o CSS arredonda os cantos.
     sobre_fundo(simbolo_em(256, OCUPACAO_PADRAO, cor)).save(RAIZ / "static" / "favicon.png")
-
-    # Desktop, iOS, Windows, loja: o `tauri icon` gera tudo de uma imagem de 1024 px (iOS não aceita alfa: o fundo é opaco).
+    # O `tauri icon` gera tudo de uma imagem de 1024 px (iOS não aceita alfa: o fundo é opaco).
     base = RAIZ / "design" / "icone" / "app-1024.png"
     sobre_fundo(simbolo_em(1024, OCUPACAO_PADRAO, cor)).convert("RGB").save(base)
     subprocess.run(["npx", "tauri", "icon", str(base)], cwd=RAIZ, check=True)
 
-    # Android: o `tauri icon` acima também escreveu os mipmaps; aqui eles são refeitos do jeito certo para a zona segura.
+
+def gerar_legados(cor: Image.Image) -> None:
+    """O `ic_launcher` quadrado (cantos arredondados) e o redondo, para o Android de antes do 8, nas cinco densidades."""
     for dens, leg in TAMANHOS.items():
-        pasta = RES / f"mipmap-{dens}"
-        adapt = round(leg * 108 / 48)
-        sobre_fundo(simbolo_em(leg, OCUPACAO_PADRAO, cor), "arredondado").save(pasta / "ic_launcher.png")
-        sobre_fundo(simbolo_em(leg, 0.74, cor), "redondo").save(pasta / "ic_launcher_round.png")
-        simbolo_em(adapt, OCUPACAO_ADAPTATIVA, cor).save(pasta / "ic_launcher_foreground.png")
-    gerar_monocromaticos(cor)
-    escrever_xml_adaptativo()
+        sobre_fundo(simbolo_em(leg, OCUPACAO_PADRAO, cor), "arredondado").save(RES / f"mipmap-{dens}" / "ic_launcher.png")
+        sobre_fundo(simbolo_em(leg, 0.74, cor), "redondo").save(RES / f"mipmap-{dens}" / "ic_launcher_round.png")
+
+
+def main() -> None:
+    cor = recorte(abrir_rgba(COR))
+    if "--so-adaptativo" in sys.argv or "--so-monocromatico" in sys.argv:
+        gerar_adaptativos(cor)
+        print("Gerados: ic_launcher_foreground.png e ic_launcher_monochrome.png (5 densidades) e mipmap-anydpi-v26/ic_launcher.xml.")
+        return
+    gerar_padrao(cor)
+    # Android: o `tauri icon` acima também escreveu os mipmaps; aqui eles são refeitos do jeito certo para a zona segura.
+    gerar_legados(cor)
+    gerar_adaptativos(cor)
     (RES / "values" / "ic_launcher_background.xml").write_text(
         '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n  <color name="ic_launcher_background">#14181F</color>\n</resources>\n', encoding="utf-8"
     )

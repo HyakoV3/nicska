@@ -29,9 +29,13 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from itertools import filterfalse
 from pathlib import Path
+from typing import NamedTuple
 
 from PIL import Image
+
+from icone_comum import abrir_rgba, centralizado, rente
 
 RAIZ = Path(__file__).resolve().parent.parent
 FONTE = RAIZ / "design" / "icone" / "icone.svg"
@@ -55,10 +59,18 @@ class ErroIcone(Exception):
     pass
 
 
-def separar_camadas(svg: str):
-    """(cabeçalho do SVG, [(cor, d)] da placa, [(cor, d)] do símbolo). Confere a convenção do desenho e recusa SVG com conteúdo ativo."""
-    if PROIBIDO.search(svg):
-        raise ErroIcone("o SVG tem script, imagem, <use>, <style>, link, entidade externa ou url() externo: só desenho (caminhos) é aceito")
+class Camadas(NamedTuple):
+    """O desenho separado: o cabeçalho do SVG, [(cor, d)] da placa (moldura e placa) e [(cor, d)] do símbolo."""
+    cabecalho: str
+    placa: list[tuple[str, str]]
+    simbolo: list[tuple[str, str]]
+
+    def svg(self, caminhos: list[tuple[str, str]]) -> str:
+        return self.cabecalho + "".join(f'<path fill="{cor}" d="{d}"/>\n' for cor, d in caminhos) + "</svg>\n"
+
+
+def limites_do_grupo(svg: str) -> tuple[int, int]:
+    """Onde começa e onde termina (depois do </g>) o grupo de traços finos que vem logo depois do <svg ...>."""
     achou = re.search(r"<g[\s>/]", svg)
     if achou is None or "<svg" not in svg[: achou.start()]:
         raise ErroIcone("não achei o grupo de traços depois do <svg ...>: o arquivo não é o esperado")
@@ -68,46 +80,49 @@ def separar_camadas(svg: str):
     fecha = svg.find("</g>", inicio)
     if fecha < 0:
         raise ErroIcone("o grupo de traços não fecha (</g>): o arquivo está truncado ou não é o esperado")
-    cabecalho = svg[:inicio]
-    fim_grupo = fecha + len("</g>")
+    return inicio, fecha + len("</g>")
+
+
+def separar_camadas(svg: str) -> Camadas:
+    """Confere a convenção do desenho, recusa SVG com conteúdo ativo e separa o cabeçalho, a placa e o símbolo."""
+    if PROIBIDO.search(svg):
+        raise ErroIcone("o SVG tem script, imagem, <use>, <style>, link, entidade externa ou url() externo: só desenho (caminhos) é aceito")
+    inicio, fim_grupo = limites_do_grupo(svg)
     caminhos = CAMINHO.findall(svg[fim_grupo:])
     if len(caminhos) < 3:
         raise ErroIcone(f"esperava a moldura, a placa e o símbolo; achei {len(caminhos)} caminhos preenchidos")
     if caminhos[1][0].lower() == caminhos[0][0].lower():
         raise ErroIcone("os dois primeiros caminhos (moldura e placa) deviam ter cores diferentes")
-    return cabecalho, caminhos[:2], caminhos[2:]
+    return Camadas(svg[:inicio], caminhos[:2], caminhos[2:])
 
 
-def montar_svg(cabecalho: str, caminhos) -> str:
-    corpo = "".join(f'<path fill="{cor}" d="{d}"/>\n' for cor, d in caminhos)
-    return cabecalho + corpo + "</svg>\n"
+def falha_do_inkscape(svg: Path, e: Exception) -> ErroIcone:
+    """A mensagem do script para cada jeito de o Inkscape falhar (ausente, lento ou com erro, citando o que ele disse)."""
+    if isinstance(e, FileNotFoundError):
+        return ErroIcone("não achei o Inkscape (instale e deixe no PATH)")
+    if isinstance(e, subprocess.TimeoutExpired):
+        return ErroIcone(f"o Inkscape passou de 300 s desenhando {svg.name}")
+    detalhe = (e.stderr or e.stdout or "").strip()[-400:]
+    return ErroIcone(f"o Inkscape falhou desenhando {svg.name} (código {e.returncode})" + (f": {detalhe}" if detalhe else ""))
 
 
-def desenhar(svg: Path, saida: Path, largura: int):
+def desenhar(svg: Path, largura: int) -> Image.Image:
+    """Desenha o SVG com o Inkscape em `<nome>-grande.png`, ao lado dele, e devolve a imagem em RGBA."""
+    saida = svg.with_name(f"{svg.stem}-grande.png")
     try:
         subprocess.run(["inkscape", str(svg), "--export-type=png", f"--export-width={largura}", "--export-background-opacity=0",
                         f"--export-filename={saida}"], check=True, capture_output=True, text=True, timeout=300)
-    except FileNotFoundError as e:
-        raise ErroIcone("não achei o Inkscape (instale e deixe no PATH)") from e
-    except subprocess.TimeoutExpired as e:
-        raise ErroIcone(f"o Inkscape passou de 300 s desenhando {svg.name}") from e
-    except subprocess.CalledProcessError as e:
-        detalhe = (e.stderr or e.stdout or "").strip()[-400:]
-        raise ErroIcone(f"o Inkscape falhou desenhando {svg.name} (código {e.returncode})" + (f": {detalhe}" if detalhe else "")) from e
-    with Image.open(saida) as aberta:
-        return aberta.convert("RGBA")
+    except (FileNotFoundError, subprocess.TimeoutExpired, subprocess.CalledProcessError) as e:
+        raise falha_do_inkscape(svg, e) from e
+    return abrir_rgba(saida)
 
 
 def recortar_quadrado(img: Image.Image, lado: int) -> Image.Image:
     """Recorta rente ao conteúdo (alfa), completa para quadrado, centralizado, e reduz para `lado`."""
-    caixa = img.getchannel("A").point(lambda v: 255 if v > 8 else 0).getbbox()
-    if caixa is None:
+    conteudo = rente(img, 8)
+    if conteudo is None:
         raise ErroIcone("a imagem está vazia")
-    conteudo = img.crop(caixa)
-    maior = max(conteudo.size)
-    tela = Image.new("RGBA", (maior, maior), (0, 0, 0, 0))
-    tela.paste(conteudo, ((maior - conteudo.width) // 2, (maior - conteudo.height) // 2))
-    return tela.resize((lado, lado), Image.LANCZOS)
+    return centralizado(conteudo, max(conteudo.size)).resize((lado, lado), Image.LANCZOS)
 
 
 def raio_maximo(img: Image.Image) -> float:
@@ -115,30 +130,19 @@ def raio_maximo(img: Image.Image) -> float:
     alfa = img.getchannel("A").tobytes()
     w, h = img.size
     cx, cy = (w - 1) / 2, (h - 1) / 2
-    maior = 0.0
-    for i, a in enumerate(alfa):
-        if a > 8:
-            d = (i % w - cx) ** 2 + (i // w - cy) ** 2
-            if d > maior:
-                maior = d
-    return maior ** 0.5
+    return max(((i % w - cx) ** 2 + (i // w - cy) ** 2 for i, a in enumerate(alfa) if a > 8), default=0.0) ** 0.5
 
 
 def primeiro_plano(simbolo: Image.Image, lado: int) -> Image.Image:
     """O símbolo centralizado numa tela `lado` x `lado`, reduzido para caber no círculo seguro do ícone adaptativo."""
-    caixa = simbolo.getchannel("A").point(lambda v: 255 if v > 8 else 0).getbbox()
-    if caixa is None:
+    conteudo = rente(simbolo, 8)
+    if conteudo is None:
         raise ErroIcone("o símbolo está vazio")
-    conteudo = simbolo.crop(caixa)
     # O recorte tem o centro da caixa do símbolo no meio: o ponto opaco mais afastado desse centro (no tamanho original, antes de reduzir)
     # dá o fator para ele caber no raio alvo. Medir só depois de colar numa tela menor cortaria o símbolo e erraria o fator.
-    alvo = lado * ZONA_SEGURA / 2 * MARGEM_SEGURA
-    fator = alvo / raio_maximo(conteudo)
+    fator = lado * ZONA_SEGURA / 2 * MARGEM_SEGURA / raio_maximo(conteudo)  # raio alvo / raio atual
     novo = (max(1, round(conteudo.width * fator)), max(1, round(conteudo.height * fator)))
-    miolo = conteudo.resize(novo, Image.LANCZOS)
-    saida = Image.new("RGBA", (lado, lado), (0, 0, 0, 0))
-    saida.paste(miolo, ((lado - miolo.width) // 2, (lado - miolo.height) // 2))
-    return saida
+    return centralizado(conteudo.resize(novo, Image.LANCZOS), lado)
 
 
 def silhueta(img: Image.Image) -> Image.Image:
@@ -157,69 +161,86 @@ def sem_alfa(pasta: Path, cor: str) -> int:
     arquivos = sorted(pasta.glob("*.png")) if pasta.is_dir() else []
     if not arquivos:
         raise ErroIcone(f"não achei PNG em {pasta}: o tauri icon não gerou os ícones do iOS?")
-    n = 0
     for p in arquivos:
-        with Image.open(p) as aberta:
-            img = aberta.convert("RGBA")
-        fundo = Image.new("RGBA", img.size, cor)
-        Image.alpha_composite(fundo, img).convert("RGB").save(p, optimize=True)
-        n += 1
-    return n
+        img = abrir_rgba(p)
+        Image.alpha_composite(Image.new("RGBA", img.size, cor), img).convert("RGB").save(p, optimize=True)
+    return len(arquivos)
 
 
-def gerar(cabecalho: str, placa, simbolo) -> int:
-    """Desenha as camadas, roda o `tauri icon` e acerta o iOS e o favicon. Levanta ErroIcone se algo falhar."""
-    cor_placa = placa[1][0]
+class Geracao(NamedTuple):
+    """Uma geração numa pasta de trabalho: as imagens e o manifesto que o `tauri icon` lê, e o acerto do iOS e do favicon depois dele."""
+    camadas: Camadas
+    pasta: Path
 
-    with tempfile.TemporaryDirectory(prefix="bm-icones-") as t:
-        pasta = Path(t)
-        camadas = {"completo": placa + simbolo, "simbolo": simbolo}
+    def desenhar_camadas(self) -> dict[str, Image.Image]:
+        """O ícone completo e só o símbolo, desenhados no dobro do tamanho de trabalho."""
         imagens = {}
-        for nome, caminhos in camadas.items():
-            (pasta / f"{nome}.svg").write_text(montar_svg(cabecalho, caminhos), encoding="utf-8")
-            imagens[nome] = desenhar(pasta / f"{nome}.svg", pasta / f"{nome}-grande.png", TAMANHO * 2)
+        for nome, caminhos in {"completo": self.camadas.placa + self.camadas.simbolo, "simbolo": self.camadas.simbolo}.items():
+            (self.pasta / f"{nome}.svg").write_text(self.camadas.svg(caminhos), encoding="utf-8")
+            imagens[nome] = desenhar(self.pasta / f"{nome}.svg", TAMANHO * 2)
+        return imagens
 
+    def gravar_entrada(self, imagens: dict[str, Image.Image]) -> Image.Image:
+        """Grava o ícone padrão, o fundo e a frente do adaptativo, a silhueta e o manifesto; devolve o padrão (que vira o favicon)."""
+        cor_placa = self.camadas.placa[1][0]
         padrao = recortar_quadrado(imagens["completo"], TAMANHO)
-        padrao.save(pasta / "padrao.png")
-        Image.new("RGBA", (TAMANHO, TAMANHO), cor_placa).save(pasta / "fundo.png")
+        padrao.save(self.pasta / "padrao.png")
+        Image.new("RGBA", (TAMANHO, TAMANHO), cor_placa).save(self.pasta / "fundo.png")
         frente = primeiro_plano(imagens["simbolo"], TAMANHO)
-        frente.save(pasta / "frente.png")
-        silhueta(frente).save(pasta / "monocromatico.png")
+        frente.save(self.pasta / "frente.png")
+        silhueta(frente).save(self.pasta / "monocromatico.png")
         manifesto = {"default": "padrao.png", "bg_color": cor_placa, "android_bg": "fundo.png", "android_fg": "frente.png",
                      "android_fg_scale": 100, "android_monochrome": "monocromatico.png"}
-        (pasta / "manifesto.json").write_text(json.dumps(manifesto), encoding="utf-8")
+        (self.pasta / "manifesto.json").write_text(json.dumps(manifesto), encoding="utf-8")
+        return padrao
 
-        r = subprocess.run(["npx", "tauri", "icon", str(pasta / "manifesto.json")], cwd=RAIZ, capture_output=True, text=True)
+    def rodar_tauri(self) -> int:
+        r = subprocess.run(["npx", "tauri", "icon", str(self.pasta / "manifesto.json")], cwd=RAIZ, capture_output=True, text=True)
         sys.stdout.write(r.stdout)
         if r.returncode != 0:
             sys.stderr.write(r.stderr)
-            return r.returncode
-        print(f"iOS sem canal alfa: {sem_alfa(RAIZ / 'src-tauri' / 'icons' / 'ios', cor_placa)} arquivos")
+        return r.returncode
+
+    def acertar_ios_e_favicon(self, padrao: Image.Image) -> None:
+        print(f"iOS sem canal alfa: {sem_alfa(RAIZ / 'src-tauri' / 'icons' / 'ios', self.camadas.placa[1][0])} arquivos")
         favicon = RAIZ / "static" / "favicon.png"
         padrao.resize((FAVICON, FAVICON), Image.LANCZOS).save(favicon, optimize=True)
         print(f"{favicon.relative_to(RAIZ)}: {FAVICON}x{FAVICON}")
-    return 0
+
+    def executar(self) -> int:
+        padrao = self.gravar_entrada(self.desenhar_camadas())
+        codigo = self.rodar_tauri()
+        if codigo == 0:
+            self.acertar_ios_e_favicon(padrao)
+        return codigo
+
+
+def gerar(camadas: Camadas) -> int:
+    """Desenha as camadas, roda o `tauri icon` e acerta o iOS e o favicon. Levanta ErroIcone se algo falhar."""
+    with tempfile.TemporaryDirectory(prefix="bm-icones-") as t:
+        return Geracao(camadas, Path(t)).executar()
+
+
+def ler_fonte(fonte: Path) -> str:
+    """O texto do SVG-fonte, depois de conferir que ele, o Inkscape e o `npx` existem."""
+    if not fonte.is_file():
+        raise ErroIcone(f"{fonte} não existe")
+    ausentes = list(filterfalse(shutil.which, ("inkscape", "npx")))
+    if ausentes:
+        raise ErroIcone(f"falta o programa '{ausentes[0]}'")
+    return fonte.read_text(encoding="utf-8")
 
 
 def principal() -> int:
     fonte = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else FONTE
-    if not fonte.is_file():
-        print(f"erro: {fonte} não existe", file=sys.stderr)
-        return 2
-    for ferramenta in ("inkscape", "npx"):
-        if shutil.which(ferramenta) is None:
-            print(f"erro: falta o programa '{ferramenta}'", file=sys.stderr)
-            return 2
+    codigo_do_erro = 2  # a entrada não serve
     try:
-        cabecalho, placa, simbolo = separar_camadas(fonte.read_text(encoding="utf-8"))
+        camadas = separar_camadas(ler_fonte(fonte))
+        codigo_do_erro = 1  # a geração falhou
+        return gerar(camadas)
     except ErroIcone as e:
         print(f"erro: {e}", file=sys.stderr)
-        return 2
-    try:
-        return gerar(cabecalho, placa, simbolo)
-    except ErroIcone as e:
-        print(f"erro: {e}", file=sys.stderr)
-        return 1
+        return codigo_do_erro
 
 
 if __name__ == "__main__":
