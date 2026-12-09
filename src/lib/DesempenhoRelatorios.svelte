@@ -45,6 +45,7 @@
       r.laboratorio?.overlayAoVivo === false ? t("ajustes.desempenho_sem_overlay") : "",
       r.laboratorio?.gravarVideo === false ? t("ajustes.desempenho_sem_video") : "",
       r.bloqueiosDeToque === false ? t("ajustes.desempenho_sem_bloqueios") : "",
+      r.latenciaDaEscuta === "balanced" ? t("ajustes.desempenho_escuta_balanced") : "",
     ]
       .filter(Boolean)
       .join(" · ");

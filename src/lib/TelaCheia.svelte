@@ -148,7 +148,7 @@
     if (!medidor || enquadrar) return;
     untrack(() => {
       try {
-        medidor.iniciar({ app: versaoDoApp(), ambiente: ambienteDoNavegador(), qualidadePedida: escolhida, cameraPedida: camera, overlay: lerOverlay(), laboratorio: lab, bloqueiosDeToque: lab.bloqueiosDeToque, ...noRelatorio });
+        medidor.iniciar({ app: versaoDoApp(), ambiente: ambienteDoNavegador(), qualidadePedida: escolhida, cameraPedida: camera, overlay: lerOverlay(), laboratorio: lab, bloqueiosDeToque: lab.bloqueiosDeToque, latenciaDaEscuta: lab.latenciaDaEscuta, ...noRelatorio });
       } catch {
         /* sem medição */
       }

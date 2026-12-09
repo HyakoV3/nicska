@@ -16,16 +16,20 @@ import type { RelatorioDeDesempenho } from "./video/desempenhoTipos";
  * cenário V4 de docs/medicoes-desempenho.md ser uma rodada só. Sem o modo leve, não faz nada.
  * `adaptarAEnergia` (padrão LIGADO, o objetivo do app): com bateria baixa, economia de energia ou calor, a gravação se adapta sozinha naquela vez (modo leve,
  * prévia sem imagem na corrida e no máximo 1080p30; video/adaptacao.ts). Desligado, grava sempre na qualidade escolhida.
+ * `latenciaDaEscuta` (padrão "interactive" = como sempre, A12): o `latencyHint` do AudioContext da escuta; "balanced" serve para medir se poupa energia e
+ * fps sem mudar a precisão do apito (cenário V3 de docs/medicoes-desempenho.md). Preferência guardada antes da chave existir lê "interactive".
  * Qualquer valor inválido guardado vale o padrão.
  */
 export const TAXAS_DO_CRONOMETRO = [60, 30, 10] as const;
 export type TaxaDoCronometro = (typeof TAXAS_DO_CRONOMETRO)[number];
-export type PrefsLaboratorio = { overlayAoVivo: boolean; taxaHz: TaxaDoCronometro; medirDesempenho: boolean; gravarVideo: boolean; previaSemImagem: boolean; bloqueiosDeToque: boolean; modoLeveComPrevia: boolean; adaptarAEnergia: boolean };
+export const LATENCIAS_DA_ESCUTA = ["interactive", "balanced"] as const;
+export type LatenciaDaEscuta = (typeof LATENCIAS_DA_ESCUTA)[number];
+export type PrefsLaboratorio = { overlayAoVivo: boolean; taxaHz: TaxaDoCronometro; medirDesempenho: boolean; gravarVideo: boolean; previaSemImagem: boolean; bloqueiosDeToque: boolean; modoLeveComPrevia: boolean; adaptarAEnergia: boolean; latenciaDaEscuta: LatenciaDaEscuta };
 
 const CHAVE_LABORATORIO = "prefs.laboratorio";
 const CHAVES_BOOLEANAS = ["overlayAoVivo", "medirDesempenho", "gravarVideo", "previaSemImagem", "bloqueiosDeToque", "modoLeveComPrevia", "adaptarAEnergia"] as const;
 
-export const laboratorioPadrao = (): PrefsLaboratorio => ({ overlayAoVivo: true, taxaHz: 30, medirDesempenho: true, gravarVideo: true, previaSemImagem: false, bloqueiosDeToque: true, modoLeveComPrevia: false, adaptarAEnergia: true });
+export const laboratorioPadrao = (): PrefsLaboratorio => ({ overlayAoVivo: true, taxaHz: 30, medirDesempenho: true, gravarVideo: true, previaSemImagem: false, bloqueiosDeToque: true, modoLeveComPrevia: false, adaptarAEnergia: true, latenciaDaEscuta: "interactive" });
 
 export function lerLaboratorio(): PrefsLaboratorio {
   const p = laboratorioPadrao();
@@ -33,6 +37,8 @@ export function lerLaboratorio(): PrefsLaboratorio {
   for (const k of CHAVES_BOOLEANAS) if (typeof o[k] === "boolean") p[k] = o[k];
   const hz = (TAXAS_DO_CRONOMETRO as readonly unknown[]).find((x) => x === o.taxaHz);
   if (hz !== undefined) p.taxaHz = hz as TaxaDoCronometro;
+  const latencia = LATENCIAS_DA_ESCUTA.find((x) => x === o.latenciaDaEscuta);
+  if (latencia !== undefined) p.latenciaDaEscuta = latencia;
   return p;
 }
 

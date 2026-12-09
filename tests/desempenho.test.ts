@@ -325,6 +325,18 @@ describe("relatórios antigos e novos", () => {
     const [lido] = relatoriosDoTexto(JSON.stringify([r]));
     expect(lido.bloqueiosDeToque).toBe(false);
   });
+  it("registra a latência de áudio da escuta (A12); sem ela no contexto, o campo não existe (relatórios antigos)", () => {
+    const a = montar();
+    a.m.iniciar({ ...contexto(), latenciaDaEscuta: "balanced" });
+    const r = a.m.parar()!;
+    expect(r.latenciaDaEscuta).toBe("balanced");
+    expect(r.versao).toBe(1);
+    const b = montar();
+    b.m.iniciar(contexto());
+    expect(b.m.parar()!.latenciaDaEscuta).toBeUndefined();
+    const [lido] = relatoriosDoTexto(JSON.stringify([r]));
+    expect(lido.latenciaDaEscuta).toBe("balanced");
+  });
   it("registra a prévia sem imagem no relatório", () => {
     const a = montar();
     a.m.iniciar({ ...contexto(), previaSemImagem: true });

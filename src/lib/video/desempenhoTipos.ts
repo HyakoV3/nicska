@@ -1,6 +1,6 @@
 // Os tipos do diagnóstico de desempenho (desempenho.ts): o relatório (o JSON guardado, `versao` 1), o contexto que o chamador dá, as dependências injetadas e o
 // ambiente do aparelho.
-import type { PrefsLaboratorio } from "../preferenciasLaboratorio";
+import type { LatenciaDaEscuta, PrefsLaboratorio } from "../preferenciasLaboratorio";
 import type { PrefsOverlay } from "../preferenciasVideo";
 import type { Energia, EstadoDeBateria } from "../energia";
 import type { LeituraDeMemoria, ResumoDeMemoria } from "../memoria";
@@ -76,6 +76,8 @@ export type RelatorioDeDesempenho = {
   adaptacao?: AdaptacaoNoRelatorio;
   /** Os bloqueios de toque da tela cheia (sem pinça nem seleção, desde o 0.1.3) estavam ligados (Laboratório, §8b); ausente em relatórios antigos (eram sempre ligados). */
   bloqueiosDeToque?: boolean;
+  /** O `latencyHint` do AudioContext da escuta (Laboratório, A12); ausente em relatórios antigos (era sempre "interactive"). */
+  latenciaDaEscuta?: LatenciaDaEscuta;
   fases: Record<FaseDeMedicao, ResumoDeIntervalos>;
   tarefasLongas: { suportado: boolean; n: number; somaMs: number; maxMs: number };
   /** Quadros descartados do <video> da prévia entre o início e o fim, ou nulo se o navegador não diz. */
@@ -93,7 +95,7 @@ export type RelatorioDeDesempenho = {
 };
 
 /** O que o chamador sabe no início e o relatório repete. */
-export type ContextoDoRelatorio = Pick<RelatorioDeDesempenho, "app" | "ambiente" | "qualidadePedida" | "cameraPedida" | "overlay" | "laboratorio"> & Partial<Pick<RelatorioDeDesempenho, "modoLeve" | "previaSemImagem" | "adaptacao" | "bloqueiosDeToque">>;
+export type ContextoDoRelatorio = Pick<RelatorioDeDesempenho, "app" | "ambiente" | "qualidadePedida" | "cameraPedida" | "overlay" | "laboratorio"> & Partial<Pick<RelatorioDeDesempenho, "modoLeve" | "previaSemImagem" | "adaptacao" | "bloqueiosDeToque" | "latenciaDaEscuta">>;
 
 export type DepsDoMedidor = {
   /** requestAnimationFrame: o callback recebe o carimbo do quadro (ms). */
