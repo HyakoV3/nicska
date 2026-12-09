@@ -5,6 +5,7 @@
   import Cartao from "$lib/Cartao.svelte";
   import Dados from "$lib/Dados.svelte";
   import DesempenhoRelatorios from "$lib/DesempenhoRelatorios.svelte";
+  import DiagnosticoDaCamera from "$lib/DiagnosticoDaCamera.svelte";
   import CartaoModoLeve from "$lib/CartaoModoLeve.svelte";
   import Laboratorio from "$lib/Laboratorio.svelte";
   import MeuPerfil from "$lib/MeuPerfil.svelte";
@@ -41,6 +42,7 @@
   let retencaoAberta = $state(false);
   let overlayAberto = $state(false);
   let laboratorioAberto = $state(false);
+  let cameraAberta = $state(false);
   let desempenhoAberto = $state(false);
 
   const SOBRE = [
@@ -174,6 +176,12 @@
   <section>
     <Cartao id="cartao-laboratorio" titulo={t("ajustes.laboratorio")} bind:aberto={laboratorioAberto}>
       <Laboratorio />
+    </Cartao>
+  </section>
+
+  <section>
+    <Cartao id="cartao-camera" titulo={t("ajustes.camera")} bind:aberto={cameraAberta}>
+      {#if cameraAberta}<DiagnosticoDaCamera />{/if}
     </Cartao>
   </section>
 
