@@ -181,10 +181,8 @@
 
 <dialog bind:this={caixa} class="tela-cheia" class:bloqueios aria-label={t("tela_video.aria")} oncancel={cancelarEvento} onclose={aoFechar} oncontextmenu={(e) => bloqueios && e.preventDefault()}>
   {#if plano && efeitos}
-    <!-- A câmera abre com a qualidade do plano; se a reavaliação do enquadrar a baixar, a prévia reabre (depois do Começar o plano não muda mais). -->
-    {#key `${plano.qualidade.altura}p${plano.qualidade.fps}`}
-      <Previa {camera} qualidade={plano.qualidade} ocupado={!enquadrar} semImagem={efeitos.semImagemNaCorrida && fase === "correndo"} bind:fluxo bind:pronta={previaPronta} />
-    {/key}
+    <!-- A câmera abre com a qualidade do plano; se a reavaliação do enquadrar a baixar, a <Previa> reabre a câmera (depois do Começar o plano não muda mais). -->
+    <Previa {camera} qualidade={plano.qualidade} ocupado={!enquadrar} semImagem={efeitos.semImagemNaCorrida && fase === "correndo"} bind:fluxo bind:pronta={previaPronta} />
   {/if}
   <p class="so-leitor" role="status">{anuncio}</p>
   <!-- A faixa de energia (some em 6 s ou ao toque): "a gravação foi adaptada" e o motivo, ou, com a adaptação desligada, o aviso antigo. -->

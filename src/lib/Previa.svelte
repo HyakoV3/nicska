@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onDestroy, onMount } from "svelte";
+  import { onDestroy, onMount, untrack } from "svelte";
   import { i18n } from "./i18n/index.svelte";
   import { chaveDaPrevia } from "./video/avisos";
   import type { MotivoSemVideo } from "./video/fabricasDeVideo";
@@ -36,7 +36,9 @@
   async function ligar() {
     ligando = true;
     motivo = null;
-    motivo = await previa.ligar(camera, qualidade);
+    const m = await previa.ligar(camera, qualidade);
+    if (destruida) return; // fechou enquanto a câmera abria: nada de escrever `fluxo` no pai
+    motivo = m;
     recuouPara = previa.recuouPara;
     ligando = false;
     fluxo = previa.fluxo;
@@ -48,6 +50,17 @@
     recuouPara = null;
   }
   onMount(() => void ligar());
+  // A qualidade baixou no enquadrar (A2, a reavaliação do térmico): reabre a câmera NESTA instância, só se ela está ligada, livre e não está abrindo. Desligada
+  // (60 s parada, C14) fica desligada; abrindo, termina com a qualidade de antes.
+  let aberta = untrack(() => `${qualidade.altura}p${qualidade.fps}`);
+  $effect(() => {
+    const chave = `${qualidade.altura}p${qualidade.fps}`;
+    if (chave === aberta) return;
+    aberta = chave;
+    if (!untrack(() => !!fluxo && !ligando && !ocupado)) return;
+    desligar();
+    void ligar();
+  });
   // A espera pela câmera conta desde que a prévia apareceu; enquanto ela ainda abre (a permissão na tela, câmera fria), `pronta` fica falso mesmo depois (A1).
   let esperaVencida = $state(false);
   $effect(() => {
@@ -55,7 +68,11 @@
     return () => clearTimeout(relogio);
   });
   $effect(() => void (pronta = standbyPodeComecar({ temImagem: !!fluxo, ligando, esperaVencida })));
-  onDestroy(desligar);
+  let destruida = false;
+  onDestroy(() => {
+    destruida = true;
+    desligar();
+  });
 
   const situacao = (paradaHaMs: number) => ({ modoVideo: true, abaAtiva: true, visivel, ocupado, paradaHaMs });
   $effect(() => {

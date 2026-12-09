@@ -95,6 +95,15 @@ describe("abrirAdaptacao", () => {
     expect(vi.getTimerCount()).toBe(0);
     a.fechar();
   });
+  it("uma falha inesperada na leitura decide sem adaptar (a câmera só abre com um plano)", async () => {
+    const planos: PlanoDeAdaptacao[] = [];
+    const deps: DepsDaAdaptacao = { bateria: async () => null, energia: () => { throw new Error("ponte quebrada"); } };
+    const fechar = abrirAdaptacao({ adaptar: true, qualidade: QUATRO_K }, { aoDecidir: (p) => planos.push(p), aoAvisar: () => {}, enquadrando: () => true, deps });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(planos).toEqual([{ motivos: [], leve: false, previaSemImagem: false, qualidade: QUATRO_K }]);
+    expect(qualidadeDaSessao(QUATRO_K)).toEqual(QUATRO_K);
+    fechar();
+  });
   it("fechada antes de decidir: não decide, não avisa e não deixa relógio", async () => {
     const a = montar({ demora: true });
     a.fechar();

@@ -93,6 +93,7 @@ class AdaptacaoDaTela {
 /** Começa a adaptação desta tela cheia; devolve como encerrar (ao fechar: solta os relógios e a qualidade da sessão). */
 export function abrirAdaptacao(base: Base, g: GanchosDaAdaptacao): () => void {
   const a = new AdaptacaoDaTela(base, g);
-  void a.abrir();
+  // Uma falha inesperada não pode deixar a tela sem câmera (ela só abre com um plano): decide sem adaptar.
+  a.abrir().catch(() => g.aoDecidir(planoDeAdaptacao({ ...base, bateria: null, economia: null, termico: null })));
   return () => a.fechar();
 }
