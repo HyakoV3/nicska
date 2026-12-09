@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { Apito } from "../src/lib/apito";
+import { Apito, agoraDoApito } from "../src/lib/apito";
 
 // Caracterização (Q6): o grafo de áudio que o apito, o bipe e a voz montam, chamada a chamada e com os números exatos. Uma refatoração que mude a ordem,
 // um tempo, um ganho ou a curva do saturador quebra aqui (o som que sai do alto-falante é exatamente o que estas chamadas descrevem).
@@ -112,7 +112,7 @@ describe("caracterização do som do apito (não pode mudar uma chamada)", () =>
     expect(await apito.falar()).toBe(988);
     apito.cancelar();
     apito.fechar();
-    expect(apito.agora()).toBeNull();
+    expect(agoraDoApito(apito.estado)).toBeNull();
     expect(log).toMatchSnapshot();
   });
 });
