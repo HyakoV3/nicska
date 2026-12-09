@@ -1,0 +1,226 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`GravadorDeVideo, caracterização: ordem das chamadas > a faixa cai no meio: interrompe (parcial); o parar do fim só espera 1`] = `
+[
+  "formato",
+  "temCamera",
+  "abrirCamera",
+  "compor(cam1,mic)",
+  "gravador(video/webm;codecs=vp8,opus)",
+  "rec1.ondataavailable=f",
+  "rec1.onerror=f",
+  "cam1.addEventListener(ended)",
+  "rec1.start(1000)",
+  "loja.iniciarVideo(t1,video/webm;codecs=vp8,opus,250)",
+  "rec1.onstop=f",
+  "rec1.stop",
+  "rec1.ondataavailable=null",
+  "rec1.onerror=null",
+  "rec1.onstop=null",
+  "cam1.stop",
+  "loja.gravarPedaco(t1,0,a)",
+  "loja.gravarPedaco(t1,1,fim)",
+  "loja.finalizarVideo(t1,true)",
+]
+`;
+
+exports[`GravadorDeVideo, caracterização: ordem das chamadas > cancelada enquanto a câmera abria 1`] = `
+[
+  "formato",
+  "temCamera",
+  "abrirCamera",
+  "tarde.stop",
+]
+`;
+
+exports[`GravadorDeVideo, caracterização: ordem das chamadas > confirmar: o zero e a limpeza vão à fila; o vídeo confirmado não é apagado depois 1`] = `
+[
+  "formato",
+  "temCamera",
+  "abrirCamera",
+  "compor(cam1,mic)",
+  "gravador(video/webm;codecs=vp8,opus)",
+  "rec1.ondataavailable=f",
+  "rec1.onerror=f",
+  "cam1.addEventListener(ended)",
+  "rec1.start(1000)",
+  "loja.iniciarVideo(t1,video/webm;codecs=vp8,opus,250)",
+  "rec1.onstop=f",
+  "rec1.stop",
+  "rec1.ondataavailable=null",
+  "rec1.onerror=null",
+  "rec1.onstop=null",
+  "cam1.stop",
+  "loja.gravarPedaco(t1,0,fim)",
+  "loja.finalizarVideo(t1,false)",
+  "loja.definirZeroDoVideo(t1,1234)",
+  "loja.limparVideos(100,7,[t1])",
+  "loja.limparVideos(100,null,[t1])",
+]
+`;
+
+exports[`GravadorDeVideo, caracterização: ordem das chamadas > câmera própria: iniciar, pedaços (o vazio some), parar 1`] = `
+[
+  "formato",
+  "temCamera",
+  "abrirCamera",
+  "compor(cam1,mic)",
+  "gravador(video/webm;codecs=vp8,opus)",
+  "rec1.ondataavailable=f",
+  "rec1.onerror=f",
+  "cam1.addEventListener(ended)",
+  "rec1.start(1000)",
+  "loja.iniciarVideo(t1,video/webm;codecs=vp8,opus,250)",
+  "rec1.onstop=f",
+  "rec1.stop",
+  "rec1.ondataavailable=null",
+  "rec1.onerror=null",
+  "rec1.onstop=null",
+  "cam1.stop",
+  "loja.gravarPedaco(t1,0,a)",
+  "loja.gravarPedaco(t1,1,b)",
+  "loja.gravarPedaco(t1,2,fim)",
+  "loja.finalizarVideo(t1,false)",
+]
+`;
+
+exports[`GravadorDeVideo, caracterização: ordem das chamadas > câmera que não responde: desiste no limite e solta a que chegar; a que chega antes limpa o relógio 1`] = `
+[
+  "formato",
+  "temCamera",
+  "abrirCamera",
+  "tarde.stop",
+  "formato",
+  "temCamera",
+  "abrirCamera",
+  "compor(cam1,mic)",
+  "gravador(video/webm;codecs=vp8,opus)",
+  "rec1.ondataavailable=f",
+  "rec1.onerror=f",
+  "cam1.addEventListener(ended)",
+  "rec1.start(1000)",
+  "loja.iniciarVideo(t1,video/webm;codecs=vp8,opus,250)",
+]
+`;
+
+exports[`GravadorDeVideo, caracterização: ordem das chamadas > escrita de pedaço que falha: o vídeo para como parcial 1`] = `
+[
+  "formato",
+  "temCamera",
+  "abrirCamera",
+  "compor(cam1,mic)",
+  "gravador(video/webm;codecs=vp8,opus)",
+  "rec1.ondataavailable=f",
+  "rec1.onerror=f",
+  "cam1.addEventListener(ended)",
+  "rec1.start(1000)",
+  "loja.iniciarVideo(t1,video/webm;codecs=vp8,opus,250)",
+  "loja.gravarPedaco(t1,0,a)",
+  "rec1.onstop=f",
+  "rec1.stop",
+  "rec1.ondataavailable=null",
+  "rec1.onerror=null",
+  "rec1.onstop=null",
+  "cam1.stop",
+  "loja.gravarPedaco(t1,1,fim)",
+  "loja.finalizarVideo(t1,true)",
+]
+`;
+
+exports[`GravadorDeVideo, caracterização: ordem das chamadas > falhas antes de gravar: sem formato, sem câmera, gravador que não abre 1`] = `
+[
+  "formato",
+  "formato",
+  "temCamera",
+  "formato",
+  "temCamera",
+  "abrirCamera",
+  "compor(cam1,mic)",
+  "gravador(video/webm;codecs=vp8,opus)",
+  "cam1.stop",
+  "formato",
+  "compor(prev,mic)",
+  "gravador(video/webm;codecs=vp8,opus)",
+]
+`;
+
+exports[`GravadorDeVideo, caracterização: ordem das chamadas > iniciarVideo que falha: interrompe 1`] = `
+[
+  "formato",
+  "temCamera",
+  "abrirCamera",
+  "compor(cam1,mic)",
+  "gravador(video/webm;codecs=vp8,opus)",
+  "rec1.ondataavailable=f",
+  "rec1.onerror=f",
+  "cam1.addEventListener(ended)",
+  "rec1.start(1000)",
+  "loja.iniciarVideo(t1,video/webm;codecs=vp8,opus,250)",
+  "rec1.onstop=f",
+  "rec1.stop",
+  "rec1.ondataavailable=null",
+  "rec1.onerror=null",
+  "rec1.onstop=null",
+  "cam1.stop",
+  "loja.gravarPedaco(t1,0,fim)",
+  "loja.finalizarVideo(t1,true)",
+]
+`;
+
+exports[`GravadorDeVideo, caracterização: ordem das chamadas > o gravador acusa erro: interrompe; um segundo erro não faz nada 1`] = `
+[
+  "formato",
+  "temCamera",
+  "abrirCamera",
+  "compor(cam1,mic)",
+  "gravador(video/webm;codecs=vp8,opus)",
+  "rec1.ondataavailable=f",
+  "rec1.onerror=f",
+  "cam1.addEventListener(ended)",
+  "rec1.start(1000)",
+  "loja.iniciarVideo(t1,video/webm;codecs=vp8,opus,250)",
+  "rec1.onstop=f",
+  "rec1.stop",
+  "rec1.ondataavailable=null",
+  "rec1.onerror=null",
+  "rec1.onstop=null",
+  "cam1.stop",
+  "loja.gravarPedaco(t1,0,fim)",
+  "loja.finalizarVideo(t1,true)",
+]
+`;
+
+exports[`GravadorDeVideo, caracterização: ordem das chamadas > prévia emprestada: não abre câmera nem para a faixa; nova tentativa apaga a anterior não salva 1`] = `
+[
+  "formato",
+  "compor(prev,mic)",
+  "gravador(video/webm;codecs=vp8,opus)",
+  "rec1.ondataavailable=f",
+  "rec1.onerror=f",
+  "prev.addEventListener(ended)",
+  "rec1.start(1000)",
+  "loja.iniciarVideo(t1,video/webm;codecs=vp8,opus,250)",
+  "rec1.onstop=f",
+  "rec1.stop",
+  "rec1.ondataavailable=null",
+  "rec1.onerror=null",
+  "rec1.onstop=null",
+  "loja.gravarPedaco(t1,0,a)",
+  "loja.gravarPedaco(t1,1,fim)",
+  "loja.finalizarVideo(t1,false)",
+  "formato",
+  "compor(prev,mic)",
+  "gravador(video/webm;codecs=vp8,opus)",
+  "rec2.ondataavailable=f",
+  "rec2.onerror=f",
+  "prev.addEventListener(ended)",
+  "rec2.start(1000)",
+  "loja.apagarVideo(t1)",
+  "rec2.ondataavailable=null",
+  "rec2.onerror=null",
+  "rec2.onstop=null",
+  "rec2.stop",
+  "loja.iniciarVideo(t2,video/webm;codecs=vp8,opus,250)",
+  "loja.apagarVideo(t2)",
+]
+`;
