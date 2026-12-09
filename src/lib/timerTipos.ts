@@ -67,7 +67,7 @@ export interface EscutaLike {
 }
 
 /** O que a tentativa no modo vídeo pede: a câmera e a qualidade (quem chama lê de Ajustes; o Timer não lê preferências) e, se ligada, o fluxo da prévia. */
-export type OpcoesDeVideo = Pick<PedidoDeVideo, "camera" | "qualidade" | "fluxoDaCamera">;
+export type OpcoesDeVideo = Pick<PedidoDeVideo, "camera" | "qualidade" | "fluxoDaPrevia">;
 
 /** O vídeo da tentativa (o `GravadorDeVideo`, ou um falso). Nunca lança: falhas viram "só áudio". */
 export interface VideoLike {

@@ -2,6 +2,9 @@
 // por vez, e o vídeo "pendente" (guardado, mas da tentativa ainda não salva), que é apagado se ela for cancelada, descartada ou substituída por outra.
 import type { ArmazenamentoDeVideos } from "../armazenamento/videos";
 import type { LimitesDeVideo } from "./politica";
+import { Faxina } from "./filaDoBanco";
+
+export { ESPERA_DA_FAXINA_MS } from "./filaDoBanco";
 
 /** As operações do banco que o vídeo usa (o `armazenamento` do app, ou um falso). Guardar o zero é opcional (um falso pode não ter). */
 export type LojaDeVideos = Pick<ArmazenamentoDeVideos, "iniciarVideo" | "gravarPedaco" | "finalizarVideo" | "apagarVideo" | "limparVideos"> &
@@ -14,67 +17,64 @@ export type PedacoDoVideo = { id: string; n: number; dados: Blob };
 /** A confirmação de uma tentativa salva: a retenção de Ajustes e, se veio da Revisão, o zero no áudio (ms). */
 export type Confirmacao = { limites: LimitesDeVideo; zeroNoAudioMs: number | null };
 
-/** As escritas no banco, em ordem: uma só começa quando a anterior acabou. */
-class FilaDeEscritas {
-  private fila: Promise<void> = Promise.resolve();
-
-  /** Termina quando as escritas enfileiradas até agora terminarem (nunca falha). */
-  get ultima(): Promise<void> {
-    return this.fila;
-  }
-
-  /** Põe `passo` no fim da fila; a promessa devolvida falha se ele falhar, mas a fila segue para o próximo. */
-  enfileirar(passo: () => Promise<unknown>): Promise<void> {
-    const feito = this.fila.then(passo).then(() => {});
-    this.fila = feito.catch((e) => console.warn("video: a escrita no banco falhou", e));
-    return feito;
-  }
-}
-
 const ignorar = () => {};
 
 export class GuardaDoVideo {
   /** O vídeo guardado cuja tentativa ainda não foi salva: é apagado se ela for cancelada, descartada ou substituída por outra. */
   private pendente: string | null = null;
-  private readonly fila = new FilaDeEscritas();
+  private readonly faxina: Faxina;
 
-  constructor(private readonly loja: LojaDeVideos) {}
+  constructor(
+    private readonly loja: LojaDeVideos,
+    esperaDaFaxinaMs?: number,
+  ) {
+    this.faxina = new Faxina(esperaDaFaxinaMs);
+  }
 
   /** Termina quando as escritas enfileiradas até agora terminarem (nunca falha). */
   get escritas(): Promise<void> {
-    return this.fila.ultima;
+    return this.faxina.fila.ultima;
   }
 
-  /** Um vídeo novo começou: fica pendente e o registro dele vai à fila (antes de qualquer pedaço). A promessa falha se a escrita falhar. */
+  /** Um vídeo novo começou: fica pendente, a faxina espera ele acabar e o registro dele vai à fila (antes de qualquer pedaço). A promessa falha se a escrita falhar. */
   comecar(v: VideoNovo): Promise<void> {
     this.pendente = v.id;
-    return this.fila.enfileirar(() => this.loja.iniciarVideo(v.id, v.tipo, v.atrasoMs));
+    this.faxina.comecou();
+    return this.faxina.fila.enfileirar(() => this.loja.iniciarVideo(v.id, v.tipo, v.atrasoMs));
   }
 
   /** Um pedaço vai à fila; a promessa falha se a escrita falhar (espaço cheio). */
   pedaco(p: PedacoDoVideo): Promise<void> {
-    return this.fila.enfileirar(() => this.loja.gravarPedaco(p.id, p.n, p.dados));
+    return this.faxina.fila.enfileirar(() => this.loja.gravarPedaco(p.id, p.n, p.dados));
   }
 
-  /** Marca o vídeo como terminado (inteiro ou parcial). Nunca falha. */
+  /** Marca o vídeo como terminado (inteiro ou parcial); a faxina guardada vai à fila depois disso. Nunca falha. */
   finalizar(id: string, parcial: boolean): Promise<void> {
-    return this.fila.enfileirar(() => this.loja.finalizarVideo(id, parcial)).catch(ignorar);
+    try {
+      return this.faxina.fila.enfileirar(() => this.loja.finalizarVideo(id, parcial)).catch(ignorar);
+    } finally {
+      this.faxina.acabou(true); // depois do finalizar entrar na fila
+    }
   }
 
-  /** Apaga o vídeo pendente (se há), na fila. Devolve a fila inteira. */
+  /** O vídeo foi solto sem finalizar (cancelado): o pendente (se há) é apagado pela faxina, em prioridade baixa. Termina quando ele for apagado. */
   descartar(): Promise<void> {
     const id = this.pendente;
     this.pendente = null;
-    if (id) void this.fila.enfileirar(() => this.loja.apagarVideo(id)).catch(ignorar);
-    return this.fila.ultima;
+    this.faxina.acabou(false);
+    return id ? this.faxina.adiar(() => this.loja.apagarVideo(id)) : this.faxina.fila.ultima;
   }
 
-  /** A tentativa `id` foi salva: o vídeo dela deixa de ser pendente, ganha o zero (se veio) e a retenção apaga o que passou do prazo ou do espaço (nunca ele). Nunca falha. */
+  /**
+   * A tentativa `id` foi salva: o vídeo dela deixa de ser pendente e ganha o zero (se veio), já; a retenção apaga o que passou do prazo ou do espaço (nunca ele,
+   * nem o vídeo pendente de quando ela rodar) pela faxina, depois. Termina quando o zero estiver guardado (não espera a faxina). Nunca falha.
+   */
   confirmar(id: string, c: Confirmacao): Promise<void> {
     if (this.pendente === id) this.pendente = null;
     const definir = this.loja.definirZeroDoVideo?.bind(this.loja);
     const zero = c.zeroNoAudioMs;
-    if (definir && zero !== null) void this.fila.enfileirar(() => definir(id, zero)).catch(ignorar);
-    return this.fila.enfileirar(() => this.loja.limparVideos(c.limites, [id])).catch(ignorar);
+    if (definir && zero !== null) void this.faxina.fila.enfileirar(() => definir(id, zero)).catch(ignorar);
+    void this.faxina.adiar(() => this.loja.limparVideos(c.limites, this.pendente ? [id, this.pendente] : [id]));
+    return this.faxina.fila.ultima;
   }
 }

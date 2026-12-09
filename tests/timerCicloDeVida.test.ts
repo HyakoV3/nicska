@@ -39,10 +39,10 @@ describe("opcoesDeVideoDoApp", () => {
     expect(opcoesDeVideoDoApp()).toEqual({ camera: "frontal", qualidade: { altura: 720, fps: 60 } });
   });
   it("com a prévia ligada, o fluxo dela vai junto (o gravador não abre a câmera de novo); no modo só áudio, nunca", () => {
-    const previa = { previa: true } as unknown as MediaStream;
+    const previa = () => ({ previa: true }) as unknown as MediaStream;
     mem["prefs.registro"] = JSON.stringify({ modo: "video", camera: "traseira" });
-    expect(opcoesDeVideoDoApp(previa)).toMatchObject({ camera: "traseira", fluxoDaCamera: previa });
-    expect(opcoesDeVideoDoApp(null)).not.toHaveProperty("fluxoDaCamera");
+    expect(opcoesDeVideoDoApp(previa)).toMatchObject({ camera: "traseira", fluxoDaPrevia: previa });
+    expect(opcoesDeVideoDoApp()).not.toHaveProperty("fluxoDaPrevia");
     mem["prefs.registro"] = JSON.stringify({ modo: "audio", camera: "traseira" });
     expect(opcoesDeVideoDoApp(previa)).toBeNull();
   });

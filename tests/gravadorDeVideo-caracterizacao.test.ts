@@ -131,7 +131,7 @@ function montar(c: Cenario = {}) {
     },
     agora: () => 1250,
   } as unknown as FabricasDeVideo;
-  const v = new GravadorDeVideo(lojaQueAnota(c.falhar), fabricas);
+  const v = new GravadorDeVideo(lojaQueAnota(c.falhar), fabricas, 0);
   const microfone = new Fluxo([new Faixa("mic", "audio")]);
   const pedido: PedidoDeVideo = { id: "t1", audio: microfone as unknown as MediaStream, camera: "traseira", qualidade: qualidadePadrao(), inicioDoAudioMs: 1000 };
   return { v, gravadores, cameras, pedido };
@@ -159,10 +159,10 @@ describe("GravadorDeVideo, caracterização: ordem das chamadas", () => {
   it("prévia emprestada: não abre câmera nem para a faixa; nova tentativa apaga a anterior não salva", async () => {
     const { v, gravadores, pedido } = montar();
     const f = previa();
-    await v.iniciar({ ...pedido, fluxoDaCamera: f });
+    await v.iniciar({ ...pedido, fluxoDaPrevia: () => f });
     gravadores[0].pedaco("a");
     await v.parar();
-    await v.iniciar({ ...pedido, id: "t2", fluxoDaCamera: f });
+    await v.iniciar({ ...pedido, id: "t2", fluxoDaPrevia: () => f });
     await v.cancelar();
     await assentar();
     expect(diario).toMatchSnapshot();
@@ -203,13 +203,15 @@ describe("GravadorDeVideo, caracterização: ordem das chamadas", () => {
     expect(diario).toMatchSnapshot();
   });
 
-  it("confirmar: o zero e a limpeza vão à fila; o vídeo confirmado não é apagado depois", async () => {
+  it("confirmar: o zero vai à fila já, a limpeza pela faxina; o vídeo confirmado não é apagado depois", async () => {
     const { v, pedido } = montar();
     await v.iniciar(pedido);
     await v.parar();
     await v.confirmar("t1", { bytes: 100, dias: 7 }, 1.2344);
     await v.confirmar("t1", { bytes: 100, dias: null });
     await v.cancelar();
+    await assentar(); // a retenção vai pela faxina (A6), depois de uma espera sem gravação
+    await assentar();
     expect(diario).toMatchSnapshot();
   });
 
@@ -229,7 +231,7 @@ describe("GravadorDeVideo, caracterização: ordem das chamadas", () => {
     expect(await montar({ temCamera: false }).v.iniciar(montar().pedido)).toBe("sem_camera");
     const r = montar({ gravadorFalha: true });
     expect(await r.v.iniciar(r.pedido)).toBe("falhou");
-    expect(await r.v.iniciar({ ...r.pedido, fluxoDaCamera: previa() })).toBe("falhou");
+    expect(await r.v.iniciar({ ...r.pedido, fluxoDaPrevia: () => previa() })).toBe("falhou");
     expect(diario).toMatchSnapshot();
   });
 

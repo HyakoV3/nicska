@@ -10,14 +10,14 @@ export const LIMITE_DA_CAMERA_MS = 10_000;
 
 /** A câmera escolhida e a qualidade que ela entrega (o bitrate segue ela: um 4K que veio em 1080p grava com o bitrate do 1080p). */
 export type CameraEscolhida = { camera: CameraDaGravacao; qualidade: Qualidade };
-/** O que se pediu: a câmera, a qualidade e, se ligada, o fluxo da prévia. */
-export type PedidoDeCamera = { camera: Camera; qualidade: Qualidade; fluxoDaCamera?: MediaStream | null };
+/** O que se pediu: a câmera, a qualidade e, se ligada, quem lê o fluxo da prévia (lido agora, não quando o Standby foi pedido: A1). */
+export type PedidoDeCamera = { camera: Camera; qualidade: Qualidade; fluxoDaPrevia?: () => MediaStream | null };
 /** O pedido, mais quem diz se a tentativa ainda é a atual (uma câmera que chega depois de cancelada é solta). */
 export type AberturaDaCamera = PedidoDeCamera & { vigente: () => boolean };
 
 /** A câmera da prévia, emprestada, se ela ainda tem imagem viva; senão nulo (aí o gravador abre a câmera ele mesmo). */
 export function cameraDaPrevia(p: PedidoDeCamera): CameraEscolhida | null {
-  const fluxo = cameraViva(p.fluxoDaCamera);
+  const fluxo = cameraViva(p.fluxoDaPrevia?.());
   if (!fluxo) return null;
   const camera = { fluxo, emprestada: true };
   return { camera, qualidade: qualidadeEntregue(p.qualidade, ladoMenorDoFluxo(fluxo)) };

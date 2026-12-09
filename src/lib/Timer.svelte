@@ -137,7 +137,7 @@
   });
 
   function iniciar() {
-    void timer?.iniciar($state.snapshot(prefs), opcoesDeVideoDoApp(fluxoDaPrevia));
+    void timer?.iniciar($state.snapshot(prefs), opcoesDeVideoDoApp(() => fluxoDaPrevia)); // lido quando o gravador abre o vídeo, não agora (A1)
   }
   /** O Standby (botão, batidas, Nova tentativa): no modo vídeo abre a tela cheia para enquadrar e a tentativa só começa no Começar; no só áudio, já. */
   function standby() {

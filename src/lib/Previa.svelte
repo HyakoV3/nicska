@@ -5,19 +5,21 @@
   import { chaveDaPrevia } from "./video/avisos";
   import type { MotivoSemVideo } from "./video/fabricasDeVideo";
   import type { Camera } from "./video/formato";
-  import { PREVIA_OCIOSA_MS, PreviaDaCamera, previaPodeFicar } from "./video/previa";
+  import { ESPERA_DA_CAMERA_MS, PREVIA_OCIOSA_MS, PreviaDaCamera, previaPodeFicar, standbyPodeComecar } from "./video/previa";
 
   // A câmera da tela cheia do modo vídeo (V2b): o <video> mudo com a imagem ao vivo ocupando o espaço todo (para enquadrar e, depois, por baixo do overlay
   // ao vivo), o "Ligar a câmera" quando ela está desligada e o motivo quando não abriu. Liga sozinha ao aparecer: é aqui (no enquadrar, antes do Standby)
   // que o Android pede a permissão da câmera. A regra de quando desligar é pura (`previaPodeFicar`): app oculto e 60 s parada no enquadrar. O fluxo sai por
   // `fluxo` (bindable) para o Standby emprestar ao gravador: o Android não abre a mesma câmera duas vezes.
-  let { camera, ocupado, semImagem = false, fluxo = $bindable(null) }: {
+  let { camera, ocupado, semImagem = false, fluxo = $bindable(null), pronta = $bindable(false) }: {
     camera: Camera;
     /** Começou (Standby ou gravação): a câmera fica, porque é a imagem que está sendo gravada. */
     ocupado: boolean;
     /** Experimental (Laboratório, L-02): solta a imagem do <video> sem tocar na câmera. NUNCA zerar `fluxo` nem chamar `desligar()` por isso: a faixa emprestada terminaria e o vídeo gravado pararia no meio. */
     semImagem?: boolean;
     fluxo?: MediaStream | null;
+    /** O Standby pode começar sozinho (`standbyPodeComecar`): com imagem, ou passada a espera com a câmera parada de abrir (A1). Só leitura para quem usa. */
+    pronta?: boolean;
   } = $props();
   const t = (c: Parameters<typeof i18n.t>[0], p?: Record<string, string | number>) => i18n.t(c, p);
 
@@ -45,6 +47,13 @@
     recuouPara = null;
   }
   onMount(() => void ligar());
+  // A espera pela câmera conta desde que a prévia apareceu; enquanto ela ainda abre (a permissão na tela, câmera fria), `pronta` fica falso mesmo depois (A1).
+  let esperaVencida = $state(false);
+  $effect(() => {
+    const relogio = setTimeout(() => (esperaVencida = true), ESPERA_DA_CAMERA_MS);
+    return () => clearTimeout(relogio);
+  });
+  $effect(() => void (pronta = standbyPodeComecar({ temImagem: !!fluxo, ligando, esperaVencida })));
   onDestroy(desligar);
 
   const situacao = (paradaHaMs: number) => ({ modoVideo: true, abaAtiva: true, visivel, ocupado, paradaHaMs });

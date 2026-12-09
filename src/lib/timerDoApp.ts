@@ -85,14 +85,15 @@ export function criarTimerDoApp({ escuta, apito, video, aoProteger }: PecasDoTim
 
 /**
  * O modo de registro escolhido (Ajustes → Registro): as opções do vídeo para o `Timer.iniciar`, ou nulo no modo só áudio. Lido a cada Standby.
- * `fluxoDaCamera`: a câmera da tela cheia, que o gravador usa em vez de abrir a câmera de novo (o Android não abre a mesma câmera duas vezes).
+ * `fluxoDaPrevia`: lê a câmera da tela cheia, que o gravador usa em vez de abrir a câmera de novo (o Android não abre a mesma câmera duas vezes). É um
+ * leitor, não o fluxo: o gravador o lê quando abre o vídeo, depois do microfone, e a prévia pode ficar pronta nesse meio tempo (A1).
  */
-export function opcoesDeVideoDoApp(fluxoDaCamera?: MediaStream | null): OpcoesDeVideo | null {
+export function opcoesDeVideoDoApp(fluxoDaPrevia?: () => MediaStream | null): OpcoesDeVideo | null {
   const r = lerRegistro();
   if (r.modo !== "video") return null;
   if (!lerLaboratorio().gravarVideo) return null; // laboratório: a câmera e a prévia abrem, mas o vídeo não é gravado (a tentativa salva normalmente, sem vídeo)
   const opcoes: OpcoesDeVideo = { camera: r.camera, qualidade: lerQualidade() };
-  if (fluxoDaCamera) opcoes.fluxoDaCamera = fluxoDaCamera;
+  if (fluxoDaPrevia) opcoes.fluxoDaPrevia = fluxoDaPrevia;
   return opcoes;
 }
 

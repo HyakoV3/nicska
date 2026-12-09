@@ -16,6 +16,9 @@ class Faixa {
   addEventListener(n: string, f: () => void) {
     (this.ouvintes[n] ??= []).push(f);
   }
+  removeEventListener(n: string, f: () => void) {
+    this.ouvintes[n] = (this.ouvintes[n] ?? []).filter((g) => g !== f);
+  }
   emitir(n: string) {
     this.ouvintes[n]?.forEach((f) => f());
   }
@@ -83,7 +86,7 @@ function montar(c: Cenario = {}, loja?: LojaDeVideos) {
     }),
   } as unknown as FabricasDeVideo;
   const banco = new Armazenamento(() => new IDBFactory());
-  const v = new GravadorDeVideo(loja ?? banco, fabricas);
+  const v = new GravadorDeVideo(loja ?? banco, fabricas, 0);
   const microfone = new Fluxo([new Faixa("audio")]);
   const pedido: PedidoDeVideo = { id: "t1", audio: microfone as unknown as MediaStream, camera: "traseira", qualidade: qualidadePadrao() };
   return { v, banco, cameras, gravadores, abrirCamera, fabricas, microfone, pedido };
@@ -264,7 +267,7 @@ describe("GravadorDeVideo: ciclo de vida", () => {
     await v.parar();
     await v.iniciar({ ...pedido, id: "t2" });
     await v.parar();
-    expect(await banco.metaDoVideo("t1")).toBeNull();
+    await vi.waitFor(async () => expect(await banco.metaDoVideo("t1")).toBeNull()); // apagado pela faxina, depois do fim do t2 (A6)
     await v.confirmar("t2", { bytes: 1024 * 1024 * 1024, dias: 30 });
     await v.cancelar();
     expect(await banco.metaDoVideo("t2")).not.toBeNull();
@@ -276,9 +279,10 @@ describe("GravadorDeVideo: ciclo de vida", () => {
     await v.parar();
     const limites = { bytes: 100, dias: 7 };
     await expect(v.confirmar("t1", limites)).resolves.toBeUndefined();
-    expect(limpar).toHaveBeenCalledWith(limites, ["t1"]);
+    await vi.waitFor(() => expect(limpar).toHaveBeenCalledWith(limites, ["t1"])); // a retenção vai pela faxina, depois (A6)
     await v.confirmar("t1", { bytes: 1, dias: null });
-    expect(limpar).toHaveBeenCalledTimes(2); // a segunda limpeza rodou: a fila seguiu depois da falha
+    await vi.waitFor(() => expect(limpar).toHaveBeenCalledTimes(2)); // a segunda limpeza rodou: a fila seguiu depois da falha
+    await v.parar();
     expect(await banco.metaDoVideo("t1")).not.toBeNull(); // e o vídeo recém-confirmado ficou, mesmo maior que o espaço
   });
 });
@@ -287,19 +291,19 @@ describe("GravadorDeVideo: V1c (prévia emprestada e alinhamento com o áudio)",
   it("com a prévia ligada, grava o fluxo DELA sem abrir outra câmera e não o para ao fim (a prévia segue)", async () => {
     const { v, abrirCamera, gravadores, pedido } = montar();
     const previa = new Fluxo([new Faixa("video")]);
-    expect(await v.iniciar({ ...pedido, fluxoDaCamera: previa as unknown as MediaStream })).toBeNull();
+    expect(await v.iniciar({ ...pedido, fluxoDaPrevia: () => previa as unknown as MediaStream })).toBeNull();
     expect(abrirCamera).not.toHaveBeenCalled();
     expect(gravadores[0].fluxo.getVideoTracks()[0]).toBe(previa.faixas[0]);
     await v.parar();
     expect(previa.faixas[0].parada).toBe(false);
-    await v.iniciar({ ...pedido, id: "t2", fluxoDaCamera: previa as unknown as MediaStream });
+    await v.iniciar({ ...pedido, id: "t2", fluxoDaPrevia: () => previa as unknown as MediaStream });
     await v.cancelar();
     expect(previa.faixas[0].parada).toBe(false);
   });
   it("prévia com a faixa já encerrada: abre a câmera ele mesmo, como sem prévia", async () => {
     const { v, abrirCamera, pedido } = montar();
     const morta = Object.assign(new Faixa("video"), { readyState: "ended" });
-    expect(await v.iniciar({ ...pedido, fluxoDaCamera: new Fluxo([morta]) as unknown as MediaStream })).toBeNull();
+    expect(await v.iniciar({ ...pedido, fluxoDaPrevia: () => new Fluxo([morta]) as unknown as MediaStream })).toBeNull();
     expect(abrirCamera).toHaveBeenCalledTimes(1);
   });
   it("guarda quanto depois do áudio o vídeo começou, no mesmo relógio", async () => {

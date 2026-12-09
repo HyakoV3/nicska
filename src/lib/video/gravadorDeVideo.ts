@@ -19,9 +19,10 @@ export { LIMITE_DA_CAMERA_MS } from "./cameraDaGravacao";
 
 /**
  * O que gravar: `id` da tentativa, o fluxo do microfone (a faixa de áudio vai junto no vídeo; nulo = vídeo mudo), a câmera e a qualidade escolhidas.
- * `inicioDoAudioMs`: quando a gravação do áudio começou (`performance.now()`), para medir o atraso do vídeo; `fluxoDaCamera`: a câmera já aberta pela prévia.
+ * `inicioDoAudioMs`: quando a gravação do áudio começou (`performance.now()`), para medir o atraso do vídeo; `fluxoDaPrevia`: lê a câmera já aberta pela prévia,
+ * NA HORA de abrir o vídeo (depois do microfone): a prévia pode ficar pronta nesse meio tempo (A1).
  */
-export type PedidoDeVideo = { id: string; audio: MediaStream | null; camera: Camera; qualidade: Qualidade; inicioDoAudioMs?: number; fluxoDaCamera?: MediaStream | null };
+export type PedidoDeVideo = { id: string; audio: MediaStream | null; camera: Camera; qualidade: Qualidade; inicioDoAudioMs?: number; fluxoDaPrevia?: () => MediaStream | null };
 
 export class GravadorDeVideo {
   private gravacao: GravacaoDeVideo | null = null;
@@ -34,8 +35,10 @@ export class GravadorDeVideo {
   constructor(
     loja: LojaDeVideos,
     private readonly fabricas: FabricasDeVideo = fabricasDeVideoDoNavegador,
+    /** Quanto a faxina (apagar o descartado, a retenção) espera sem vídeo gravando (A6); os testes passam 0. */
+    esperaDaFaxinaMs?: number,
   ) {
-    this.guarda = new GuardaDoVideo(loja);
+    this.guarda = new GuardaDoVideo(loja, esperaDaFaxinaMs);
   }
 
   get gravando(): boolean {
