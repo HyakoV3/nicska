@@ -36,28 +36,32 @@ export function paletaDoTema(ler: (nome: string) => string): Paleta {
   return paleta;
 }
 
+type Familias = Pick<Recursos, "familia" | "familiaDisplay">;
+/** Quem pinta: o contexto 2D e os recursos da exportação. */
+export type Pintor = { ctx: Contexto; recursos: Recursos };
+type Retangulo = Pick<CaixaDesenhada, "x" | "y" | "w" | "h" | "raio">;
+
 /** A fonte CSS de uma peça ("700 42.5px system-ui, sans-serif"). */
-export const fonteCss = (f: Fonte, r: Pick<Recursos, "familia" | "familiaDisplay">): string => `${f.peso} ${f.px.toFixed(1)}px ${f.display ? r.familiaDisplay : r.familia}`;
+export const fonteCss = (f: Fonte, r: Familias): string => `${f.peso} ${f.px.toFixed(1)}px ${f.display ? r.familiaDisplay : r.familia}`;
 
 /** Um medidor de texto pelo `measureText` do contexto, com cache (o layout mede os mesmos textos a cada quadro). */
-export function medidorDe(ctx: Contexto, r: Pick<Recursos, "familia" | "familiaDisplay">): Medir {
+export function medidorDe(ctx: Contexto, familias: Familias): Medir {
   const cache = new Map<string, number>();
-  return (texto, fonte) => {
-    const css = fonteCss(fonte, r);
-    const chave = `${css}|${texto}`;
-    let w = cache.get(chave);
-    if (w === undefined) {
-      ctx.font = css;
-      w = ctx.measureText(texto).width;
-      if (cache.size > 2000) cache.clear(); // o cronômetro muda a cada quadro: sem limite o cache só cresceria
-      cache.set(chave, w);
-    }
+  const medirEGuardar = (css: string, texto: string): number => {
+    ctx.font = css;
+    const w = ctx.measureText(texto).width;
+    if (cache.size > 2000) cache.clear(); // o cronômetro muda a cada quadro: sem limite o cache só cresceria
+    cache.set(`${css}|${texto}`, w);
     return w;
+  };
+  return (texto, fonte) => {
+    const css = fonteCss(fonte, familias);
+    return cache.get(`${css}|${texto}`) ?? medirEGuardar(css, texto);
   };
 }
 
 /** Um retângulo de cantos redondos; `roundRect` quando o aparelho tem, senão quatro arcos. */
-function caminhoRedondo(ctx: Contexto, c: Pick<CaixaDesenhada, "x" | "y" | "w" | "h" | "raio">): void {
+function caminhoRedondo(ctx: Contexto, c: Retangulo): void {
   ctx.beginPath();
   const r = Math.min(c.raio, c.w / 2, c.h / 2);
   if (typeof ctx.roundRect === "function") return void ctx.roundRect(c.x, c.y, c.w, c.h, r);
@@ -69,66 +73,76 @@ function caminhoRedondo(ctx: Contexto, c: Pick<CaixaDesenhada, "x" | "y" | "w" |
   ctx.closePath();
 }
 
-function pintarCaixa(ctx: Contexto, c: CaixaDesenhada, r: Recursos): void {
+/** O preenchimento da caixa (só se tem alfa) e a borda (só se tem). */
+function pintarCaixa({ ctx, recursos }: Pintor, c: CaixaDesenhada): void {
   caminhoRedondo(ctx, c);
   if (c.alfa > 0) {
     ctx.globalAlpha = c.opacidade * c.alfa;
-    ctx.fillStyle = r.paleta[c.cor];
+    ctx.fillStyle = recursos.paleta[c.cor];
     ctx.fill();
   }
   if (!c.borda) return;
   ctx.globalAlpha = c.opacidade;
-  ctx.strokeStyle = r.paleta[c.borda.cor];
+  ctx.strokeStyle = recursos.paleta[c.borda.cor];
   ctx.lineWidth = c.borda.largura;
   ctx.stroke();
 }
 
-function pintarTexto(ctx: Contexto, t: TextoDesenhado, r: Recursos): void {
+function pintarTexto({ ctx, recursos }: Pintor, t: TextoDesenhado): void {
   ctx.globalAlpha = t.opacidade;
-  ctx.font = fonteCss(t.fonte, r);
-  ctx.fillStyle = r.paleta[t.cor];
+  ctx.font = fonteCss(t.fonte, recursos);
+  ctx.fillStyle = recursos.paleta[t.cor];
   ctx.textAlign = t.alinhar;
   ctx.textBaseline = "alphabetic";
   ctx.fillText(t.texto, t.x, t.y);
 }
 
-/** O círculo do avatar: a moldura de acento, e dentro a foto (cortada no círculo) ou as iniciais em cor de fundo sobre a cor do atirador. */
-function pintarAvatar(ctx: Contexto, a: AvatarDesenhado, r: Recursos): void {
-  ctx.globalAlpha = 1;
+/** O caminho de um círculo (quem chama preenche ou corta). */
+function circulo(ctx: Contexto, c: { cx: number; cy: number; r: number }): void {
   ctx.beginPath();
-  ctx.arc(a.cx, a.cy, a.r + a.borda, 0, Math.PI * 2);
-  ctx.fillStyle = r.paleta.acento;
+  ctx.arc(c.cx, c.cy, c.r, 0, Math.PI * 2);
+}
+
+/** Dentro do círculo (já cortado): a foto sobre o fundo, ou as iniciais em cor de fundo sobre a cor do atirador. */
+function pintarMioloDoAvatar(pintor: Pintor, a: AvatarDesenhado): void {
+  const { ctx, recursos } = pintor;
+  ctx.fillStyle = recursos.paleta[recursos.avatar ? "fundo" : a.corFundo];
+  ctx.fillRect(a.cx - a.r, a.cy - a.r, 2 * a.r, 2 * a.r);
+  if (recursos.avatar) return void ctx.drawImage(recursos.avatar, a.cx - a.r, a.cy - a.r, 2 * a.r, 2 * a.r);
+  pintarTexto(pintor, { tipo: "texto", parte: "avatar", x: a.cx, y: a.cy + a.fonte.px * 0.36, texto: a.iniciais, fonte: a.fonte, cor: "fundo", alinhar: "center", opacidade: 1 });
+}
+
+/** O círculo do avatar: a moldura de acento e, dentro, o miolo cortado no círculo. */
+function pintarAvatar(pintor: Pintor, a: AvatarDesenhado): void {
+  const { ctx, recursos } = pintor;
+  ctx.globalAlpha = 1;
+  circulo(ctx, { cx: a.cx, cy: a.cy, r: a.r + a.borda });
+  ctx.fillStyle = recursos.paleta.acento;
   ctx.fill();
   ctx.save();
-  ctx.beginPath();
-  ctx.arc(a.cx, a.cy, a.r, 0, Math.PI * 2);
+  circulo(ctx, a);
   ctx.clip();
-  ctx.fillStyle = r.paleta[r.avatar ? "fundo" : a.corFundo];
-  ctx.fillRect(a.cx - a.r, a.cy - a.r, 2 * a.r, 2 * a.r);
-  if (r.avatar) ctx.drawImage(r.avatar, a.cx - a.r, a.cy - a.r, 2 * a.r, 2 * a.r);
-  else pintarTexto(ctx, { tipo: "texto", parte: "avatar", x: a.cx, y: a.cy + a.fonte.px * 0.36, texto: a.iniciais, fonte: a.fonte, cor: "fundo", alinhar: "center", opacidade: 1 }, r);
+  pintarMioloDoAvatar(pintor, a);
   ctx.restore();
 }
 
 /** O ícone da marca, inteiro (sem cortar); sem a imagem, não pinta nada (a caixa e o nome continuam). */
-function pintarLogo(ctx: Contexto, l: LogoDesenhado, r: Recursos): void {
-  if (!r.logo) return;
+function pintarLogo({ ctx, recursos }: Pintor, l: LogoDesenhado): void {
+  if (!recursos.logo) return;
   ctx.globalAlpha = 1;
   // Sem esticar (como o `object-fit: contain` da tela): a imagem inteira, centrada na caixa da marca.
-  const { width, height } = r.logo as { width?: number; height?: number };
+  const { width, height } = recursos.logo as { width?: number; height?: number };
   const k = width && height ? Math.min(l.w / width, l.h / height) : 1;
   const w = width ? width * k : l.w;
   const h = height ? height * k : l.h;
-  ctx.drawImage(r.logo, l.x + (l.w - w) / 2, l.y + (l.h - h) / 2, w, h);
+  ctx.drawImage(recursos.logo, l.x + (l.w - w) / 2, l.y + (l.h - h) / 2, w, h);
 }
 
+/** Quem pinta cada tipo de peça. */
+const PINTURA_POR_TIPO: { [T in Primitiva["tipo"]]: (pintor: Pintor, peca: Extract<Primitiva, { tipo: T }>) => void } = { caixa: pintarCaixa, texto: pintarTexto, logo: pintarLogo, avatar: pintarAvatar };
+
 /** Pinta as peças na ordem (o de trás primeiro) e devolve o contexto como estava (opacidade 1). */
-export function pintarOverlay(ctx: Contexto, pecas: readonly Primitiva[], r: Recursos): void {
-  for (const q of pecas) {
-    if (q.tipo === "caixa") pintarCaixa(ctx, q, r);
-    else if (q.tipo === "texto") pintarTexto(ctx, q, r);
-    else if (q.tipo === "logo") pintarLogo(ctx, q, r);
-    else pintarAvatar(ctx, q, r);
-  }
-  ctx.globalAlpha = 1;
+export function pintarOverlay(pintor: Pintor, pecas: readonly Primitiva[]): void {
+  for (const q of pecas) PINTURA_POR_TIPO[q.tipo](pintor, q as never);
+  pintor.ctx.globalAlpha = 1;
 }

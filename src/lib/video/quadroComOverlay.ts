@@ -29,6 +29,6 @@ export function criarDesenhista(tela: Tela, d: DesenhoDoOverlay): (fonte: Canvas
     const { ctx, largura, altura } = tela;
     ctx.globalAlpha = 1;
     ctx.drawImage(fonte, 0, 0, largura, altura);
-    pintarOverlay(ctx, layoutDoOverlay({ largura, altura }, { estado: estadoDoOverlay(tempoS, dados), dados, opcoes }), recursos);
+    pintarOverlay({ ctx, recursos }, layoutDoOverlay({ largura, altura }, { estado: estadoDoOverlay(tempoS, dados), dados, opcoes }));
   };
 }
