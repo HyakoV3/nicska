@@ -74,7 +74,7 @@
 
 <Segmentos id="video-prazo" rotulo={t("video.prazo")} opcoes={PRAZOS_DE_VIDEO.map((d) => ({ valor: d, texto: rotuloDoPrazo(d) }))} bind:valor={limites.dias} aoMudar={salvar} />
 
-<p class="meta ocupado">{t("video.ocupado", { n: i18n.tn("plural.videos", ocupado.videos), espaco: formatarEspaco(ocupado.bytes, i18n.idioma) })}</p>
+<p class="meta ocupado">{t("video.ocupado", { n: i18n.tn("plural.videos", { n: ocupado.videos }), espaco: formatarEspaco(ocupado.bytes, i18n.idioma) })}</p>
 <button type="button" class="botao" onclick={apagarAgora}>{t("video.apagar_agora")}</button>
 {#if resultado}<p class="meta" role="status">{resultado}</p>{/if}
 <button type="button" class="botao" onclick={limparSoltos}>{t("video.soltos_limpar")}</button>

@@ -21,7 +21,7 @@ export function lerPercurso(x: unknown, i: number): Percurso {
   const onde = `percursos[${i}]`;
   if (!ehObjeto(x)) return invalido(onde, "objeto");
   const id = textoDoId(x.id, `${onde}.id`);
-  const nome = texto(x.nome, LIMITES.texto, `${onde}.nome`);
+  const nome = texto(x.nome, { max: LIMITES.texto, onde: `${onde}.nome` });
   const opcionais = lerOpcionais(x, onde);
   // A ordem das chaves é a do documento (docs/FORMATO.md): ler e escrever de volta dá o mesmo texto.
   return { id, nome, ...opcionais, criado_em: ehNumero(x.criado_em, 0, 8.64e15) ? Math.round(x.criado_em) : 0 };
@@ -29,7 +29,9 @@ export function lerPercurso(x: unknown, i: number): Percurso {
 
 export function lerAtirador(x: unknown, onde: string): Atirador {
   const a = ehObjeto(x) ? x : invalido(onde, "ausente");
-  const atirador: Atirador = { id: textoDoId(a.id, `${onde}.id`), nome: texto(a.nome, LIMITES.texto, `${onde}.nome`) };
+  const id = textoDoId(a.id, `${onde}.id`);
+  const nome = texto(a.nome, { max: LIMITES.texto, onde: `${onde}.nome` });
+  const atirador: Atirador = { id, nome };
   const divisao = textoOpcional(a.divisao, LIMITES.texto, `${onde}.divisao`);
   if (divisao) atirador.divisao = divisao;
   return atirador;

@@ -52,8 +52,9 @@
 
   async function carregar() {
     const meu = ++pedido;
+    const opcoes = { limite: TAMANHO_DA_PAGINA, donoId: atirador.id };
     try {
-      const pg = await armazenamento.tentativas(percurso.id, TAMANHO_DA_PAGINA, undefined, atirador.id);
+      const pg = await armazenamento.tentativas(percurso.id, opcoes);
       const tudo = await armazenamento.todasDoPercurso(percurso.id, atirador.id);
       if (meu !== pedido) return; // uma carga mais nova já está a caminho
       tentativas = pg.itens;
@@ -72,8 +73,9 @@
     if (tentativas.length === 0) return;
     const u = tentativas[tentativas.length - 1];
     const antes: Posicao = { quando: u.quando, id: u.id };
+    const opcoes = { limite: TAMANHO_DA_PAGINA, antes, donoId: atirador.id };
     try {
-      const pg = await armazenamento.tentativas(percurso.id, TAMANHO_DA_PAGINA, antes, atirador.id);
+      const pg = await armazenamento.tentativas(percurso.id, opcoes);
       tentativas = [...tentativas, ...pg.itens];
       temMais = pg.temMais;
     } catch (e) {
@@ -106,8 +108,8 @@
   async function entregarPercurso() {
     salvarAtirador(atirador);
     const minhas = await armazenamento.todasDoPercurso(percurso.id, atirador.id);
-    const doc = montarCompartilhado(versaoDoApp(), atirador, percurso, minhas);
-    await entregarJson(doc, `nicska-${nomeLimpo(percurso.nome)}-${hoje()}.json`);
+    const doc = montarCompartilhado(versaoDoApp(), { atirador, percurso, tentativas: minhas });
+    await entregarJson(doc, { nome: `nicska-${nomeLimpo(percurso.nome)}-${hoje()}.json` });
     return minhas.length;
   }
 
@@ -127,7 +129,7 @@
 </div>
 <h2>{percurso.nome}</h2>
 {#if percurso.disparos_minimos || percurso.pontos_maximos || percurso.divisao}
-  <p class="meta">{[percurso.disparos_minimos ? i18n.tn("plural.disparos", percurso.disparos_minimos) : "", percurso.pontos_maximos ? t("pontos.total", { n: percurso.pontos_maximos }) : "", percurso.divisao ?? ""].filter(Boolean).join(" · ")}</p>
+  <p class="meta">{[percurso.disparos_minimos ? i18n.tn("plural.disparos", { n: percurso.disparos_minimos }) : "", percurso.pontos_maximos ? t("pontos.total", { n: percurso.pontos_maximos }) : "", percurso.divisao ?? ""].filter(Boolean).join(" · ")}</p>
 {/if}
 {#if aviso}<Aviso tipo={aviso.tipo}>{aviso.texto}</Aviso>{/if}
 {#if editando}

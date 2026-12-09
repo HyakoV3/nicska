@@ -16,7 +16,7 @@
     <li>
       <button class="percurso" onclick={() => onabrir(p)}>
         <strong>{p.nome}</strong>
-        <span class="meta">{i18n.tn("plural.tentativas", m?.tentativas ?? 0)}{#if m?.melhorMs != null} · {t("historico.melhor", { tempo: seg(m.melhorMs) })}{/if}{#if m?.ultima} · {t("historico.ultima", { data: data(m.ultima) })}{/if}</span>
+        <span class="meta">{i18n.tn("plural.tentativas", { n: m?.tentativas ?? 0 })}{#if m?.melhorMs != null} · {t("historico.melhor", { tempo: seg(m.melhorMs) })}{/if}{#if m?.ultima} · {t("historico.ultima", { data: data(m.ultima) })}{/if}</span>
       </button>
     </li>
   {/each}

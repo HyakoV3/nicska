@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 const enviados: Blob[] = [];
 vi.mock("../src/lib/compartilhar", () => ({
   podeCompartilhar: () => true,
-  compartilharArquivo: async (b: Blob) => (enviados.push(b), "ok"),
+  compartilharArquivo: async ({ blob }: { blob: Blob }) => (enviados.push(blob), "ok"),
 }));
 
 import { entregarJson } from "../src/lib/dados";
@@ -13,7 +13,7 @@ const backup = () => montarBackup("x", { atirador: { id: "a", nome: "A" }, percu
 
 describe("exportação do backup", () => {
   it("sai sem indentação e volta igual (a leitura aceita com e sem)", async () => {
-    const r = await entregarJson(backup(), "b.json");
+    const r = await entregarJson(backup(), { nome: "b.json" });
     const texto = await enviados.at(-1)!.text();
     expect(texto).toBe(JSON.stringify(backup()));
     expect(texto).not.toContain("\n");
@@ -21,7 +21,7 @@ describe("exportação do backup", () => {
     expect(lerBackup(texto)).toEqual(lerBackup(JSON.stringify(backup(), null, 2)));
   });
   it("avisa quando passa do limite (limite injetado)", async () => {
-    expect((await entregarJson(backup(), "b.json", 10)).acimaDoLimite).toBe(true);
+    expect((await entregarJson(backup(), { nome: "b.json", limite: 10 })).acimaDoLimite).toBe(true);
     expect(LIMITES.bytes).toBe(20 * 1024 * 1024);
   });
 });

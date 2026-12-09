@@ -12,7 +12,7 @@ function semAtirador(t: TentativaGuardada): TentativaGuardada {
  * O que do arquivo ainda não existe no aparelho (por `id`): nada é sobrescrito, e importar duas vezes não duplica. As tentativas de OUTRA pessoa entram com o
  * `atirador_id` dela (e ela entra na lista de atiradores); as minhas (do meu backup) entram sem `atirador_id`. `meuId` é o atirador deste aparelho.
  */
-export function novidades(imp: Importavel, aqui: JaAqui, meuId?: string): Novidades {
+export function novidades(imp: Importavel, { aqui, meuId }: { aqui: JaAqui; meuId?: string }): Novidades {
   const conhecidos = aqui.atiradores ?? new Set<string>();
   const minhas = (t: TentativaGuardada) => t.atirador_id === undefined || t.atirador_id === meuId;
   const tentativas = imp.tentativas.filter((t) => !aqui.tentativas.has(t.id)).map((t) => (t.atirador_id === meuId ? semAtirador(t) : t));

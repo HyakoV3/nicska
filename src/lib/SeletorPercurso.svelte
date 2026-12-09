@@ -30,7 +30,7 @@
   let erro = $state("");
   /** Os nomes já digitados neste aparelho (com os disparos): a fonte das sugestões enquanto a pessoa escreve. */
   let lembrados = $state<NomeLembrado[]>(lerNomesDePercurso());
-  const sugestoes = $derived(sugerir(lembrados, nome, lista.map((p) => p.nome)));
+  const sugestoes = $derived(sugerir(lembrados, { digitado: nome, existentes: lista.map((p) => p.nome) }));
 
   onMount(async () => {
     try {

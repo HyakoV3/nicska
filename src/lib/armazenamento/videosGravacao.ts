@@ -49,37 +49,37 @@ export class ArmazenamentoDaGravacaoDeVideos extends ArmazenamentoDeAvatares {
   /** Abre o registro do vídeo (sem pedaços ainda), com o deslocamento do vídeo em relação ao áudio. Recomeçar com o mesmo id apaga o que havia. */
   async iniciarVideo(id: string, v: InicioDoVideo): Promise<void> {
     const b = await this.abrir();
-    await transacao(b, ["videos", "videos_pedacos"], "readwrite", (t) => recomecarNa(t, { ...v, id }));
+    await transacao({ banco: b, lojas: ["videos", "videos_pedacos"], modo: "readwrite" }, (t) => recomecarNa(t, { ...v, id }));
   }
 
   /** Guarda o pedaço `n` e atualiza a conta, numa transação só (uma queda no meio deixa o que já foi gravado). */
   async gravarPedaco(p: PedacoGuardado): Promise<void> {
     const { id, n, dados } = p;
     const b = await this.abrir();
-    await transacao(b, ["videos", "videos_pedacos"], "readwrite", (t) => gravarPedacoNa(t, { id, n, dados }));
+    await transacao({ banco: b, lojas: ["videos", "videos_pedacos"], modo: "readwrite" }, (t) => gravarPedacoNa(t, { id, n, dados }));
   }
 
   /** Marca o fim: `parcial` se o vídeo parou antes da tentativa (app oculto, câmera caiu, C8). */
   async finalizarVideo(id: string, parcial: boolean): Promise<void> {
     const b = await this.abrir();
-    await transacao(b, ["videos"], "readwrite", mudandoMeta(id, (m) => ({ ...m, parcial, finalizado: true, atualizadoEm: Date.now() })));
+    await transacao({ banco: b, lojas: ["videos"], modo: "readwrite" }, mudandoMeta(id, (m) => ({ ...m, parcial, finalizado: true, atualizadoEm: Date.now() })));
   }
 
   /** Guarda o zero (apito) no áudio como ficou na Revisão: a tentativa salva leva cada disparo ao instante dele no vídeo. Sem vídeo, nada acontece. */
   async definirZeroDoVideo(id: string, zeroNoAudioMs: number): Promise<void> {
     const b = await this.abrir();
-    await transacao(b, ["videos"], "readwrite", mudandoMeta(id, (m) => ({ ...m, zeroNoAudioMs })));
+    await transacao({ banco: b, lojas: ["videos"], modo: "readwrite" }, mudandoMeta(id, (m) => ({ ...m, zeroNoAudioMs })));
   }
 
   async metaDoVideo(id: string): Promise<MetaDoVideo | null> {
     const b = await this.abrir();
-    return (await transacao(b, ["videos"], "readonly", (t) => lerMetaNa(t, id))) ?? null;
+    return (await transacao({ banco: b, lojas: ["videos"], modo: "readonly" }, (t) => lerMetaNa(t, id))) ?? null;
   }
 
   /** O vídeo inteiro (pedaços juntos), ou nulo se não existe ou está vazio. */
   async video(id: string): Promise<Blob | null> {
     const b = await this.abrir();
-    const [meta, pedacos] = await transacao(b, ["videos", "videos_pedacos"], "readonly", (t) =>
+    const [meta, pedacos] = await transacao({ banco: b, lojas: ["videos", "videos_pedacos"], modo: "readonly" }, (t) =>
       Promise.all([lerMetaNa(t, id), pedido(t.objectStore("videos_pedacos").getAll(faixaDoVideo(id)) as IDBRequest<Blob[]>)]),
     );
     return meta && pedacos.length ? new Blob(pedacos, { type: meta.tipo }) : null;
@@ -87,6 +87,6 @@ export class ArmazenamentoDaGravacaoDeVideos extends ArmazenamentoDeAvatares {
 
   async apagarVideo(id: string): Promise<void> {
     const b = await this.abrir();
-    await transacao(b, ["videos", "videos_pedacos"], "readwrite", (t) => apagarVideoNa(t, id));
+    await transacao({ banco: b, lojas: ["videos", "videos_pedacos"], modo: "readwrite" }, (t) => apagarVideoNa(t, id));
   }
 }

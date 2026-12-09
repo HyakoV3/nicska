@@ -106,11 +106,11 @@ describe("lerBackup: recusa o que não presta", () => {
 describe("novidades (importar sem duplicar)", () => {
   it("só entra o que ainda não existe; importar de novo não acrescenta nada", () => {
     const b = montarBackup("x", { atirador, percursos: [percurso("p1"), percurso("p2")], tentativas: [tentativa("t1", "2026-11-21T20:00:00-03:00"), tentativa("t2", "2026-11-21T20:10:00-03:00")] });
-    const n = novidades(paraImportavel(b), { percursos: new Set(["p1"]), tentativas: new Set(["t1"]) });
+    const n = novidades(paraImportavel(b), { aqui: { percursos: new Set(["p1"]), tentativas: new Set(["t1"]) } });
     expect(n.percursos.map((p) => p.id)).toEqual(["p2"]);
     expect(n.tentativas.map((t) => t.id)).toEqual(["t2"]);
     expect(n.jaExistiam).toBe(1);
-    const de_novo = novidades(paraImportavel(b), { percursos: new Set(["p1", "p2"]), tentativas: new Set(["t1", "t2"]) });
+    const de_novo = novidades(paraImportavel(b), { aqui: { percursos: new Set(["p1", "p2"]), tentativas: new Set(["t1", "t2"]) } });
     expect(de_novo).toEqual({ atiradores: [], percursos: [], tentativas: [], jaExistiam: 2 });
   });
 });
@@ -152,7 +152,7 @@ describe("percurso compartilhado (nicska/1)", () => {
   const tentativas = [tentativa("t1", "2026-11-21T20:15:03-03:00", { pontos: { A: 5, C: 1, D: 0, M: 0, NS: 0, procedimentais: 0, fator: "minor" }, audio: { tipo: "audio/webm", segundos: 3, bytes: 10 }, audio_sha256: "b".repeat(64) }), tentativa("t2", "2026-11-22T09:00:00-03:00")];
 
   it("monta como o FORMATO.md manda: um percurso, o atirador, sem áudio nem campos internos", () => {
-    const c = montarCompartilhado("0.1.0", meu, percurso(), tentativas);
+    const c = montarCompartilhado("0.1.0", { atirador: meu, percurso: percurso(), tentativas });
     expect(c.formato).toBe("nicska/1");
     expect(c.atirador).toEqual({ id: "a1", nome: "Atirador Teste" });
     expect(c.divisao).toBe("Production");
@@ -162,7 +162,7 @@ describe("percurso compartilhado (nicska/1)", () => {
   });
 
   it("ida e volta: o que se compartilha é o que se lê, com as tentativas marcadas como de quem compartilhou", () => {
-    const texto = JSON.stringify(montarCompartilhado("0.1.0", meu, percurso(), tentativas));
+    const texto = JSON.stringify(montarCompartilhado("0.1.0", { atirador: meu, percurso: percurso(), tentativas }));
     const lido = lerCompartilhado(texto);
     expect(lido.origem).toBe("compartilhado");
     expect(lido.atirador).toEqual(meu);
@@ -178,18 +178,18 @@ describe("percurso compartilhado (nicska/1)", () => {
   });
 
   it("importar de outra pessoa registra o atirador dela e não duplica ao repetir", () => {
-    const imp = lerCompartilhado(JSON.stringify(montarCompartilhado("x", meu, percurso(), tentativas)));
+    const imp = lerCompartilhado(JSON.stringify(montarCompartilhado("x", { atirador: meu, percurso: percurso(), tentativas })));
     const aqui = { percursos: new Set<string>(), tentativas: new Set<string>(), atiradores: new Set<string>() };
-    const n = novidades(imp, aqui, "eu");
+    const n = novidades(imp, { aqui, meuId: "eu" });
     expect(n.atiradores).toEqual([meu]);
     expect(n.tentativas).toHaveLength(2);
-    const depois = novidades(imp, { percursos: new Set(["p1"]), tentativas: new Set(["t1", "t2"]), atiradores: new Set(["a1"]) }, "eu");
+    const depois = novidades(imp, { aqui: { percursos: new Set(["p1"]), tentativas: new Set(["t1", "t2"]), atiradores: new Set(["a1"]) }, meuId: "eu" });
     expect(depois).toEqual({ atiradores: [], percursos: [], tentativas: [], jaExistiam: 2 });
   });
 
   it("o meu próprio arquivo, importado de volta, não cria um 'outro atirador' e as tentativas voltam como minhas", () => {
-    const imp = lerCompartilhado(JSON.stringify(montarCompartilhado("x", meu, percurso(), tentativas)));
-    const n = novidades(imp, { percursos: new Set(), tentativas: new Set(), atiradores: new Set() }, "a1");
+    const imp = lerCompartilhado(JSON.stringify(montarCompartilhado("x", { atirador: meu, percurso: percurso(), tentativas })));
+    const n = novidades(imp, { aqui: { percursos: new Set(), tentativas: new Set(), atiradores: new Set() }, meuId: "a1" });
     expect(n.atiradores).toEqual([]);
     expect(n.tentativas.every((t) => !("atirador_id" in t))).toBe(true);
   });
@@ -204,7 +204,7 @@ describe("percurso compartilhado (nicska/1)", () => {
     throw new Error("não jogou erro");
   };
   const com = (mudar: (c: Record<string, any>) => void) => {
-    const c = JSON.parse(JSON.stringify(montarCompartilhado("x", meu, percurso(), tentativas)));
+    const c = JSON.parse(JSON.stringify(montarCompartilhado("x", { atirador: meu, percurso: percurso(), tentativas })));
     mudar(c);
     return JSON.stringify(c);
   };
@@ -256,7 +256,7 @@ describe("CONS-044: data, versão do detector, tamanho em bytes e BOM", () => {
     for (const v of [0, -1, 1.5, "1", null]) expect(erro(() => lerBackup(com((b) => (b.tentativas[0].detector.versao = v)))).codigo, String(v)).toBe("dados_invalidos");
     expect(erro(() => lerBackup(com((b) => delete b.tentativas[0].detector.versao))).codigo).toBe("dados_invalidos");
     // o detector futuro vale também no formato compartilhado
-    const c = JSON.parse(JSON.stringify(montarCompartilhado("x", atirador, percurso(), [tentativa("t1", "2026-11-21T20:15:03-03:00")])));
+    const c = JSON.parse(JSON.stringify(montarCompartilhado("x", { atirador, percurso: percurso(), tentativas: [tentativa("t1", "2026-11-21T20:15:03-03:00")] })));
     c.tentativas[0].detector.versao = 3;
     expect(lerCompartilhado(JSON.stringify(c)).tentativas[0].detector.versao).toBe(3);
   });
@@ -276,7 +276,7 @@ describe("CONS-044: data, versão do detector, tamanho em bytes e BOM", () => {
     const b = base();
     expect(lerBackup("﻿" + JSON.stringify(b))).toEqual(b);
     expect(lerDocumento("﻿" + JSON.stringify(b)).origem).toBe("backup");
-    const c = montarCompartilhado("x", atirador, percurso(), [tentativa("t1", "2026-11-21T20:15:03-03:00")]);
+    const c = montarCompartilhado("x", { atirador, percurso: percurso(), tentativas: [tentativa("t1", "2026-11-21T20:15:03-03:00")] });
     expect(lerCompartilhado("﻿" + JSON.stringify(c)).origem).toBe("compartilhado");
     expect(lerDocumento("﻿" + JSON.stringify(c)).origem).toBe("compartilhado");
   });

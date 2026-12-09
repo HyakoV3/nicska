@@ -64,12 +64,12 @@
   const enviarAudio = () =>
     enviar("audio", async () => {
       const blob = await audio!.obter();
-      return blob && compartilharArquivo(blob, nomeDoArquivo(quando, audio!.tipo), t("audio.enviar"));
+      return blob && compartilharArquivo({ blob, nome: nomeDoArquivo(quando, audio!.tipo), titulo: t("audio.enviar") });
     });
   const enviarVideo = () =>
     enviar("video", async () => {
       const blob = await videoParaEnviar(id, { loja: armazenamento });
-      return blob && compartilharVideo(blob, nomeDoVideo({ criadaEm: quando, percurso }, blob.type), t("compartilhar_video.enviar_video"));
+      return blob && compartilharVideo({ blob, nome: nomeDoVideo({ criadaEm: quando, percurso }, blob.type), titulo: t("compartilhar_video.enviar_video") });
     });
   const nota = $derived(t(overlay ? "exportar.nota" : "compartilhar_video.nota"));
   const tituloDoVideo = $derived(`${t("compartilhar_video.enviar_video")}. ${nota}`);

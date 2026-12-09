@@ -38,18 +38,18 @@ describe("ponte do Android", () => {
   it("WebM/Opus vai como Ogg/Opus (.ogg, tipo audio/ogg); WebM que não se entende segue como está", async () => {
     const { p, partes } = ponteFalsa();
     const webm = bytesDe(OPUS_WEBM_AO_VIVO);
-    expect(await compartilharArquivo(new Blob([webm], { type: "audio/webm;codecs=opus" }), "g.webm", "Enviar")).toBe("ok");
+    expect(await compartilharArquivo({ blob: new Blob([webm], { type: "audio/webm;codecs=opus" }), nome: "g.webm", titulo: "Enviar" })).toBe("ok");
     expect(p.comecar).toHaveBeenLastCalledWith("g.ogg", "audio/ogg");
     expect(atob(partes.join("")).startsWith("OggS")).toBe(true);
     partes.length = 0;
-    expect(await compartilharArquivo(new Blob([new Uint8Array([1, 2, 3])], { type: "audio/webm" }), "h.weba", "Enviar")).toBe("original");
+    expect(await compartilharArquivo({ blob: new Blob([new Uint8Array([1, 2, 3])], { type: "audio/webm" }), nome: "h.weba", titulo: "Enviar" })).toBe("original");
     expect(p.comecar).toHaveBeenLastCalledWith("h.weba", "audio/webm");
   });
 
   it("quando a conversão não dá, o resultado diz que foi o original (para avisar a pessoa)", async () => {
     ponteFalsa();
-    expect(await compartilharArquivo(new Blob([new Uint8Array([1, 2, 3])], { type: "audio/webm" }), "h.webm", "Enviar")).toBe("original");
-    expect(await compartilharArquivo(new Blob(["{}"], { type: "application/json" }), "b.json", "Enviar")).toBe("ok");
+    expect(await compartilharArquivo({ blob: new Blob([new Uint8Array([1, 2, 3])], { type: "audio/webm" }), nome: "h.webm", titulo: "Enviar" })).toBe("original");
+    expect(await compartilharArquivo({ blob: new Blob(["{}"], { type: "application/json" }), nome: "b.json", titulo: "Enviar" })).toBe("ok");
   });
 
   it("só aparece quando há ponte ou Web Share", () => {
@@ -61,7 +61,7 @@ describe("ponte do Android", () => {
   it("entrega o áudio em pedaços íntegros e abre a folha", async () => {
     const { p, partes } = ponteFalsa();
     const bytes = new Uint8Array(BYTES_POR_PEDACO * 2 + 10).map((_, i) => i % 251);
-    const r = await compartilharArquivo(new Blob([bytes], { type: "audio/webm;codecs=opus" }), "a.webm", "Enviar");
+    const r = await compartilharArquivo({ blob: new Blob([bytes], { type: "audio/webm;codecs=opus" }), nome: "a.webm", titulo: "Enviar" });
     expect(r).toBe("original"); // bytes de teste que não são um WebM de verdade: segue o original, íntegro
     expect(p.comecar).toHaveBeenCalledWith("a.webm", "audio/webm");
     expect(partes).toHaveLength(3);
@@ -73,22 +73,22 @@ describe("ponte do Android", () => {
 
   it("erro se a ponte não cria o arquivo, falha num pedaço ou não abre a folha", async () => {
     ponteFalsa({ comecar: () => false });
-    expect(await compartilharArquivo(new Blob(["x"]), "a", "t")).toBe("erro");
+    expect(await compartilharArquivo({ blob: new Blob(["x"]), nome: "a", titulo: "t" })).toBe("erro");
     const { p } = ponteFalsa({ parte: () => false });
-    expect(await compartilharArquivo(new Blob(["x"]), "a", "t")).toBe("erro");
+    expect(await compartilharArquivo({ blob: new Blob(["x"]), nome: "a", titulo: "t" })).toBe("erro");
     expect(p.enviar).not.toHaveBeenCalled();
     ponteFalsa({ enviar: () => false });
-    expect(await compartilharArquivo(new Blob(["x"]), "a", "t")).toBe("erro");
+    expect(await compartilharArquivo({ blob: new Blob(["x"]), nome: "a", titulo: "t" })).toBe("erro");
   });
 
   it("cancela na ponte quando falha depois de começar", async () => {
     const { p } = ponteFalsa({ parte: () => false });
-    expect(await compartilharArquivo(new Blob(["x"]), "a", "t")).toBe("erro");
+    expect(await compartilharArquivo({ blob: new Blob(["x"]), nome: "a", titulo: "t" })).toBe("erro");
     expect(p.cancelar).toHaveBeenCalledTimes(1);
     const b = ponteFalsa();
     vi.spyOn(console, "warn").mockImplementation(() => {});
     const quebrado = { size: 5, type: "audio/webm", slice: () => ({ arrayBuffer: () => Promise.reject(new Error("leitura")) }) } as unknown as Blob;
-    expect(await compartilharArquivo(quebrado, "a", "t")).toBe("erro");
+    expect(await compartilharArquivo({ blob: quebrado, nome: "a", titulo: "t" })).toBe("erro");
     expect(b.p.cancelar).toHaveBeenCalledTimes(1);
     expect(b.p.enviar).not.toHaveBeenCalled();
   });
@@ -101,14 +101,14 @@ describe("ponte do Android", () => {
       enviar: () => (eventos.push("envia"), true),
     });
     const a = new Blob([new Uint8Array(BYTES_POR_PEDACO * 2)]);
-    await Promise.all([compartilharArquivo(a, "um", "t"), compartilharArquivo(new Blob(["x"]), "dois", "t")]);
+    await Promise.all([compartilharArquivo({ blob: a, nome: "um", titulo: "t" }), compartilharArquivo({ blob: new Blob(["x"]), nome: "dois", titulo: "t" })]);
     expect(eventos).toEqual(["começa um", "parte", "parte", "envia", "começa dois", "parte", "envia"]);
   });
 
   it("uma exceção da ponte vira erro, não derruba", async () => {
     vi.spyOn(console, "warn").mockImplementation(() => {});
     ponteFalsa({ comecar: () => { throw new Error("x"); } });
-    expect(await compartilharArquivo(new Blob(["x"]), "a", "t")).toBe("erro");
+    expect(await compartilharArquivo({ blob: new Blob(["x"]), nome: "a", titulo: "t" })).toBe("erro");
   });
 });
 
@@ -154,25 +154,25 @@ describe("Web Share API (sem ponte)", () => {
 
   it("compartilha o arquivo e devolve ok", async () => {
     const share = nav(() => true);
-    expect(await compartilharArquivo(new Blob(["{}"], { type: "application/json" }), "b.json", "Enviar")).toBe("ok");
+    expect(await compartilharArquivo({ blob: new Blob(["{}"], { type: "application/json" }), nome: "b.json", titulo: "Enviar" })).toBe("ok");
     expect(share).toHaveBeenCalledTimes(1);
   });
   it("sem suporte a arquivos: erro", async () => {
     nav(() => false);
-    expect(await compartilharArquivo(new Blob(["{}"], { type: "application/json" }), "b.json", "Enviar")).toBe("erro");
+    expect(await compartilharArquivo({ blob: new Blob(["{}"], { type: "application/json" }), nome: "b.json", titulo: "Enviar" })).toBe("erro");
   });
   it("fechar a folha é cancelado, não erro", async () => {
     nav(() => true, vi.fn(async () => { throw new DOMException("x", "AbortError"); }));
-    expect(await compartilharArquivo(new Blob(["{}"]), "b.json", "Enviar")).toBe("cancelado");
+    expect(await compartilharArquivo({ blob: new Blob(["{}"]), nome: "b.json", titulo: "Enviar" })).toBe("cancelado");
   });
   it("WebM que não converte segue como original", async () => {
     nav(() => true);
-    expect(await compartilharArquivo(webmQuebrado(), "h.webm", "Enviar")).toBe("original");
+    expect(await compartilharArquivo({ blob: webmQuebrado(), nome: "h.webm", titulo: "Enviar" })).toBe("original");
   });
   it("se o navegador não aceita o Ogg convertido, tenta o WebM original e avisa", async () => {
     const aceita = (d: { files: File[] }) => !d.files[0]!.name.endsWith(".ogg");
     const share = nav(aceita);
-    const r = await compartilharArquivo(new Blob([bytesDe(OPUS_WEBM_AO_VIVO)], { type: "audio/webm;codecs=opus" }), "g.webm", "Enviar");
+    const r = await compartilharArquivo({ blob: new Blob([bytesDe(OPUS_WEBM_AO_VIVO)], { type: "audio/webm;codecs=opus" }), nome: "g.webm", titulo: "Enviar" });
     expect(r).toBe("original");
     expect((share.mock.calls[0] as unknown as [{ files: File[] }])[0].files[0]!.name).toBe("g.webm");
   });

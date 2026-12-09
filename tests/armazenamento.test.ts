@@ -63,13 +63,13 @@ describe("tentativas", () => {
     const a = novo();
     const ids: string[] = [];
     for (let i = 0; i < TAMANHO_DA_PAGINA + 5; i++) ids.push((await a.salvarTentativa(tentativa("p1", 1000 + Math.floor(i / 2) * 10))).id); // pares com o mesmo instante
-    const p1 = await a.tentativas("p1", 10);
+    const p1 = await a.tentativas("p1", { limite: 10 });
     expect(p1.itens).toHaveLength(10);
     expect(p1.temMais).toBe(true);
     const u = p1.itens[9];
-    const p2 = await a.tentativas("p1", 10, { quando: u.quando, id: u.id });
+    const p2 = await a.tentativas("p1", { limite: 10, antes: { quando: u.quando, id: u.id } });
     const u2 = p2.itens[9];
-    const p3 = await a.tentativas("p1", 10, { quando: u2.quando, id: u2.id });
+    const p3 = await a.tentativas("p1", { limite: 10, antes: { quando: u2.quando, id: u2.id } });
     const vistos = [...p1.itens, ...p2.itens, ...p3.itens].map((t) => t.id);
     expect(new Set(vistos).size).toBe(ids.length);
     expect(vistos).toHaveLength(ids.length);
@@ -158,7 +158,7 @@ describe("trocar o percurso de uma tentativa salva", () => {
     const { percursos, tentativas } = await a.tudo();
     const doc = lerBackup(JSON.stringify(montarBackup("x", { atirador: { id: "a", nome: "A" }, percursos, tentativas })));
     expect(doc.tentativas.map((x) => [x.id, x.percurso_id])).toEqual([[t.id, "p2"]]);
-    expect(novidades(paraImportavel(doc), await a.ids(), "a")).toMatchObject({ tentativas: [], jaExistiam: 1 });
+    expect(novidades(paraImportavel(doc), { aqui: await a.ids(), meuId: "a" })).toMatchObject({ tentativas: [], jaExistiam: 1 });
   });
   it("o ranking do percurso de destino passa a contar a tentativa movida, e o de origem deixa de contá-la", async () => {
     const a = novo();

@@ -9,7 +9,7 @@ export const pedido = <T>(r: IDBRequest<T>): Promise<T> =>
   });
 
 /** Roda `fn` numa transação e devolve o que ela devolver DEPOIS de a transação terminar de verdade; qualquer erro ou cota estourada rejeita e desfaz tudo. */
-export function transacao<T>(banco: IDBDatabase, lojas: string[], modo: IDBTransactionMode, fn: (t: IDBTransaction) => Promise<T> | T): Promise<T> {
+export function transacao<T>({ banco, lojas, modo }: { banco: IDBDatabase; lojas: string[]; modo: IDBTransactionMode }, fn: (t: IDBTransaction) => Promise<T> | T): Promise<T> {
   return new Promise((ok, falha) => {
     let resultado: T;
     const t = banco.transaction(lojas, modo);
@@ -58,7 +58,7 @@ export const TENTATIVAS_DE_ABRIR = 3;
 const MOTIVO_SEM_RESPOSTA = "o armazenamento não respondeu a esta tentativa de abrir";
 
 /** Espera `promessa`, mas rejeita com `motivo` se ela não terminar em `ms`. */
-export function comLimite<T>(promessa: Promise<T>, ms: number, motivo: string): Promise<T> {
+export function comLimite<T>(promessa: Promise<T>, { ms, motivo }: { ms: number; motivo: string }): Promise<T> {
   let relogio: ReturnType<typeof setTimeout> | undefined;
   const estouro = new Promise<never>((_, falha) => {
     relogio = setTimeout(() => falha(new Error(motivo)), ms);
@@ -115,7 +115,7 @@ export class Banco {
   /** Uma tentativa de abrir, com limite de espera. Devolve nulo se o armazenamento não respondeu a tempo (e fecha a conexão que chegar depois). */
   private tentarAbrir(idb: IDBFactory, n: number): Promise<IDBDatabase | null> {
     const tentativa = this.abrirUma(idb);
-    return comLimite(tentativa, ESPERA_AO_ABRIR_MS, MOTIVO_SEM_RESPOSTA).catch((e) => semResposta(e, { nome: this.nome, tentativa, n }));
+    return comLimite(tentativa, { ms: ESPERA_AO_ABRIR_MS, motivo: MOTIVO_SEM_RESPOSTA }).catch((e) => semResposta(e, { nome: this.nome, tentativa, n }));
   }
 
   private async abrirComTentativas(idb: IDBFactory): Promise<IDBDatabase> {

@@ -75,29 +75,29 @@ describe("envio do vídeo", () => {
   it("pela ponte vai com o tipo de VÍDEO e os bytes como são (sem Ogg)", async () => {
     const { p, partes } = ponteFalsa();
     const bytes = new Uint8Array([0x1a, 0x45, 0xdf, 0xa3, 1, 2, 3]);
-    expect(await compartilharVideo(new Blob([bytes], { type: "video/webm;codecs=vp9,opus" }), "nicska-x.webm", "Enviar vídeo")).toBe("ok");
+    expect(await compartilharVideo({ blob: new Blob([bytes], { type: "video/webm;codecs=vp9,opus" }), nome: "nicska-x.webm", titulo: "Enviar vídeo" })).toBe("ok");
     expect(p.comecar).toHaveBeenCalledWith("nicska-x.webm", "video/webm");
     expect(p.enviar).toHaveBeenCalledWith("Enviar vídeo");
     expect(Uint8Array.from(atob(partes.join("")), (c) => c.charCodeAt(0))).toEqual(bytes);
   });
   it("um blob sem tipo vai como video/webm", async () => {
     const { p } = ponteFalsa();
-    await compartilharVideo(new Blob([new Uint8Array([1])]), "v.webm", "Enviar vídeo");
+    await compartilharVideo({ blob: new Blob([new Uint8Array([1])]), nome: "v.webm", titulo: "Enviar vídeo" });
     expect(p.comecar).toHaveBeenCalledWith("v.webm", "video/webm");
   });
   it("a ponte recusou: erro (a tela avisa como no áudio)", async () => {
     ponteFalsa({ comecar: vi.fn(() => false) });
-    expect(await compartilharVideo(new Blob(["x"], { type: "video/webm" }), "v.webm", "Enviar vídeo")).toBe("erro");
+    expect(await compartilharVideo({ blob: new Blob(["x"], { type: "video/webm" }), nome: "v.webm", titulo: "Enviar vídeo" })).toBe("erro");
   });
   it("fora do Android, pela Web Share API com o arquivo de vídeo; fechar a folha é cancelado, não erro", async () => {
     const share = vi.fn(async () => {});
     vi.stubGlobal("navigator", { canShare: () => true, share });
-    expect(await compartilharVideo(new Blob(["x"], { type: "video/webm" }), "v.webm", "Enviar vídeo")).toBe("ok");
+    expect(await compartilharVideo({ blob: new Blob(["x"], { type: "video/webm" }), nome: "v.webm", titulo: "Enviar vídeo" })).toBe("ok");
     const arquivo = (share.mock.calls[0] as unknown as [{ files: File[] }])[0].files[0];
     expect(arquivo.type).toBe("video/webm");
     expect(arquivo.name).toBe("v.webm");
     vi.spyOn(console, "warn").mockImplementation(() => {});
     vi.stubGlobal("navigator", { canShare: () => true, share: async () => Promise.reject(new DOMException("x", "AbortError")) });
-    expect(await compartilharVideo(new Blob(["x"], { type: "video/webm" }), "v.webm", "Enviar vídeo")).toBe("cancelado");
+    expect(await compartilharVideo({ blob: new Blob(["x"], { type: "video/webm" }), nome: "v.webm", titulo: "Enviar vídeo" })).toBe("cancelado");
   });
 });

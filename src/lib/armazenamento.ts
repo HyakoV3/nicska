@@ -31,6 +31,13 @@ function gravarNovidades(t: IDBTransaction, n: Novidades): void {
   for (const x of n.tentativas) t.objectStore("tentativas").put(x);
 }
 
+/** Lê os ids, separa o que é novo e grava, tudo na transação `t`. */
+async function importarNa(t: IDBTransaction, { imp, meuId }: { imp: Importavel; meuId?: string }): Promise<Novidades> {
+  const novas = novidades(imp, { aqui: await lerIds(t), meuId });
+  gravarNovidades(t, novas);
+  return novas;
+}
+
 /** Quantos percursos e tentativas há, e quantos bytes de áudio, lidos na transação `t`. */
 async function contar(t: IDBTransaction): Promise<Resumo> {
   const percursos = await pedido(t.objectStore("percursos").count());
@@ -49,7 +56,7 @@ export class Armazenamento extends ArmazenamentoDeVideos {
   /** Tudo, para o backup: os percursos e todas as tentativas (sem os áudios). */
   async tudo(): Promise<{ percursos: Percurso[]; tentativas: TentativaGuardada[]; atiradores: Atirador[] }> {
     const b = await this.abrir();
-    return transacao(b, LOJAS_DO_BACKUP, "readonly", async (t) => {
+    return transacao({ banco: b, lojas: LOJAS_DO_BACKUP, modo: "readonly" }, async (t) => {
       const percursos = (await pedido(t.objectStore("percursos").getAll())) as Percurso[];
       const tentativas = (await pedido(t.objectStore("tentativas").getAll())) as TentativaGuardada[];
       const atiradores = (await pedido(t.objectStore("atiradores").getAll())) as Atirador[];
@@ -64,13 +71,13 @@ export class Armazenamento extends ArmazenamentoDeVideos {
   /** Os ids que já existem (para `novidades`). */
   async ids(): Promise<Ids> {
     const b = await this.abrir();
-    return transacao(b, LOJAS_DO_BACKUP, "readonly", lerIds);
+    return transacao({ banco: b, lojas: LOJAS_DO_BACKUP, modo: "readonly" }, lerIds);
   }
 
   /** Guarda o que o backup traz de novo, numa transação só (ou entra tudo ou nada). Sem áudio: ele nunca vai no backup. */
   async importar(n: Novidades): Promise<void> {
     const b = await this.abrir();
-    await transacao(b, LOJAS_DO_BACKUP, "readwrite", (t) => gravarNovidades(t, n));
+    await transacao({ banco: b, lojas: LOJAS_DO_BACKUP, modo: "readwrite" }, (t) => gravarNovidades(t, n));
   }
 
   /**
@@ -79,22 +86,18 @@ export class Armazenamento extends ArmazenamentoDeVideos {
    */
   async importarDocumento(imp: Importavel, meuId?: string): Promise<Novidades> {
     const b = await this.abrir();
-    return transacao(b, LOJAS_DO_BACKUP, "readwrite", async (t) => {
-      const novas = novidades(imp, await lerIds(t), meuId);
-      gravarNovidades(t, novas);
-      return novas;
-    });
+    return transacao({ banco: b, lojas: LOJAS_DO_BACKUP, modo: "readwrite" }, (t) => importarNa(t, { imp, meuId }));
   }
 
   async resumo(): Promise<Resumo> {
     const b = await this.abrir();
-    return transacao(b, ["percursos", "tentativas"], "readonly", contar);
+    return transacao({ banco: b, lojas: ["percursos", "tentativas"], modo: "readonly" }, contar);
   }
 
   /** Apaga tudo (o que "limpar os dados do app" faria). */
   async apagarTudo(): Promise<void> {
     const b = await this.abrir();
-    await transacao(b, LOJAS_A_APAGAR, "readwrite", (t) => {
+    await transacao({ banco: b, lojas: LOJAS_A_APAGAR, modo: "readwrite" }, (t) => {
       for (const loja of LOJAS_A_APAGAR) t.objectStore(loja).clear();
     });
   }

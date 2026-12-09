@@ -71,7 +71,7 @@ export const i18n = {
    * `{n}` recebe o número, a menos que `params` traga outro `n` (ex.: "+2" com sinal).
    * Ordem de busca: forma exata do plural, depois ".outros", depois o português.
    */
-  tn(base: BasePlural, n: number, params?: Parametros): string {
+  tn(base: BasePlural, { n, params }: { n: number; params?: Parametros }): string {
     const dic = IDIOMAS[atual].dic as Record<string, string>;
     const categoria = n === 0 && `${base}.zero` in dic ? "zero" : SUFIXOS[new Intl.PluralRules(atual).select(n)];
     const texto =

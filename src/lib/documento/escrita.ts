@@ -24,7 +24,9 @@ export function montarBackup(app: string, { atirador, percursos, tentativas, out
 const semCamposLocais = ({ audio: _audio, quando: _quando, percurso_id: _p, atirador_id: _a, ...resto }: TentativaGuardada) => resto;
 
 /** Monta o JSON de um percurso para compartilhar: só as minhas tentativas (de `tentativas`, as já filtradas por quem chama), sem áudio. */
-export function montarCompartilhado(app: string, atirador: Atirador, percurso: Percurso, tentativas: readonly TentativaGuardada[]): Compartilhado {
+export type ConteudoDoCompartilhado = { atirador: Atirador; percurso: Percurso; tentativas: readonly TentativaGuardada[] };
+
+export function montarCompartilhado(app: string, { atirador, percurso, tentativas }: ConteudoDoCompartilhado): Compartilhado {
   const quem = { id: atirador.id, nome: atirador.nome };
   const comDivisao = opcional(atirador.divisao, { divisao: atirador.divisao });
   return {

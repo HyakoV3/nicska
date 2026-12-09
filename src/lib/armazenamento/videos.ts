@@ -30,9 +30,12 @@ async function varreduraNa(t: IDBTransaction) {
 }
 
 /** Apaga os vídeos `ids` em lotes de `LOTE`, cedendo o fio entre eles. */
+const apagarLote = (b: IDBDatabase, lote: string[]): Promise<void> =>
+  transacao({ banco: b, lojas: ["videos", "videos_pedacos"], modo: "readwrite" }, (t) => lote.forEach((id) => apagarVideoNa(t, id)));
+
 async function apagarEmLotes(b: IDBDatabase, ids: string[]): Promise<void> {
   for (const lote of emLotes(ids, LOTE)) {
-    await transacao(b, ["videos", "videos_pedacos"], "readwrite", (t) => lote.forEach((id) => apagarVideoNa(t, id)));
+    await apagarLote(b, lote);
     await new Promise<void>((ok) => setTimeout(ok, 0));
   }
 }
@@ -46,14 +49,14 @@ export class ArmazenamentoDeVideos extends ArmazenamentoDaGravacaoDeVideos {
 
   private async listarVideos(): Promise<VideoGuardado[]> {
     const b = await this.abrir();
-    const metas = await transacao(b, ["videos"], "readonly", metasNa);
+    const metas = await transacao({ banco: b, lojas: ["videos"], modo: "readonly" }, metasNa);
     return metas.map((m) => ({ id: m.id, bytes: m.bytes, atualizadoEm: m.atualizadoEm, fixado: m.fixado }));
   }
 
   /** "Fixar": o vídeo não entra na limpeza automática (conceito novo, só local). */
   async fixarVideo(id: string, fixado: boolean): Promise<void> {
     const b = await this.abrir();
-    await transacao(b, ["videos"], "readwrite", mudandoMeta(id, (m) => ({ ...m, fixado })));
+    await transacao({ banco: b, lojas: ["videos"], modo: "readwrite" }, mudandoMeta(id, (m) => ({ ...m, fixado })));
   }
 
   /** Aplica a política (prazo e espaço; fixados e `preservar`, o vídeo recém-salvo, ficam). Devolve os ids apagados. */
@@ -69,7 +72,7 @@ export class ArmazenamentoDeVideos extends ArmazenamentoDaGravacaoDeVideos {
    */
   async limparOrfaos(inicioDaSessao: number, { protegidos = [], agora = Date.now() }: { protegidos?: Iterable<string>; agora?: number } = {}): Promise<{ n: number; bytes: number }> {
     const b = await this.abrir();
-    const lido = await transacao(b, ["videos", "videos_pedacos", "tentativas"], "readonly", varreduraNa);
+    const lido = await transacao({ banco: b, lojas: ["videos", "videos_pedacos", "tentativas"], modo: "readonly" }, varreduraNa);
     const orfaos = acharOrfaos({ ...lido, protegidos, inicioDaSessao, agora });
     await apagarEmLotes(b, [...orfaos.videos.map((v) => v.id), ...orfaos.pedacosSoltos]);
     return resumoDosOrfaos(orfaos);

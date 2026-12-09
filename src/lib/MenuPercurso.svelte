@@ -40,7 +40,7 @@
     <button class="botao" onclick={escolher(oncompartilhar)}>{t("historico.compartilhar_percurso")}</button>
     <button class="botao" onclick={escolher(oneditar)}>{t("percurso.editar")}</button>
     <button class="botao perigo" class:confirmar={confirmando === APAGAR} onclick={apagar}>
-      {confirmando === APAGAR ? t("percurso.apagar_mesmo", { n: i18n.tn("plural.tentativas", tentativas) }) : t("percurso.apagar")}
+      {confirmando === APAGAR ? t("percurso.apagar_mesmo", { n: i18n.tn("plural.tentativas", { n: tentativas }) }) : t("percurso.apagar")}
     </button>
   </div>
 </details>

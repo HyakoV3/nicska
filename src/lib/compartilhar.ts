@@ -20,13 +20,13 @@ let fila: Promise<void> = Promise.resolve();
 /**
  * Abre a folha de compartilhamento com o arquivo e devolve como terminou (ver `Resultado`).
  */
-export function compartilharArquivo(blob: Blob, nome: string, titulo: string): Promise<Resultado> {
-  return naFila(() => enviarAgora({ blob, nome, titulo }));
+export function compartilharArquivo(envio: Envio): Promise<Resultado> {
+  return naFila(() => enviarAgora(envio));
 }
 
 /** Um vídeo: o da tentativa como foi gravado (V2b) ou o exportado com os tempos (V3, MP4 ou WebM). MIME e extensão de vídeo, sem passar pela conversão para Ogg (compartilhar/video.ts). */
-export function compartilharVideo(blob: Blob, nome: string, titulo: string): Promise<Resultado> {
-  return naFila(() => enviarVideoAgora({ blob, nome, titulo }).catch(resultadoDoErro));
+export function compartilharVideo(envio: Envio): Promise<Resultado> {
+  return naFila(() => enviarVideoAgora(envio).catch(resultadoDoErro));
 }
 
 /** Um envio de cada vez: a ponte tem um arquivo em andamento só, e dois envios juntos (áudio e vídeo, por exemplo) se misturariam. */

@@ -516,13 +516,13 @@ async function principal() {
     const { lerDocumento, novidades, montarCompartilhado } = await import('/src/lib/documento.ts');
     const { lerAtirador } = await import('/src/lib/registro.ts');
     const perc = (await armazenamento.percursos())[0];
-    const arq = (id, nome, divisao, base, k) => JSON.stringify(montarCompartilhado('e2e', { id, nome, divisao }, perc, [0, 1].map((i) => {
+    const arq = (id, nome, divisao, base, k) => JSON.stringify(montarCompartilhado('e2e', { atirador: { id, nome, divisao }, percurso: perc, tentativas: [0, 1].map((i) => {
       const data = '2026-11-20T1' + i + ':00:00-03:00';
       return { id: id + i, percurso_id: perc.id, data, quando: Date.parse(data), atraso_ms: 1500, inicio: 'detectado', disparos_ms: [base + i * 50, base + 300 + k], editada: { apagados: 0, inseridos: 0 }, detector: { versao: 1, sensibilidade: 0.6, tempo_morto_ms: 60 } };
-    })));
+    }) }));
     let novas = 0;
     for (const texto of [arq('ana', 'Ana', 'Open', 800, 0), arq('beto', 'Beto', 'Production', 1000, 200), arq('ana', 'Ana', 'Open', 800, 0)]) {
-      const n = novidades(lerDocumento(texto), await armazenamento.ids(), lerAtirador().id);
+      const n = novidades(lerDocumento(texto), { aqui: await armazenamento.ids(), meuId: lerAtirador().id });
       await armazenamento.importar(n);
       novas += n.tentativas.length;
     }

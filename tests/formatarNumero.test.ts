@@ -4,13 +4,13 @@ import { formatarSegundos } from "../src/lib/tentativa";
 
 describe("cache de Intl.NumberFormat", () => {
   it("o mesmo idioma e as mesmas casas devolvem o MESMO formatador", () => {
-    expect(formatadorDeNumero("pt", 2)).toBe(formatadorDeNumero("pt", 2));
-    expect(formatadorDeNumero("pt", 2, 2)).toBe(formatadorDeNumero("pt", 2));
+    expect(formatadorDeNumero("pt", { minimo: 2 })).toBe(formatadorDeNumero("pt", { minimo: 2 }));
+    expect(formatadorDeNumero("pt", { minimo: 2, maximo: 2 })).toBe(formatadorDeNumero("pt", { minimo: 2 }));
   });
   it("idioma ou casas diferentes são formatadores diferentes", () => {
-    expect(formatadorDeNumero("pt", 2)).not.toBe(formatadorDeNumero("en", 2));
-    expect(formatadorDeNumero("pt", 2)).not.toBe(formatadorDeNumero("pt", 4));
-    expect(formatadorDeNumero("pt", 0, 2)).not.toBe(formatadorDeNumero("pt", 2));
+    expect(formatadorDeNumero("pt", { minimo: 2 })).not.toBe(formatadorDeNumero("en", { minimo: 2 }));
+    expect(formatadorDeNumero("pt", { minimo: 2 })).not.toBe(formatadorDeNumero("pt", { minimo: 4 }));
+    expect(formatadorDeNumero("pt", { minimo: 0, maximo: 2 })).not.toBe(formatadorDeNumero("pt", { minimo: 2 }));
   });
   it("não cresce ao repetir a conta", () => {
     formatarSegundos(1480, "es");

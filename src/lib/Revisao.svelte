@@ -159,7 +159,7 @@
   {/if}
 
   <!-- A tela é dividida em cartões que abrem e fecham: Disparos (a linha do tempo e a tabela, onde se edita), Vídeo, Pontuação e Reprocessar. -->
-  <Cartao titulo={t("revisao.secao_disparos")} resumo={resumo.n > 0 ? i18n.tn("plural.disparos", resumo.n) : undefined} name="resultado" bind:aberto={disparosAberto}>
+  <Cartao titulo={t("revisao.secao_disparos")} resumo={resumo.n > 0 ? i18n.tn("plural.disparos", { n: resumo.n }) : undefined} name="resultado" bind:aberto={disparosAberto}>
   {#if carregando}
     <p class="meta">{t("revisao.carregando")}</p>
   {:else if audio}

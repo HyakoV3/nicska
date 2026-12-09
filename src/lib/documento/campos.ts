@@ -12,12 +12,12 @@ export const ehInteiro = (x: unknown, min: number, max: number): x is number => 
 export const ehNumero = (x: unknown, min: number, max: number): x is number => typeof x === "number" && Number.isFinite(x) && x >= min && x <= max;
 
 /** Um texto de 1 a `max` caracteres (já sem os espaços das pontas). */
-export function texto(x: unknown, max: number, onde: string): string {
+export function texto(x: unknown, { max, onde }: { max: number; onde: string }): string {
   if (typeof x !== "string" || x.trim() === "" || x.length > max) invalido(onde, `texto_1_a_${max}`);
   return (x as string).trim();
 }
 
-export const textoOpcional = (x: unknown, max: number, onde: string): string | undefined => (x === undefined || x === null ? undefined : texto(x, max, onde));
+export const textoOpcional = (x: unknown, max: number, onde: string): string | undefined => (x === undefined || x === null ? undefined : texto(x, { max, onde }));
 
 export const inteiroEm = (x: unknown, min: number, max: number, onde: string): number => (ehInteiro(x, min, max) ? x : invalido(onde, `inteiro_${min}_a_${max}`));
 
@@ -41,4 +41,4 @@ export function dataIsoExiste(data: string): boolean {
   return d.getUTCFullYear() === ano && d.getUTCMonth() === mes - 1 && d.getUTCDate() === dia;
 }
 
-export const textoDoId = (x: unknown, onde: string): string => texto(x, LIMITES.id, onde);
+export const textoDoId = (x: unknown, onde: string): string => texto(x, { max: LIMITES.id, onde });

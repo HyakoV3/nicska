@@ -143,7 +143,7 @@
   {@const totaisDaSessao = s.tentativas.filter((x) => x.disparos_ms.length > 0).map((x) => x.disparos_ms[x.disparos_ms.length - 1])}
   <details class="sessao" open={s === sessoes[0]}>
     <summary>
-      <h3 id={`sessao-${s.dia}`}>{t("historico.sessao", { dia: s.dia.split("-").reverse().slice(0, 2).join("/") })} · {i18n.tn("plural.tentativas", s.tentativas.length)}</h3>
+      <h3 id={`sessao-${s.dia}`}>{t("historico.sessao", { dia: s.dia.split("-").reverse().slice(0, 2).join("/") })} · {i18n.tn("plural.tentativas", { n: s.tentativas.length })}</h3>
       {#if totaisDaSessao.length}<span class="meta">{t("historico.sessao_melhor", { tempo: seg(Math.min(...totaisDaSessao)) })}</span>{/if}
     </summary>
     <ul class="tentativas">
@@ -153,7 +153,7 @@
          <details class="tentativa" open={pontuando === x.id}>
           <summary class="topo">
             <strong class="total">{r.total === null ? t("historico.sem_disparos") : `${seg(r.total)} s`}</strong>
-            <span class="meta">{hora(x.quando)} · {i18n.tn("plural.disparos", r.n)}{#if r.primeiro !== null} · {seg(r.primeiro)} s{/if}{#if videos[x.id]} · {marcasDoVideo(videos[x.id])}{/if}</span>
+            <span class="meta">{hora(x.quando)} · {i18n.tn("plural.disparos", { n: r.n })}{#if r.primeiro !== null} · {seg(r.primeiro)} s{/if}{#if videos[x.id]} · {marcasDoVideo(videos[x.id])}{/if}</span>
           </summary>
           {#if x.editada.apagados || x.editada.inseridos || x.inicio === "estimado" || x.incompleta}
             <span class="meta">{[x.editada.apagados || x.editada.inseridos ? t("historico.editada") : "", x.inicio === "estimado" ? t("historico.estimado") : "", x.incompleta ? t("historico.incompleta") : ""].filter(Boolean).join(" · ")}</span>

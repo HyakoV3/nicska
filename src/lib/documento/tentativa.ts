@@ -25,7 +25,7 @@ const lerPercursoDaTentativa: Leitor = (x, onde, ctx) => {
 };
 
 const lerData: Leitor = (x, onde) => {
-  const data = texto(x.data, 40, `${onde}.data`);
+  const data = texto(x.data, { max: 40, onde: `${onde}.data` });
   if (!dataIsoExiste(data)) invalido(`${onde}.data`, "data_iso_8601");
   return { data, quando: Date.parse(data) };
 };
