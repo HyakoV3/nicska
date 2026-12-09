@@ -102,7 +102,8 @@ Detalhes e confirmação item a item em [`roadmap-ideas.md`](roadmap-ideas.md) (
 
 - [x] [C] **L-04** (feito) escrever `docs/medicoes-desempenho.md` (cenários de vídeo; relatório do Laboratório + adb) e um item de vídeo no roteiro de campo.
 - [x] [C] **L-01** (feito) modo leve: preferência, cartão em Ajustes, preset (overlay ao vivo essencial e `taxaHz` 10), sugestão por RAM, campo no relatório, testes. Falta **[R]** medir o ganho no aparelho (cenário V4 de `medicoes-desempenho.md`).
-- [ ] [C] + [R] **L-02** prévia sem imagem na corrida (experimental): implementar atrás de chave do Laboratório; **[R]** medir no aparelho com bateria baixa antes de adotar.
+- [x] [C] **L-02** (feito, experimental) prévia sem imagem na corrida, atrás da chave do Laboratório (desligada por padrão).
+- [ ] [R] **L-02**: medir no aparelho com bateria baixa (60 s ou mais, com e sem a chave; fps do arquivo com `ffprobe`; o vídeo salvo tem a duração toda; a prévia volta na tentativa seguinte) e decidir se o modo leve passa a ligá-la. Cenário V1 de `medicoes-desempenho.md`.
 - [ ] [C] **L-03** memória no relatório (versão mínima).
 - [x] [C] **L-05** (feito) `$state.raw` em `DetalhePercurso.svelte`.
 - [ ] [R] Decidir se o modo leve entra no padrão ou só como sugestão, depois de L-04 medir o ganho.

@@ -489,6 +489,8 @@ export const pt = {
   "ajustes.lab_medir_ajuda": "Guarda um relatório de cada gravação em tela cheia (quadros lentos, travadas e dados do aparelho).",
   "ajustes.lab_gravar": "Gravar o vídeo",
   "ajustes.lab_gravar_ajuda": "Desligado, a câmera e a prévia abrem, mas o vídeo não é gravado e a tentativa é salva só com o áudio. Isola o custo da codificação.",
+  "ajustes.lab_previa": "Prévia sem imagem na corrida (experimental)",
+  "ajustes.lab_previa_ajuda": "Com a tentativa correndo, solta a imagem da câmera na tela para poupar CPU; a câmera e o vídeo gravado continuam normais. O fps entregue dessa fase some do relatório (confira o fps do arquivo gravado). Teste com bateria baixa e confirme que o vídeo salvo tem a duração toda.",
   "ajustes.desempenho": "Diagnóstico de desempenho",
   "ajustes.desempenho_ajuda": "Os relatórios das últimas gravações em tela cheia, do mais novo ao mais velho. Ficam só neste aparelho até você compartilhar.",
   "ajustes.desempenho_vazio": "Nenhum relatório ainda. Grave uma tentativa em tela cheia com “Medir desempenho” ligado no Laboratório.",

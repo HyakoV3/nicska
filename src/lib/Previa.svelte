@@ -11,10 +11,12 @@
   // ao vivo), o "Ligar a câmera" quando ela está desligada e o motivo quando não abriu. Liga sozinha ao aparecer: é aqui (no enquadrar, antes do Standby)
   // que o Android pede a permissão da câmera. A regra de quando desligar é pura (`previaPodeFicar`): app oculto e 60 s parada no enquadrar. O fluxo sai por
   // `fluxo` (bindable) para o Standby emprestar ao gravador: o Android não abre a mesma câmera duas vezes.
-  let { camera, ocupado, fluxo = $bindable(null) }: {
+  let { camera, ocupado, semImagem = false, fluxo = $bindable(null) }: {
     camera: Camera;
     /** Começou (Standby ou gravação): a câmera fica, porque é a imagem que está sendo gravada. */
     ocupado: boolean;
+    /** Experimental (Laboratório, L-02): solta a imagem do <video> sem tocar na câmera. NUNCA zerar `fluxo` nem chamar `desligar()` por isso: a faixa emprestada terminaria e o vídeo gravado pararia no meio. */
+    semImagem?: boolean;
     fluxo?: MediaStream | null;
   } = $props();
   const t = (c: Parameters<typeof i18n.t>[0], p?: Record<string, string | number>) => i18n.t(c, p);
@@ -63,7 +65,10 @@
     return () => clearTimeout(id);
   });
   $effect(() => {
-    if (tela) tela.srcObject = fluxo;
+    if (!tela) return;
+    // Só a LIGAÇÃO com o elemento muda: a câmera e o fluxo seguem vivos para o gravador. Ao voltar a imagem, o `autoplay` retoma; o play() é um reforço.
+    tela.srcObject = semImagem ? null : fluxo;
+    if (!semImagem && fluxo) tela.play?.().catch(() => {});
   });
 </script>
 

@@ -171,15 +171,15 @@ describe("registro (Ajustes → Registro, V2b)", () => {
 
 describe("laboratório de desempenho", () => {
   it("o padrão é overlay ligado, 30 Hz, medir ligado e gravar o vídeo", () => {
-    expect(laboratorioPadrao()).toEqual({ overlayAoVivo: true, taxaHz: 30, medirDesempenho: true, gravarVideo: true });
+    expect(laboratorioPadrao()).toEqual({ overlayAoVivo: true, taxaHz: 30, medirDesempenho: true, gravarVideo: true, previaSemImagem: false });
     expect(lerLaboratorio()).toEqual(laboratorioPadrao());
   });
   it("guarda e lê de volta", () => {
-    salvarLaboratorio({ overlayAoVivo: false, taxaHz: 10, medirDesempenho: false, gravarVideo: false });
-    expect(lerLaboratorio()).toEqual({ overlayAoVivo: false, taxaHz: 10, medirDesempenho: false, gravarVideo: false });
+    salvarLaboratorio({ overlayAoVivo: false, taxaHz: 10, medirDesempenho: false, gravarVideo: false, previaSemImagem: true });
+    expect(lerLaboratorio()).toEqual({ overlayAoVivo: false, taxaHz: 10, medirDesempenho: false, gravarVideo: false, previaSemImagem: true });
   });
   it("lixo vale o padrão, campo a campo", () => {
-    mem["prefs.laboratorio"] = JSON.stringify({ overlayAoVivo: "não", taxaHz: 45, medirDesempenho: 1, gravarVideo: false });
+    mem["prefs.laboratorio"] = JSON.stringify({ overlayAoVivo: "não", taxaHz: 45, medirDesempenho: 1, gravarVideo: false, previaSemImagem: "sim" });
     expect(lerLaboratorio()).toEqual({ ...laboratorioPadrao(), gravarVideo: false });
     mem["prefs.laboratorio"] = JSON.stringify({ taxaHz: "60" });
     expect(lerLaboratorio().taxaHz).toBe(30);

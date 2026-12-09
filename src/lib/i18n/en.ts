@@ -489,6 +489,8 @@ export const en: Dicionario = {
   "ajustes.lab_medir_ajuda": "Saves a report of each full-screen recording (slow frames, stutters and device data).",
   "ajustes.lab_gravar": "Record the video",
   "ajustes.lab_gravar_ajuda": "Off, the camera and the preview open, but the video is not recorded and the attempt is saved with audio only. Isolates the cost of encoding.",
+  "ajustes.lab_previa": "Preview without image while running (experimental)",
+  "ajustes.lab_previa_ajuda": "While the attempt runs, drops the camera image from the screen to save CPU; the camera and the recorded video stay normal. The delivered fps of that phase is left out of the report (check the fps of the recorded file). Test with a low battery and confirm the saved video has the full length.",
   "ajustes.desempenho": "Performance diagnostics",
   "ajustes.desempenho_ajuda": "The reports of the latest full-screen recordings, newest first. They stay only on this device until you share them.",
   "ajustes.desempenho_vazio": "No reports yet. Record a full-screen attempt with “Measure performance” on in the Lab.",

@@ -242,21 +242,23 @@ export function salvarAvisoEnquadrarVisto() {
  * `overlayAoVivo` (padrão ligado): desligado, a tela cheia mostra só a câmera e o botão (nenhum overlay); `taxaHz` (60, 30 ou 10; padrão 30): quantas vezes
  * por segundo o cronômetro do overlay se atualiza; `medirDesempenho` (padrão ligado): grava um relatório de cada gravação (video/desempenho.ts);
  * `gravarVideo` (padrão sim): não = a câmera e a prévia abrem, mas o vídeo não é gravado (isola o custo da codificação; o áudio e o detector seguem).
+ * `previaSemImagem` (padrão desligado, EXPERIMENTAL): com a tentativa correndo, a tela cheia solta a imagem da câmera do <video> (a faixa continua viva para o
+ * gravador) para poupar CPU; o vídeo gravado não muda, mas o fps entregue medido pelo <video> some (o relatório marca isso).
  * Qualquer valor inválido guardado vale o padrão.
  */
 export const TAXAS_DO_CRONOMETRO = [60, 30, 10] as const;
 export type TaxaDoCronometro = (typeof TAXAS_DO_CRONOMETRO)[number];
-export type PrefsLaboratorio = { overlayAoVivo: boolean; taxaHz: TaxaDoCronometro; medirDesempenho: boolean; gravarVideo: boolean };
+export type PrefsLaboratorio = { overlayAoVivo: boolean; taxaHz: TaxaDoCronometro; medirDesempenho: boolean; gravarVideo: boolean; previaSemImagem: boolean };
 
 const CHAVE_LABORATORIO = "prefs.laboratorio";
 
-export const laboratorioPadrao = (): PrefsLaboratorio => ({ overlayAoVivo: true, taxaHz: 30, medirDesempenho: true, gravarVideo: true });
+export const laboratorioPadrao = (): PrefsLaboratorio => ({ overlayAoVivo: true, taxaHz: 30, medirDesempenho: true, gravarVideo: true, previaSemImagem: false });
 
 export function lerLaboratorio(): PrefsLaboratorio {
   const p = laboratorioPadrao();
   const o = lerObjeto(CHAVE_LABORATORIO);
   if (o) {
-    for (const k of ["overlayAoVivo", "medirDesempenho", "gravarVideo"] as const) if (typeof o[k] === "boolean") p[k] = o[k];
+    for (const k of ["overlayAoVivo", "medirDesempenho", "gravarVideo", "previaSemImagem"] as const) if (typeof o[k] === "boolean") p[k] = o[k];
     const hz = (TAXAS_DO_CRONOMETRO as readonly unknown[]).find((x) => x === o.taxaHz);
     if (hz !== undefined) p.taxaHz = hz as TaxaDoCronometro;
   }

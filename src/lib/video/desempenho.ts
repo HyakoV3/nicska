@@ -140,6 +140,8 @@ export type RelatorioDeDesempenho = {
   laboratorio: PrefsLaboratorio;
   /** O modo leve estava ligado nesta gravação (sobrepõe a taxa do Laboratório e o overlay ao vivo); ausente em relatórios antigos. */
   modoLeve?: boolean;
+  /** A prévia ficou sem imagem na fase "correndo" (Laboratório, L-02): o fps entregue medido pelo <video> dessa fase não vale; ausente em relatórios antigos. */
+  previaSemImagem?: boolean;
   fases: Record<FaseDeMedicao, ResumoDeIntervalos>;
   tarefasLongas: { suportado: boolean; n: number; somaMs: number; maxMs: number };
   /** Quadros descartados do <video> da prévia entre o início e o fim, ou nulo se o navegador não diz. */
@@ -155,7 +157,7 @@ export type RelatorioDeDesempenho = {
 };
 
 /** O que o chamador sabe no início e o relatório repete. */
-export type ContextoDoRelatorio = Pick<RelatorioDeDesempenho, "app" | "ambiente" | "qualidadePedida" | "cameraPedida" | "overlay" | "laboratorio"> & Partial<Pick<RelatorioDeDesempenho, "modoLeve">>;
+export type ContextoDoRelatorio = Pick<RelatorioDeDesempenho, "app" | "ambiente" | "qualidadePedida" | "cameraPedida" | "overlay" | "laboratorio"> & Partial<Pick<RelatorioDeDesempenho, "modoLeve" | "previaSemImagem">>;
 
 export type DepsDoMedidor = {
   /** requestAnimationFrame: o callback recebe o carimbo do quadro (ms). */
@@ -405,6 +407,8 @@ export function resumoDaFase(r: RelatorioDeDesempenho, fase: FaseDeMedicao): { n
 /** O fps REAL entregue pela câmera numa fase, para a lista de Ajustes: o contado por quadro entregue; sem ele (relatório antigo, sem `requestVideoFrameCallback`), o total de quadros do <video> pela duração da medição; senão nulo. */
 export function fpsRealDaFase(r: RelatorioDeDesempenho, fase: FaseDeMedicao): number | null {
   const ok = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v) && v > 0;
+  // Sem imagem na prévia, o <video> não conta quadros na fase "correndo": nem o contado por quadro nem o total valem (mediria o arquivo com `ffprobe`).
+  if (r.previaSemImagem && fase === "correndo") return null;
   const f = r.cameraEntregue?.[fase]?.fps;
   if (ok(f)) return f;
   const g = r.quadrosDoVideo?.fpsReal;

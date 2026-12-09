@@ -290,4 +290,17 @@ describe("relatórios antigos e novos", () => {
     expect(fpsRealDaFase(lixo, "standby")).toBeNull();
     expect(fpsConfigurado(lixo)).toBeNull();
   });
+  it("prévia sem imagem: o fps da fase \"correndo\" não vale (nem o do <video>); o standby segue", () => {
+    const fase = (fps: unknown) => ({ n: 9, duracaoMs: 1000, fps, p50Ms: 0, p95Ms: 0, maxMs: 0, lentos: 0, limiarMs: 66.7 });
+    const sem = { ...antigo, previaSemImagem: true, quadrosDoVideo: { descartados: 0, total: 60, fpsReal: 6.1, fpsPedido: 30 }, cameraEntregue: { fpsPedido: 30, standby: fase(29.8), correndo: fase(0.4) } };
+    const [r] = relatoriosDoTexto(JSON.stringify([sem]));
+    expect(r.previaSemImagem).toBe(true);
+    expect(fpsRealDaFase(r, "correndo")).toBeNull();
+    expect(fpsRealDaFase(r, "standby")).toBe(29.8);
+  });
+  it("registra a prévia sem imagem no relatório", () => {
+    const a = montar();
+    a.m.iniciar({ ...contexto(), previaSemImagem: true });
+    expect(a.m.parar()!.previaSemImagem).toBe(true);
+  });
 });

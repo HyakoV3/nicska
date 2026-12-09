@@ -489,6 +489,8 @@ export const es: Dicionario = {
   "ajustes.lab_medir_ajuda": "Guarda un informe de cada grabación a pantalla completa (fotogramas lentos, trabas y datos del dispositivo).",
   "ajustes.lab_gravar": "Grabar el vídeo",
   "ajustes.lab_gravar_ajuda": "Apagado, la cámara y la vista previa se abren, pero el vídeo no se graba y el intento se guarda solo con el audio. Aísla el costo de la codificación.",
+  "ajustes.lab_previa": "Vista previa sin imagen durante el intento (experimental)",
+  "ajustes.lab_previa_ajuda": "Mientras corre el intento, suelta la imagen de la cámara en pantalla para ahorrar CPU; la cámara y el vídeo grabado siguen normales. El fps entregado de esa fase se omite del informe (revisa el fps del archivo grabado). Prueba con batería baja y confirma que el vídeo guardado tiene toda la duración.",
   "ajustes.desempenho": "Diagnóstico de rendimiento",
   "ajustes.desempenho_ajuda": "Los informes de las últimas grabaciones a pantalla completa, del más nuevo al más antiguo. Quedan solo en este dispositivo hasta que los compartas.",
   "ajustes.desempenho_vazio": "Aún no hay informes. Graba un intento a pantalla completa con “Medir rendimiento” activado en el Laboratorio.",
