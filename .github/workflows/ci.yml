@@ -51,9 +51,11 @@ jobs:
           python3 tools/test_gerar_site.py
           # a comparação com o timer comercial (Etapa 7)
           python3 tools/test_comparar_com_timer.py
-          # o gerador de ícone usa o Pillow; num ambiente virtual, porque o Python do sistema recusa `pip install` direto (PEP 668)
+          # o gerador de ícone usa o Pillow e o recorte da voz usa o numpy; num ambiente virtual, porque o Python do sistema recusa `pip install` direto (PEP 668)
           python3 -m venv "$RUNNER_TEMP/venv-icones"
-          "$RUNNER_TEMP/venv-icones/bin/pip" install --quiet pillow
+          "$RUNNER_TEMP/venv-icones/bin/pip" install --quiet pillow numpy
+          # a voz do Standby (gerar-voz-standby.py, recortar-voz.py, efeitos_voz.py), com ffmpeg e espeak-ng falsos
+          "$RUNNER_TEMP/venv-icones/bin/python" tools/test_voz.py
           "$RUNNER_TEMP/venv-icones/bin/python" tools/test_gerar_icone_do_app.py
           "$RUNNER_TEMP/venv-icones/bin/python" tools/test_gerar_icone_do_app_png.py
 
