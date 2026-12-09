@@ -148,7 +148,7 @@ describe("bipe de aviso do Standby", () => {
     const x = new Float32Array(SR * 2).map(() => 0.003 * (Math.random() - 0.5));
     for (let i = 0; i < 0.15 * SR; i++) x[SR / 2 + i] += 0.5 * Math.min(1, i / 240) * Math.sin((2 * Math.PI * FREQUENCIA_AVISO * i) / SR);
     expect(analisar(x, SR).apito).toBeNull();
-    expect(fracaoDeTom(x, SR / 2, SR / 2 + 0.15 * SR, 2700, SR)).toBeLessThan(0.3);
+    expect(fracaoDeTom({ x, ini: SR / 2, fim: SR / 2 + 0.15 * SR, frequencia: 2700, taxa: SR })).toBeLessThan(0.3);
   });
 
   it("o bipe de aviso, tocado antes, não atrapalha agendar nem cancelar o apito", async () => {
@@ -193,7 +193,7 @@ describe("saturação do apito (mais alto, mesma frequência)", () => {
 
   it("o detector ainda acha o tom de 2700 Hz saturado (a fundamental segue lá)", () => {
     const y = aplicar(senoide(SR / 50)); // 20 ms
-    expect(fracaoDeTom(y, 0, y.length, 2700, SR)).toBeGreaterThan(0.5);
+    expect(fracaoDeTom({ x: y, ini: 0, fim: y.length, frequencia: 2700, taxa: SR })).toBeGreaterThan(0.5);
   });
 
   it("o apito saturado inteiro (0,5 s) é achado como apito, não como disparo, a ±2 ms", () => {

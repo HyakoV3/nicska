@@ -1,0 +1,640 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`caracterização do detector (saída exata congelada) > 16 kHz 1`] = `
+{
+  "eventos": [
+    {
+      "amostra": 6538,
+      "tipo": "apito",
+    },
+    {
+      "amostra": 24002,
+      "tipo": "disparo",
+    },
+  ],
+  "resultado": {
+    "apito": 6538,
+    "disparos": [
+      24002,
+    ],
+  },
+  "tempos": {
+    "disparos_ms": [
+      1092,
+    ],
+    "inicio": "detectado",
+  },
+}
+`;
+
+exports[`caracterização do detector (saída exata congelada) > 44,1 kHz 1`] = `
+{
+  "eventos": [
+    {
+      "amostra": 17702,
+      "tipo": "apito",
+    },
+    {
+      "amostra": 66150,
+      "tipo": "disparo",
+    },
+    {
+      "amostra": 97021,
+      "tipo": "disparo",
+    },
+    {
+      "amostra": 101440,
+      "tipo": "disparo",
+    },
+  ],
+  "resultado": {
+    "apito": 17702,
+    "disparos": [
+      66150,
+      97021,
+      101440,
+    ],
+  },
+  "tempos": {
+    "disparos_ms": [
+      1099,
+      1799,
+      1899,
+    ],
+    "inicio": "detectado",
+  },
+}
+`;
+
+exports[`caracterização do detector (saída exata congelada) > apito e cinco tiros 1`] = `
+{
+  "eventos": [
+    {
+      "amostra": 24068,
+      "tipo": "apito",
+    },
+    {
+      "amostra": 86402,
+      "tipo": "disparo",
+    },
+    {
+      "amostra": 103201,
+      "tipo": "disparo",
+    },
+    {
+      "amostra": 115200,
+      "tipo": "disparo",
+    },
+    {
+      "amostra": 158406,
+      "tipo": "disparo",
+    },
+    {
+      "amostra": 164165,
+      "tipo": "disparo",
+    },
+  ],
+  "resultado": {
+    "apito": 24068,
+    "disparos": [
+      86402,
+      103201,
+      115200,
+      158406,
+      164165,
+    ],
+  },
+  "tempos": {
+    "disparos_ms": [
+      1299,
+      1649,
+      1899,
+      2799,
+      2919,
+    ],
+    "inicio": "detectado",
+  },
+}
+`;
+
+exports[`caracterização do detector (saída exata congelada) > apito fora da frequência (3200 Hz) e tiros 1`] = `
+{
+  "eventos": [
+    {
+      "amostra": 14433,
+      "tipo": "disparo",
+    },
+    {
+      "amostra": 57601,
+      "tipo": "disparo",
+    },
+  ],
+  "resultado": {
+    "apito": null,
+    "disparos": [
+      14433,
+      57601,
+    ],
+  },
+  "tempos": {
+    "disparos_ms": [
+      1,
+      900,
+    ],
+    "inicio": "estimado",
+  },
+}
+`;
+
+exports[`caracterização do detector (saída exata congelada) > apito que sobe devagar (pelo tom) e tiros 1`] = `
+{
+  "eventos": [
+    {
+      "amostra": 19730,
+      "tipo": "apito",
+    },
+    {
+      "amostra": 72000,
+      "tipo": "disparo",
+    },
+    {
+      "amostra": 84000,
+      "tipo": "disparo",
+    },
+  ],
+  "resultado": {
+    "apito": 19730,
+    "disparos": [
+      72000,
+      84000,
+    ],
+  },
+  "tempos": {
+    "disparos_ms": [
+      1089,
+      1339,
+    ],
+    "inicio": "detectado",
+  },
+}
+`;
+
+exports[`caracterização do detector (saída exata congelada) > dois apitos (só o primeiro vale) e tiro sobre o segundo 1`] = `
+{
+  "eventos": [
+    {
+      "amostra": 14468,
+      "tipo": "apito",
+    },
+    {
+      "amostra": 120001,
+      "tipo": "disparo",
+    },
+  ],
+  "resultado": {
+    "apito": 14468,
+    "disparos": [
+      120001,
+    ],
+  },
+  "tempos": {
+    "disparos_ms": [
+      2199,
+    ],
+    "inicio": "detectado",
+  },
+}
+`;
+
+exports[`caracterização do detector (saída exata congelada) > fracaoDeTom: valores exatos 1`] = `
+[
+  0.009447350734109182,
+  0.8006200978884603,
+  0.9997324283309803,
+  0.999735956117088,
+  0.9997329242086535,
+  0.00436089569115727,
+  0.0059443338316824785,
+  0.006070613466016475,
+  0.009775604124406645,
+  0.003085548603674787,
+  0.006463998328598736,
+  0.006365034445320197,
+  0.022015117154770922,
+  0.0072018646477353685,
+  0.007665680319056229,
+  0.007862672239590609,
+  0.003047643423914451,
+  0.0034313386122319157,
+  0.009149666535047922,
+  0.008522721656114908,
+  0.0031055156480637343,
+  0.006750061432317475,
+  0.009384652565052158,
+  0.6279143570120224,
+  0.9997327205535502,
+  0.9997358023824788,
+  0.9997325768866585,
+  0.005069382938054668,
+  0.007050935562256861,
+  0.010944422537623627,
+  0.007401121917178559,
+  0.0042044113465543615,
+  0.005964837301239915,
+  0.010328240384127964,
+  0.034926751300073874,
+  0.019899077948144734,
+  0.020903837435957466,
+  0.021188621215240826,
+  0.0037347995572478265,
+  0.003908622202894213,
+  0.008007496663458576,
+  0.006536771355782816,
+  0.0014402112571310975,
+  0.0067280067609498725,
+  0.010897611000009987,
+  0.01246191501773833,
+  0.000001740646007309848,
+  0.000001903689050861425,
+  6.478838606459437e-7,
+  0.0014043870208945812,
+  0.00450533050535108,
+  0.0024541403163189195,
+  0.009918800285295779,
+  0.0028963594622519943,
+  0.0028490171048519146,
+  0.01235089262995233,
+  0.0028796471961037924,
+  0.0014187216336434987,
+  0.0016221086145200674,
+  0.001826798435740496,
+  0.008065731965389851,
+  0.006955850997106567,
+  0.005024278163062122,
+  0.006027458370116046,
+  0.00612469614965863,
+  0.008774975659475508,
+  0.0037772290169942823,
+  0.0008881483412217621,
+  0.0000013813698899671303,
+  6.080815784573608e-7,
+  0.000002903066732304363,
+  0.00933902479261905,
+  0.00390060133525046,
+  0.007412709422274989,
+  0.005017484986591686,
+  0.01281386501446008,
+  0.005842004437380158,
+  0.0024841968346518872,
+  0.000895668515035046,
+  0.00019549510843424104,
+  0.00014821694665108383,
+  0.00004850664640073407,
+  0.009336887495216883,
+  0.0024806823659981312,
+  0.00898671982681133,
+  0.0016106186897680184,
+  0.005244634587703072,
+  0.0025805950963724753,
+  0,
+  0,
+  0,
+]
+`;
+
+exports[`caracterização do detector (saída exata congelada) > janela do apito: apito fora dela reabre a procura 1`] = `
+{
+  "dentro": {
+    "apito": 14468,
+    "disparos": [
+      144000,
+      163203,
+    ],
+  },
+  "fora": {
+    "apito": 96068,
+    "disparos": [
+      144000,
+      163203,
+    ],
+  },
+  "lentoFora": {
+    "apito": 96545,
+    "disparos": [
+      144000,
+    ],
+  },
+  "nenhuma": {
+    "apito": null,
+    "disparos": [
+      144000,
+      163203,
+    ],
+  },
+}
+`;
+
+exports[`caracterização do detector (saída exata congelada) > pisoDeNivel: valores exatos 1`] = `
+[
+  0.125,
+  0.125,
+  0.1125,
+  0.0625,
+  0.05,
+  0.01,
+  0.01,
+  0.01,
+  0.05,
+  0.05,
+]
+`;
+
+exports[`caracterização do detector (saída exata congelada) > reabrirApito no meio de um tom: só um tom novo vale 1`] = `
+[
+  {
+    "amostra": 14468,
+    "tipo": "apito",
+    "vistas": 15488,
+  },
+  {
+    "amostra": 96458,
+    "tipo": "apito",
+    "vistas": 97280,
+  },
+  {
+    "amostra": 144000,
+    "tipo": "disparo",
+    "vistas": 145536,
+  },
+]
+`;
+
+exports[`caracterização do detector (saída exata congelada) > ruído alto (perto do piso) 1`] = `
+{
+  "eventos": [
+    {
+      "amostra": 13,
+      "tipo": "disparo",
+    },
+  ],
+  "resultado": {
+    "apito": null,
+    "disparos": [
+      13,
+    ],
+  },
+  "tempos": {
+    "disparos_ms": [],
+    "inicio": "estimado",
+  },
+}
+`;
+
+exports[`caracterização do detector (saída exata congelada) > saturado (clipping) 1`] = `
+{
+  "eventos": [
+    {
+      "amostra": 9658,
+      "tipo": "apito",
+    },
+    {
+      "amostra": 43200,
+      "tipo": "disparo",
+    },
+    {
+      "amostra": 62402,
+      "tipo": "disparo",
+    },
+  ],
+  "resultado": {
+    "apito": 9658,
+    "disparos": [
+      43200,
+      62402,
+    ],
+  },
+  "tempos": {
+    "disparos_ms": [
+      699,
+      1099,
+    ],
+    "inicio": "detectado",
+  },
+}
+`;
+
+exports[`caracterização do detector (saída exata congelada) > sem esperar apito 1`] = `
+{
+  "eventos": [
+    {
+      "amostra": 57601,
+      "tipo": "disparo",
+    },
+    {
+      "amostra": 91204,
+      "tipo": "disparo",
+    },
+  ],
+  "resultado": {
+    "apito": null,
+    "disparos": [
+      57601,
+      91204,
+    ],
+  },
+  "tempos": {
+    "disparos_ms": [
+      900,
+      1600,
+    ],
+    "inicio": "estimado",
+  },
+}
+`;
+
+exports[`caracterização do detector (saída exata congelada) > sensibilidade alta, tempo morto longo, apito a 3000 Hz 1`] = `
+{
+  "eventos": [
+    {
+      "amostra": 14613,
+      "tipo": "apito",
+    },
+    {
+      "amostra": 57602,
+      "tipo": "disparo",
+    },
+    {
+      "amostra": 81604,
+      "tipo": "disparo",
+    },
+  ],
+  "resultado": {
+    "apito": 14613,
+    "disparos": [
+      57602,
+      81604,
+    ],
+  },
+  "tempos": {
+    "disparos_ms": [
+      896,
+      1396,
+    ],
+    "inicio": "detectado",
+  },
+}
+`;
+
+exports[`caracterização do detector (saída exata congelada) > sensibilidade baixa 1`] = `
+{
+  "eventos": [
+    {
+      "amostra": 57602,
+      "tipo": "disparo",
+    },
+  ],
+  "resultado": {
+    "apito": null,
+    "disparos": [
+      57602,
+    ],
+  },
+  "tempos": {
+    "disparos_ms": [
+      900,
+    ],
+    "inicio": "estimado",
+  },
+}
+`;
+
+exports[`caracterização do detector (saída exata congelada) > silêncio absoluto 1`] = `
+{
+  "eventos": [],
+  "resultado": {
+    "apito": null,
+    "disparos": [],
+  },
+  "tempos": {
+    "disparos_ms": [],
+    "inicio": "estimado",
+  },
+}
+`;
+
+exports[`caracterização do detector (saída exata congelada) > só ruído de fundo 1`] = `
+{
+  "eventos": [],
+  "resultado": {
+    "apito": null,
+    "disparos": [],
+  },
+  "tempos": {
+    "disparos_ms": [],
+    "inicio": "estimado",
+  },
+}
+`;
+
+exports[`caracterização do detector (saída exata congelada) > tiros colados (tempo morto) e cauda longa 1`] = `
+{
+  "eventos": [
+    {
+      "amostra": 24002,
+      "tipo": "disparo",
+    },
+    {
+      "amostra": 33607,
+      "tipo": "disparo",
+    },
+  ],
+  "resultado": {
+    "apito": null,
+    "disparos": [
+      24002,
+      33607,
+    ],
+  },
+  "tempos": {
+    "disparos_ms": [
+      200,
+      400,
+    ],
+    "inicio": "estimado",
+  },
+}
+`;
+
+exports[`caracterização do detector (saída exata congelada) > tiros com eco do estande 1`] = `
+{
+  "eventos": [
+    {
+      "amostra": 24002,
+      "tipo": "disparo",
+    },
+    {
+      "amostra": 28332,
+      "tipo": "disparo",
+    },
+    {
+      "amostra": 67201,
+      "tipo": "disparo",
+    },
+    {
+      "amostra": 74417,
+      "tipo": "disparo",
+    },
+    {
+      "amostra": 124802,
+      "tipo": "disparo",
+    },
+  ],
+  "resultado": {
+    "apito": null,
+    "disparos": [
+      24002,
+      28332,
+      67201,
+      74417,
+      124802,
+    ],
+  },
+  "tempos": {
+    "disparos_ms": [
+      200,
+      290,
+      1100,
+      1250,
+      2300,
+    ],
+    "inicio": "estimado",
+  },
+}
+`;
+
+exports[`caracterização do detector (saída exata congelada) > voz e apito depois 1`] = `
+{
+  "eventos": [
+    {
+      "amostra": 76868,
+      "tipo": "apito",
+    },
+    {
+      "amostra": 120001,
+      "tipo": "disparo",
+    },
+  ],
+  "resultado": {
+    "apito": 76868,
+    "disparos": [
+      120001,
+    ],
+  },
+  "tempos": {
+    "disparos_ms": [
+      899,
+    ],
+    "inicio": "detectado",
+  },
+}
+`;

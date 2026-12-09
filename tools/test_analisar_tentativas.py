@@ -67,11 +67,12 @@ class Sincronia(unittest.TestCase):
     """As constantes da cópia em Python têm de ser as de src/lib/detector.ts e src/lib/apito.ts."""
 
     def test_constantes_iguais_as_do_typescript(self):
-        ts = (RAIZ / "src/lib/detector.ts").read_text(encoding="utf-8")
+        # o detector mora em src/lib/detector.ts e nos irmãos detector*.ts (opções, sinal, histórico, tom, a classe incremental)
+        ts = "\n".join(p.read_text(encoding="utf-8") for p in sorted((RAIZ / "src/lib").glob("detector*.ts")))
         consts = dict(re.findall(r"^(?:export )?const ([A-Z_]+) = ([-\d.]+);", ts, re.M))
         for nome in ["SUBIDA", "TAU_CAUDA_S", "JANELA_ENVELOPE_S", "ATRASO_CAUDA_S", "CONFIRMACAO_S", "HISTORICO_S", "FRACAO_INICIO", "FRACAO_TOM",
                      "NIVEL_MINIMO_TOM", "JANELA_TOM_S", "PASSO_TOM_S", "HITS_PARA_APITO"]:
-            self.assertIn(nome, consts, f"{nome} sumiu de detector.ts")
+            self.assertIn(nome, consts, f"{nome} sumiu de src/lib/detector*.ts")
             self.assertEqual(float(consts[nome]), getattr(a, nome), nome)
         desvios = re.search(r"DESVIOS_TOM_HZ = \[([^\]]+)\]", ts).group(1)
         self.assertEqual(tuple(int(v) for v in desvios.split(",")), a.DESVIOS_TOM_HZ)
