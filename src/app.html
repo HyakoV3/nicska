@@ -9,16 +9,21 @@
       // Aplica o tema salvo antes da primeira pintura (evita piscar). Mantém em sintonia com src/lib/tema.svelte.ts.
       // Numa função própria, para as variáveis não virarem globais (window.t, window.e).
       (function () {
+        var t = null;
+        var e = null;
         try {
-          var t = localStorage.getItem("tema");
-          if (t === "claro" || t === "escuro" || t === "alto-contraste") document.documentElement.dataset.tema = t;
-          // Estilos de cor (lista e chave em src/lib/estilos.ts; o "normal" não leva atributo).
-          var e = localStorage.getItem("estilo");
-          // Os valores antigos do projeto de origem ("pergaminho", "marinho") passam a "titanio" e "telemetria".
-          if (e === "pergaminho") e = "titanio";
-          if (e === "marinho") e = "telemetria";
-          if (e === "titanio" || e === "telemetria") document.documentElement.dataset.estilo = e;
+          t = localStorage.getItem("tema");
+          e = localStorage.getItem("estilo");
         } catch (erro) {}
+        // O Automático (ou nada salvo) vira "escuro" com o aparelho no escuro e fica sem atributo no claro: o CSS só tem
+        // a paleta escura de cada estilo em [data-tema="escuro"] (ver modoEfetivo em src/lib/modos.ts).
+        if (t === "claro" || t === "escuro" || t === "alto-contraste") document.documentElement.dataset.tema = t;
+        else if (typeof matchMedia === "function" && matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.dataset.tema = "escuro";
+        // Estilos de cor (lista e chave em src/lib/estilos.ts; o "normal" não leva atributo).
+        // Os valores antigos do projeto de origem ("pergaminho", "marinho") passam a "titanio" e "telemetria".
+        if (e === "pergaminho") e = "titanio";
+        if (e === "marinho") e = "telemetria";
+        if (e === "titanio" || e === "telemetria") document.documentElement.dataset.estilo = e;
       })();
     </script>
     %sveltekit.head%

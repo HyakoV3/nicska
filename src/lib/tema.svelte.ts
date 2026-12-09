@@ -1,53 +1,56 @@
 // Preferência de aparência: Automático (padrão, segue o sistema), Claro, Escuro ou Alto contraste (I-06, baixa visão).
-// "sistema" não define data-tema e deixa o CSS seguir prefers-color-scheme. O Automático NÃO liga o alto contraste sozinho
-// (prefers-contrast): não se sabe se a WebView repassa essa preferência, e mudar a cor de quem não escolheu surpreenderia.
-// O app.html aplica a escolha salva antes da primeira pintura, para não piscar.
+// Como o Automático vira o modo efetivo (data-tema) está em src/lib/modos.ts. O layout reaplica o modo quando o sistema
+// troca claro/escuro com o app aberto. O Automático NÃO liga o alto contraste sozinho (prefers-contrast): não se sabe se a
+// WebView repassa essa preferência, e mudar a cor de quem não escolheu surpreenderia.
 
 import { CHAVE_ESTILO, ESTILOS, migrarEstilo, type Estilo } from "./estilos";
+import { CONSULTA_ESCURO, TEMAS, ehTema, modoEfetivo, type Tema } from "./modos";
 
-export { ESTILOS, type Estilo };
-
-export const TEMAS = ["sistema", "claro", "escuro", "alto-contraste"] as const;
-export type Tema = (typeof TEMAS)[number];
+export { CONSULTA_ESCURO, ESTILOS, TEMAS, type Estilo, type Tema };
 
 const CHAVE = "tema";
 
-const ehTema = (x: unknown): x is Tema => typeof x === "string" && (TEMAS as readonly string[]).includes(x);
-
-function inicial(): Tema {
+/** O valor guardado na chave, convertido; sem armazenamento (ou nada guardado) devolve o padrão. */
+function lerSalvo<T>(chave: string, converter: (salvo: string) => T | undefined, padrao: T): T {
   try {
-    const salvo = localStorage.getItem(CHAVE);
-    if (ehTema(salvo)) return salvo;
+    const salvo = localStorage.getItem(chave);
+    if (salvo !== null) return converter(salvo) ?? padrao;
   } catch {
-    /* sem armazenamento: segue o sistema */
+    /* sem armazenamento: fica o padrão */
   }
-  return "sistema";
+  return padrao;
 }
 
-/** Aplica o tema ao documento (chamado pelo layout sempre que a escolha muda). */
+function guardar(chave: string, valor: string) {
+  try {
+    localStorage.setItem(chave, valor);
+  } catch {
+    /* preferência não salva */
+  }
+}
+
+const sistemaEscuro = () => typeof matchMedia === "function" && matchMedia(CONSULTA_ESCURO).matches;
+
+/** Define ou tira um atributo data-* do <html>. */
+function marcar(nome: "tema" | "estilo", valor: string | undefined) {
+  if (valor === undefined) delete document.documentElement.dataset[nome];
+  else document.documentElement.dataset[nome] = valor;
+}
+
+/** Aplica o tema ao documento (chamado pelo layout sempre que a escolha muda ou o sistema troca claro/escuro). */
 export function aplicarTema(t: Tema) {
-  if (t === "sistema") delete document.documentElement.dataset.tema;
-  else document.documentElement.dataset.tema = t;
+  marcar("tema", modoEfetivo(t, sistemaEscuro()));
 }
 
 // --- Estilo de cor (normal, titânio, telemetria), independente do modo acima ---
-function estiloInicial(): Estilo {
-  try {
-    const salvo = localStorage.getItem(CHAVE_ESTILO);
-    if (salvo !== null) return migrarEstilo(salvo); // valores antigos (pergaminho, marinho) viram titânio e telemetria
-  } catch {
-    /* sem armazenamento: estilo normal */
-  }
-  return "normal";
-}
 
 /** Aplica o estilo ao documento. O normal é o padrão do CSS, então não leva atributo. */
 export function aplicarEstilo(e: Estilo) {
-  if (e === "normal") delete document.documentElement.dataset.estilo;
-  else document.documentElement.dataset.estilo = e;
+  marcar("estilo", e === "normal" ? undefined : e);
 }
 
-let estiloAtual = $state<Estilo>(estiloInicial());
+// valores antigos do estilo (pergaminho, marinho) viram titânio e telemetria
+let estiloAtual = $state<Estilo>(lerSalvo(CHAVE_ESTILO, migrarEstilo, "normal"));
 
 export const estilo = {
   get atual(): Estilo {
@@ -55,15 +58,11 @@ export const estilo = {
   },
   set atual(v: Estilo) {
     estiloAtual = v;
-    try {
-      localStorage.setItem(CHAVE_ESTILO, v);
-    } catch {
-      /* preferência não salva */
-    }
+    guardar(CHAVE_ESTILO, v);
   },
 };
 
-let atual = $state<Tema>(inicial());
+let atual = $state<Tema>(lerSalvo(CHAVE, (s) => (ehTema(s) ? s : undefined), "sistema"));
 
 export const tema = {
   get atual(): Tema {
@@ -71,10 +70,6 @@ export const tema = {
   },
   set atual(v: Tema) {
     atual = v;
-    try {
-      localStorage.setItem(CHAVE, v);
-    } catch {
-      /* preferência não salva */
-    }
+    guardar(CHAVE, v);
   },
 };

@@ -5,8 +5,8 @@ Uso:  python3 tools/contraste.py            # imprime a tabela e falha (exit 1) 
       python3 tools/contraste.py --markdown # tabela em Markdown (para docs/design-tokens.md)
 
 Lê os tokens do próprio CSS, um conjunto por estilo (normal, titanio, telemetria; ver data-estilo). Em cada estilo há
-o tema claro (um bloco) e o escuro (dois blocos, que precisam ser idênticos: o de @media (prefers-color-scheme: dark)
-e o de [data-tema="escuro"]).
+o tema claro (um bloco) e o escuro (um bloco, [data-tema="escuro"]; o Automático vira data-tema="escuro" com o sistema
+no escuro, pelo script de src/app.html e por src/lib/modos.ts, então não há cópia em @media (prefers-color-scheme)).
 
 O modo "alto contraste" (I-06, :root[data-tema="alto-contraste"]) é uma paleta à parte, de um bloco só, que vale em
 qualquer estilo. Ele é conferido com metas AAA (7:1 no texto e 4,5:1 nos componentes), mais rígidas que as do resto.
@@ -74,10 +74,10 @@ def meta_alto_contraste(minimo):
 
 
 def ler_tokens(texto):
-    """Devolve ({estilo: {"claro": {...}, "escuro": [{...}, {...}]}}, {tokens do alto contraste}) percorrendo o CSS.
+    """Devolve ({estilo: {"claro": {...}, "escuro": [{...}]}}, {tokens do alto contraste}) percorrendo o CSS.
 
-    O estilo vem de [data-estilo="x"] no seletor (sem ele, é o "normal"). O escuro de cada estilo tem dois blocos que
-    precisam ser idênticos: um em @media (prefers-color-scheme: dark) e outro em [data-tema="escuro"]."""
+    O estilo vem de [data-estilo="x"] no seletor (sem ele, é o "normal"). O escuro de cada estilo é um bloco só, em
+    [data-tema="escuro"]."""
     texto = re.sub(r"/\*.*?\*/", "", texto, flags=re.S)
     estilos = {}
     alto = {}
@@ -96,14 +96,14 @@ def ler_tokens(texto):
         if not tokens:
             continue
         contexto = " ".join(pilha)
-        # O bloco do alto contraste é UM bloco próprio. Os escuros "do sistema" só o citam dentro de :not(...), e esses
-        # ficam em @media, então o que o identifica é o seletor ser exatamente :root[data-tema="alto-contraste"].
+        # O bloco do alto contraste é UM bloco próprio: o que o identifica é o seletor ser exatamente
+        # :root[data-tema="alto-contraste"].
         if re.fullmatch(r':root\[data-tema="alto-contraste"\]', pilha[-1]):
             alto.update(tokens)
             continue
         achado = re.search(r'data-estilo="([\w-]+)"', contexto)
         estilo = estilos.setdefault(achado.group(1) if achado else "normal", {"claro": {}, "escuro": []})
-        if "prefers-color-scheme: dark" in contexto or 'data-tema="escuro"' in contexto:
+        if 'data-tema="escuro"' in contexto:
             estilo["escuro"].append(tokens)
         else:
             estilo["claro"].update(tokens)
@@ -121,8 +121,8 @@ def main():
 
     for nome_estilo, est in estilos.items():
         escuros = est["escuro"]
-        if len(escuros) != 2 or escuros[0] != escuros[1]:
-            print(f"ERRO ({nome_estilo}): os dois blocos do escuro precisam existir e ter os mesmos valores.")
+        if len(escuros) != 1:
+            print(f"ERRO ({nome_estilo}): o escuro precisa de exatamente um bloco [data-tema=\"escuro\"] (achei {len(escuros)}).")
             falhas += 1
         if not est["claro"]:
             print(f"ERRO ({nome_estilo}): falta o bloco claro.")
