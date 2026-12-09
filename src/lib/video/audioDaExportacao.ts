@@ -1,7 +1,7 @@
 // O som do motor A da exportação (motorWebCodecs.ts): sai do próprio arquivo, decodificado pelo WebAudio (48 kHz) e recodificado em AAC pelo `AudioEncoder`
 // (Opus no MP4 se o aparelho não tiver AAC). Sem som decodificável ou sem codificador, o motor não serve (`MotorIndisponivel`) e o motor B tenta.
 import { MotorIndisponivel, conferirSinal } from "./exportacao";
-import { esvaziarSeEncheu, primeiraAceita, usarEFechar, type Saida } from "./codificadores";
+import { codificarEFechar, esvaziarSeEncheu, primeiraAceita, usarEFechar, type Saida } from "./codificadores";
 
 export const TAXA_DO_AUDIO = 48_000;
 /** Os codificadores de áudio para MP4, do preferido ao recuo, com o nome que o muxer usa. */
@@ -18,17 +18,23 @@ function opcaoDeAudio(base: BaseDoAudio, par: (typeof CODECS_DE_AUDIO)[number]):
   return { codec: par[1], config };
 }
 
-/** O som do vídeo decodificado em 48 kHz; se não decodifica, o motor não serve. */
+const somQueNaoDecodificou = (cause: unknown) => new MotorIndisponivel("o som do vídeo não decodificou", { cause });
+
+/** O som do vídeo decodificado em 48 kHz; se não decodifica, o motor não serve (a falha de origem fica em `cause`, para o diagnóstico). */
 async function decodificarSom(video: Blob): Promise<AudioBuffer> {
   try {
     return await new OfflineAudioContext(1, 1, TAXA_DO_AUDIO).decodeAudioData(await video.arrayBuffer());
-  } catch {
-    throw new MotorIndisponivel("o som do vídeo não decodificou");
+  } catch (e) {
+    throw somQueNaoDecodificou(e);
   }
 }
 
-/** O som do vídeo decodificado (48 kHz) e o codificador de áudio que o aparelho tem (AAC, senão Opus). Sem som ou sem codificador: o motor não serve. */
+/**
+ * O som do vídeo decodificado (48 kHz) e o codificador de áudio que o aparelho tem (AAC, senão Opus). Sem som ou sem codificador: o motor não serve.
+ * Navegador com `VideoEncoder` e sem `AudioEncoder` sai antes de decodificar (nem lê o arquivo).
+ */
 export async function prepararAudio(video: Blob): Promise<AudioDoVideo> {
+  if (typeof AudioEncoder === "undefined") throw new MotorIndisponivel("sem AudioEncoder");
   const buffer = await decodificarSom(video);
   const base = { sampleRate: TAXA_DO_AUDIO, numberOfChannels: Math.min(2, buffer.numberOfChannels), bitrate: 128_000 };
   const escolhida = await primeiraAceita(CODECS_DE_AUDIO.map((par) => opcaoDeAudio(base, par)), (o) => AudioEncoder.isConfigSupported(o.config));
@@ -52,8 +58,7 @@ async function codificarPedacos(s: SomACodificar): Promise<void> {
   for (let i = 0; i < s.a.buffer.length && !s.falhou(); i += TAXA_DO_AUDIO) {
     conferirSinal(s.sinal);
     const pedaco = pedacoDeAudio(s.a, i);
-    s.enc.encode(pedaco);
-    pedaco.close();
+    codificarEFechar(pedaco, (p) => s.enc.encode(p));
     await esvaziarSeEncheu(s.enc);
   }
 }

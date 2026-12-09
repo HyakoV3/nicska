@@ -4,7 +4,7 @@
 // tocam sem conversão. O vídeo toca 1× (o decodificador é o do <video>): não é mais rápido que o tempo real, mas o arquivo é MP4 de verdade.
 // Só roda se o codificador aceita H.264 NA RESOLUÇÃO DO VÍDEO; senão joga `MotorIndisponivel` e o motor B tenta. Encoder, decoder, <video> e URL sempre se soltam.
 import { codificarAudio, prepararAudio, TAXA_DO_AUDIO, type AudioDoVideo } from "./audioDaExportacao";
-import { coletorDoMp4, esvaziarSeEncheu, primeiraAceita, usarEFechar, type ColetorDoMp4, type Mux, type Saida } from "./codificadores";
+import { codificarEFechar, coletorDoMp4, esvaziarSeEncheu, primeiraAceita, usarEFechar, type ColetorDoMp4, type Mux, type Saida } from "./codificadores";
 import { MotorIndisponivel, bitrateDaExportacao, conferirSinal, tamanhoDaExportacao, type AoProgresso, type EntradaDaExportacao, type MotorDeExportacao } from "./exportacao";
 import { criarDesenhista, criarTela, type Tela } from "./quadroComOverlay";
 import { abrirVideoEscondido, tocarAteOFim, type VideoEscondido } from "./videoEscondido";
@@ -37,8 +37,7 @@ function aCadaQuadro(v: VideoEscondido, enc: VideoEncoder, c: Codificacao & { te
     const quadro = new VideoFrame(c.tela.canvas, { timestamp: Math.round(t * 1e6) });
     const chave = t - ultimaChave >= 2;
     if (chave) ultimaChave = t;
-    enc.encode(quadro, { keyFrame: chave });
-    quadro.close();
+    codificarEFechar(quadro, (q) => enc.encode(q, { keyFrame: chave }));
     c.aoProgresso(v.duracaoS ? Math.min(1, t / v.duracaoS) : null);
     return esvaziarSeEncheu(enc);
   };

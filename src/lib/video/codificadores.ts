@@ -36,6 +36,15 @@ export async function usarEFechar(enc: Codificador, usar: () => Promise<void>): 
   }
 }
 
+/** Manda o quadro ou o pedaço de som ao codificador e o fecha, mesmo se o `encode` jogar (codificador já fechado por erro): senão ele segura memória até o GC. */
+export function codificarEFechar<T extends { close(): void }>(dado: T, codificar: (d: T) => void): void {
+  try {
+    codificar(dado);
+  } finally {
+    dado.close();
+  }
+}
+
 /** O que recebe o MP4 do muxer (o `onData` de um `StreamTarget`) e o arquivo montado com o que chegou. */
 export type ColetorDoMp4 = { onData: (dados: Uint8Array, posicao: number) => void; blob: (tipo: string) => Blob };
 

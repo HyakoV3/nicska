@@ -22,6 +22,8 @@ type Cenario = {
   erroDeAudioNoPedaco?: number;
   abortarNoQuadro?: number;
   abortarNoPedaco?: number;
+  /** O `encode` desse codificador joga na hora (codificador já fechado por erro). */
+  encodeJoga?: TipoDeCodificador;
 };
 let c: Cenario = {};
 let controle = new AbortController();
@@ -106,6 +108,7 @@ class CodificadorFalso {
   encode(x: { rotulo: unknown }, o?: unknown) {
     const i = this.n++;
     anota(`${this.nome}.encode`, x.rotulo, o);
+    if (c.encodeJoga === this.nome) throw new DOMException(`${this.nome} fechado`, "InvalidStateError");
     const erroEm = this.nome === "video" ? c.erroDeVideoNoQuadro : c.erroDeAudioNoPedaco;
     const item = () => this.sair(i, erroEm === i);
     this.fila.push(item);
@@ -236,4 +239,38 @@ describe("caracterização do motor WebCodecs", () => {
       expect(await rodar(cenario)).toMatchSnapshot();
     });
   }
+});
+
+// Os três achados do revisor automático na #62 (código anterior ao A5), presos aqui com asserções diretas, sem snapshot.
+describe("achados do revisor (#62)", () => {
+  it("encode do vídeo joga: o VideoFrame fecha mesmo assim e o erro sobe", async () => {
+    const { fim, log } = await rodar({ encodeJoga: "video" });
+    expect(fim).toEqual(["jogou", "InvalidStateError: video fechado"]);
+    const i = log.findIndex((x) => x[0] === "video.encode");
+    expect(log[i + 1]).toEqual(["VideoFrame.close"]);
+    expect(log.filter((x) => x[0] === "VideoFrame").length).toBe(log.filter((x) => x[0] === "VideoFrame.close").length);
+  });
+  it("encode do áudio joga: o AudioData fecha mesmo assim e o erro sobe", async () => {
+    const { fim, log } = await rodar({ encodeJoga: "audio" });
+    expect(fim).toEqual(["jogou", "InvalidStateError: audio fechado"]);
+    const i = log.findIndex((x) => x[0] === "audio.encode");
+    expect(log[i + 1]).toEqual(["AudioData.close"]);
+    expect(log.filter((x) => x[0] === "AudioData").length).toBe(log.filter((x) => x[0] === "AudioData.close").length);
+  });
+  it("sem AudioEncoder (há VideoEncoder): MotorIndisponivel antes de decodificar o som, e o motor B pode tentar", async () => {
+    vi.stubGlobal("AudioEncoder", undefined);
+    const { fim, log } = await rodar({});
+    expect(fim).toEqual(["jogou", "MotorIndisponivel: sem AudioEncoder"]);
+    expect(log.some((x) => x[0] === "decodeAudioData")).toBe(false);
+    expect(log.at(-1)).toEqual(["video.soltar"]);
+  });
+  it("som que não decodifica: MotorIndisponivel guarda o erro original em `cause`", async () => {
+    c = { decodifica: false };
+    const { motorWebCodecs } = await import("../src/lib/video/motorWebCodecs");
+    const e = await motorWebCodecs.exportar({ video: new Blob([new Uint8Array(10)]), desenho: DESENHO as never }, () => {}, controle.signal).catch((x: unknown) => x);
+    expect(e).toBeInstanceOf(Error);
+    expect((e as Error).name).toBe("MotorIndisponivel");
+    expect((e as Error).message).toBe("o som do vídeo não decodificou");
+    expect(((e as Error).cause as Error)?.message).toBe("formato");
+  });
 });
