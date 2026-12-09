@@ -6,19 +6,21 @@
   import Pontuacao from "./Pontuacao.svelte";
   import { i18n } from "./i18n/index.svelte";
   import { LIMITES_TIMER } from "./preferencias";
-  import { edicaoDe, envelopeParaTela, foiEditada, reprocessar, type Edicao } from "./revisao";
+  import { edicaoDe, foiEditada, type Edicao } from "./revisao";
+  import { CargaDoAudio } from "./revisaoCarga.svelte";
   import RevisaoAcoes from "./RevisaoAcoes.svelte";
   import RevisaoLinha from "./RevisaoLinha.svelte";
   import RevisaoTabela from "./RevisaoTabela.svelte";
   import VideoDaTentativa from "./VideoDaTentativa.svelte";
   import { novoId } from "./registro";
-  import { decodificar, tocarTrecho } from "./revisaoAudio";
+  import { tocarTrecho } from "./revisaoAudio";
+  import { criarTrabalhador } from "./revisaoTrabalhador";
   import { formatarSegundos, hitFactor, pontuar, resumir, type Pontos } from "./tentativa";
   import type { Resultado } from "./timer";
 
   // O resultado de uma tentativa e a revisão dela: a linha do tempo com o envelope e as marcas, apagar ou inserir disparos (e ouvir o trecho),
   // reprocessar o áudio guardado com outra sensibilidade ou tempo morto. Tudo recalcula na hora; a tentativa fica marcada como editada.
-  let { resultado, aoDescartar, aoSalvar, aoPendente, aoNaoSalva, temPercurso = false, percursoId = null, pontosMaximos, seletor }: {
+  let { resultado, aoDescartar, aoSalvar, aoPendente, aoNaoSalva, temPercurso = false, percursoId = null, pontosMaximos, seletor, encoberta = false }: {
     resultado: Resultado;
     /** Avisa quem desenha a barra fixa se ainda há o que salvar (a Nova tentativa, lá, passa a principal depois de salvar). */
     aoPendente?: (pendente: boolean) => void;
@@ -33,6 +35,8 @@
     pontosMaximos?: number;
     /** O seletor de percurso (de Timer.svelte), mostrado logo acima do Salvar: no primeiro uso é por onde se cria o percurso. */
     seletor?: Snippet;
+    /** A tela cheia da próxima tentativa está aberta por cima (A10): o player e o áudio decodificado são soltos até ela fechar. */
+    encoberta?: boolean;
   } = $props();
   const t = (c: Parameters<typeof i18n.t>[0], p?: Record<string, string | number>) => i18n.t(c, p);
   const seg = (ms: number) => formatarSegundos(ms, i18n.idioma);
@@ -46,9 +50,12 @@
   let ajustes = $state({ sensibilidade: r0.detector.sensibilidade, tempoMortoMs: r0.detector.tempoMortoMs });
   let ajustesUsados = $state({ ...ajustes });
 
-  let audio = $state<{ amostras: Float32Array; taxa: number; envelope: Float32Array; zeroS: number } | null>(null);
-  let carregando = $state(true);
-  let falhou = $state(false);
+  // O áudio guardado: decodificado ao abrir, com o reprocesso e o envelope fora da thread principal, e solto debaixo da tela cheia (revisaoCarga.svelte.ts, A10).
+  const carga = new CargaDoAudio({ blob: r0.audio?.blob ?? null, criar: criarTrabalhador });
+  const audio = $derived(carga.audio);
+  const carregando = $derived(carga.carregando);
+  const falhou = $derived(carga.falhou);
+  let reprocessando = $state(false);
   let selecionado = $state<number | null>(null);
   let confirmando = $state<number | null>(null);
   let parar: (() => void) | null = null;
@@ -56,27 +63,25 @@
   /** O vídeo da tentativa (se houve): ouvir um trecho ou escolher um disparo leva o vídeo àquele instante. */
   let player = $state<VideoDaTentativa | null>(null);
   /** O zero no áudio como está agora (o reprocesso pode mudá-lo); sem áudio decodificado, o da escuta ao vivo. */
-  const zeroAtualS = $derived(audio?.zeroS ?? resultado.zeroNoAudioS);
+  const zeroAtualS = $derived(carga.zeroS ?? resultado.zeroNoAudioS);
   const resumo = $derived(resumir(edicao.disparosMs));
   const editada = $derived(foiEditada(edicao));
 
-  onMount(async () => {
-    if (!resultado.audio) {
-      carregando = false;
-      return;
-    }
-    try {
-      const { amostras, taxa } = await decodificar(resultado.audio.blob);
-      const r = reprocessar({ amostras, taxa }, { opcoes: ajustes, zeroEstimadoS: resultado.zeroNoAudioS, inicioOriginal: r0.inicio });
-      if (r) audio = { amostras, taxa, envelope: envelopeParaTela({ amostras, taxa }), zeroS: r.zeroS };
-      else falhou = true;
-    } catch (e) {
-      console.warn("revisao: não deu para decodificar o áudio", e);
-      falhou = true;
-    }
-    carregando = false;
+  onMount(() => void carga.abrir({ opcoes: $state.snapshot(ajustes), zeroEstimadoS: resultado.zeroNoAudioS, inicioOriginal: r0.inicio }));
+  onDestroy(() => {
+    parar?.();
+    carga.soltar();
   });
-  onDestroy(() => parar?.());
+  // A tela cheia abriu por cima: para o trecho que toca e solta o áudio (o player sai da página logo abaixo); fechou sem começar, o áudio volta.
+  $effect(() => {
+    const e = encoberta;
+    untrack(() => {
+      if (!e) return carga.voltar();
+      parar?.();
+      parar = null;
+      carga.soltar();
+    });
+  });
 
   function ouvir(ms: number) {
     player?.irPara(ms);
@@ -86,14 +91,15 @@
     parar = tocarTrecho(audio, { iniS: c - 0.3, fimS: c + 0.7 });
   }
 
-  function reprocessarAgora() {
-    if (!audio) return;
-    const r = reprocessar(audio, { opcoes: ajustes, zeroEstimadoS: resultado.zeroNoAudioS, inicioOriginal: r0.inicio });
+  async function reprocessarAgora() {
+    const usados = $state.snapshot(ajustes);
+    reprocessando = true;
+    const r = await carga.reprocessar({ opcoes: usados, zeroEstimadoS: resultado.zeroNoAudioS, inicioOriginal: r0.inicio });
+    reprocessando = false;
     if (!r) return;
-    audio = { ...audio, zeroS: r.zeroS };
     edicao = edicaoDe(r.disparosMs);
     inicio = r.inicio;
-    ajustesUsados = { ...ajustes };
+    ajustesUsados = { ...usados };
     selecionado = null;
     confirmando = null;
   }
@@ -167,14 +173,14 @@
   {/if}
   </Cartao>
 
-  <VideoDaTentativa bind:this={player} grupo="resultado" id={idTentativa} disparosMs={edicao.disparosMs} zeroNoAudioS={zeroAtualS} {pontos} incompleta={resultado.incompleta} {percursoId} data={resultado.data} />
+  {#if !encoberta}<VideoDaTentativa bind:this={player} grupo="resultado" id={idTentativa} disparosMs={edicao.disparosMs} zeroNoAudioS={zeroAtualS} {pontos} incompleta={resultado.incompleta} {percursoId} data={resultado.data} />{/if}
 
   {#if audio}
     <Cartao titulo={t("revisao.reprocessar")} resumo={t("revisao.avancado")} name="resultado" bind:aberto={reprocessarAberto}>
     <p class="meta">{t("revisao.reprocessar_ajuda")}</p>
     <ControleNumerico rotulo={t("timer.sensibilidade")} ajuda={t("timer.ajuda_sensibilidade")} valor={ajustes.sensibilidade} min={L.sensibilidade.min} max={L.sensibilidade.max} passo={L.sensibilidade.passo} mostrar={(v) => t("timer.unid_pct", { n: Math.round(v * 100) })} aoMudar={(v) => (ajustes.sensibilidade = v)} />
     <ControleNumerico rotulo={t("timer.tempo_morto")} ajuda={t("timer.ajuda_tempo_morto")} valor={ajustes.tempoMortoMs} min={L.tempoMortoMs.min} max={L.tempoMortoMs.max} passo={L.tempoMortoMs.passo} mostrar={(v) => t("timer.unid_ms", { n: v })} aoMudar={(v) => (ajustes.tempoMortoMs = v)} />
-    <button class="botao" onclick={reprocessarAgora} disabled={!mudouAjuste && !editada}>{t(editada ? "revisao.reprocessar_descarta" : "revisao.reprocessar_botao")}</button>
+    <button class="botao" onclick={reprocessarAgora} disabled={reprocessando || (!mudouAjuste && !editada)}>{t(editada ? "revisao.reprocessar_descarta" : "revisao.reprocessar_botao")}</button>
     </Cartao>
   {/if}
 

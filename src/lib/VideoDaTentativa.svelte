@@ -116,7 +116,15 @@
   onMount(async () => {
     video = await reproducao.abrir(id);
   });
-  onDestroy(() => reproducao.fechar());
+  // Sair da página (a tela cheia da próxima tentativa abriu, A10) pausa o vídeo e tira a fonte antes de revogar a URL: o decodificador é solto na hora.
+  onDestroy(() => {
+    if (tela) {
+      tela.pause();
+      tela.removeAttribute("src");
+      tela.load();
+    }
+    reproducao.fechar();
+  });
 
   /** Leva o vídeo ao disparo `ms` (desde o apito; 0 = o apito) e para ali, para a pessoa ver o quadro. Sem vídeo ou sem zero conhecido, nada. */
   export function irPara(ms: number) {
