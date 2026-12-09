@@ -57,12 +57,17 @@ def secao_e_texto(assunto: str) -> tuple[str, str]:
 ORDEM = [*dict.fromkeys(SECOES.values()), "Outras mudanças"]
 
 
-def secoes(itens: list[tuple[str, str]]) -> list[str]:
-    """Os blocos `#### Seção` com seus itens, na ordem das seções."""
+Itens = list[tuple[str, str]]  # (seção, texto) de cada commit
+Nomes = dict[str, str]  # nome da seção em português -> no outro idioma
+
+
+def secoes(itens: Itens, nomes: Nomes | None = None) -> list[str]:
+    """Os blocos `#### Seção` com seus itens, na ordem das seções; `nomes` traduz o nome da seção (sem ele, fica em português)."""
     grupos: dict[str, list[str]] = {}
     for secao, texto in itens:
         grupos.setdefault(secao, []).append(texto)
-    return [f"#### {nome}\n\n" + "\n".join(map("* {}".format, grupos[nome])) for nome in ORDEM if nome in grupos]
+    nomes = nomes or {}
+    return [f"#### {nomes.get(nome, nome)}\n\n" + "\n".join(map("* {}".format, grupos[nome])) for nome in ORDEM if nome in grupos]
 
 
 def lista(assuntos: list[str]) -> str:
@@ -84,15 +89,9 @@ IDIOMAS = {
 def notas_do_release(assuntos: list[str]) -> str:
     """As mudanças do release agrupadas pelo tipo do commit, com o nome da seção em português, inglês e espanhol. Vazio se não há o que listar."""
     itens = sorted(map(secao_e_texto, assuntos), key=lambda x: ORDEM.index(x[0]))
-    grupos: dict[str, list[str]] = {}
-    for secao, texto in itens:
-        grupos.setdefault(secao, []).append(texto)
-    if not grupos:
+    if not itens:
         return ""
-    blocos = []
-    for idioma, nomes in IDIOMAS.items():
-        secoes_do_idioma = [f"#### {nomes.get(nome, nome)}\n\n" + "\n".join(map("* {}".format, grupos[nome])) for nome in ORDEM if nome in grupos]
-        blocos.append(f"## {idioma}\n\n" + "\n\n".join(secoes_do_idioma))
+    blocos = [f"## {idioma}\n\n" + "\n\n".join(secoes(itens, nomes)) for idioma, nomes in IDIOMAS.items()]
     return "\n\n".join(blocos) + "\n"
 
 
