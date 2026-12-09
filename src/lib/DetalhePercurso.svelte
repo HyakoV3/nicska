@@ -32,9 +32,9 @@
   const t = (c: Parameters<typeof i18n.t>[0], p?: Record<string, string | number>) => i18n.t(c, p);
   const SECOES = ["visao", "tentativas", "analises", "comparar"] as const;
 
-  let tentativas = $state<TentativaGuardada[]>([]);
+  let tentativas = $state.raw<TentativaGuardada[]>([]);
   /** Todas as tentativas do percurso (para os gráficos); a lista da aba Tentativas carrega por páginas. */
-  let todas = $state<TentativaGuardada[]>([]);
+  let todas = $state.raw<TentativaGuardada[]>([]);
   let temMais = $state(false);
   let editando = $state(false);
   // O Voltar do Android fecha a janela de edição e volta ao detalhe (CONS-030): quem registra o nível é a `Janela`.
