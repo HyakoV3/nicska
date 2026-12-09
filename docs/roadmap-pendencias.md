@@ -47,7 +47,7 @@ O que fazer e em que ordem (fases, trilhas, responsáveis): [`plano-de-acao.md`]
 ## 4. Etapa 1: calibração com áudio real **[R] gravar, [C] analisar**
 
 - [ ] Gravar 10 a 20 tentativas (Cronômetro com áudio cru, ou vídeo) com gabarito (timer comercial ou vídeo a 60 fps ou mais), incluindo baia vizinha, baia coberta, splits rápidos, recarga e transição.
-- [ ] [C] `tools/analisar-tentativas.py` (envelope, limiar, tempo morto, Goertzel do apito) com relatório por tentativa.
+- [x] [C] `tools/analisar-tentativas.py` (feito) envelope, limiar, tempo morto, Goertzel do apito, subida, pico e cauda de cada tiro, menor split e nível dos vizinhos, com relatório por tentativa (texto e JSON). Cópia do detector conferida com o TypeScript; testada só com WAV sintético e os 2 vídeos de WhatsApp (sem gabarito). Como usar: [`calibracao.md`](calibracao.md#ferramenta-toolsanalisar-tentativaspy).
 - [ ] [C] Medir subida e pico do tiro, eco, nível dos vizinhos e o menor split real; conferir se Opus a 64 kbps desloca o início do tiro (senão o app grava PCM).
 - [ ] [C] Registrar os números em `docs/calibracao.md`.
 
