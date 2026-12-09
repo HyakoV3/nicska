@@ -5,6 +5,7 @@ voz seca (a palavra segue na frente e inteligível). O filtro devolve a voz + a 
 """
 import subprocess
 from pathlib import Path
+from typing import NamedTuple
 
 PADRAO = {
     "eco": "aecho=in_gain=1:out_gain=0.9:delays=150|300:decays=0.4|0.2",
@@ -34,5 +35,12 @@ def grafo(entrada_filtros: str, p: dict = PADRAO) -> str:
     )
 
 
-def aplicar(entrada: Path, saida: Path, entrada_filtros: str = "anull", p: dict = PADRAO) -> None:
-    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(entrada), "-filter_complex", grafo(entrada_filtros, p), "-map", "[saida]", "-ar", "48000", str(saida)], check=True)
+class Efeito(NamedTuple):
+    """Um ajuste de eco e reverberação (`p`, um dos PRESETS) depois de `entrada_filtros` (os filtros que vêm antes, na voz seca)."""
+
+    entrada_filtros: str = "anull"
+    p: dict = PADRAO
+
+    def aplicar(self, entrada: Path, saida: Path) -> None:
+        """Lê `entrada`, aplica o grafo e grava `saida` (48 kHz)."""
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(entrada), "-filter_complex", grafo(self.entrada_filtros, self.p), "-map", "[saida]", "-ar", "48000", str(saida)], check=True)
