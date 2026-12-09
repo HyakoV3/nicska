@@ -158,7 +158,7 @@ describe("pintura e paleta", () => {
       get: (alvo, k) => (k in alvo ? alvo[k as string] : (...a: unknown[]) => void chamadas.push(`${String(k)}:${a.length}`)),
       set: (alvo, k, v) => ((alvo[k as string] = v), true),
     });
-    pintarOverlay(ctx as never, noInstante(6), { paleta: PALETA_DE_RECUO, avatar: null, familia: "sans-serif", familiaDisplay: "sans-serif" });
+    pintarOverlay({ ctx: ctx as never, recursos: { paleta: PALETA_DE_RECUO, avatar: null, familia: "sans-serif", familiaDisplay: "sans-serif" } }, noInstante(6));
     expect(chamadas.some((c) => c.startsWith("fillText"))).toBe(true);
     expect(chamadas.some((c) => c.startsWith("arc"))).toBe(true);
     expect(ctx.globalAlpha).toBe(1);

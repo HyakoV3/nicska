@@ -120,13 +120,13 @@ describe("caracterização da pintura do overlay", () => {
       ] as const)
         it(`${nr} / roundRect ${comRoundRect} / ${s}s / alto contraste ${ac}`, () => {
           const { ctx, log } = contextoGravador(comRoundRect);
-          pintarOverlay(ctx as never, layoutDoOverlay({ largura: 1280, altura: 720 }, { estado: estadoDoOverlay(s, base), dados: base, opcoes: opcoes({}, ac) }), r);
+          pintarOverlay({ ctx: ctx as never, recursos: r }, layoutDoOverlay({ largura: 1280, altura: 720 }, { estado: estadoDoOverlay(s, base), dados: base, opcoes: opcoes({}, ac) }));
           expect(resumo(log)).toMatchSnapshot();
         });
 
   it("por extenso: a pintura do fim com foto, logo e sem roundRect", () => {
     const { ctx, log } = contextoGravador(false);
-    pintarOverlay(ctx as never, layoutDoOverlay({ largura: 1280, altura: 720 }, { estado: estadoDoOverlay(6, base), dados: base, opcoes: opcoes() }), recursos.comFotoELogo);
+    pintarOverlay({ ctx: ctx as never, recursos: recursos.comFotoELogo }, layoutDoOverlay({ largura: 1280, altura: 720 }, { estado: estadoDoOverlay(6, base), dados: base, opcoes: opcoes() }));
     expect(log).toMatchSnapshot();
   });
 
