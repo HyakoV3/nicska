@@ -31,12 +31,11 @@ export function manterImersivo(documento: Documento = document): Imersivo {
   };
   documento.addEventListener("visibilitychange", aoVisivel);
   definirImersivo(true);
-  return {
-    soltar: () => {
-      if (!ativo) return;
-      ativo = false;
-      documento.removeEventListener("visibilitychange", aoVisivel);
-      definirImersivo(false);
-    },
+  const soltar = () => {
+    if (!ativo) return;
+    ativo = false;
+    documento.removeEventListener("visibilitychange", aoVisivel);
+    definirImersivo(false);
   };
+  return { soltar };
 }

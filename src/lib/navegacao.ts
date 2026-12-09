@@ -20,17 +20,39 @@ let ouvindo = false;
 /** `pushState` que esperam o `popstate` de um `history.back()` nosso ainda em andamento (o `back()` é assíncrono: um `pushState` no meio o desfaria). */
 let adiados: (() => void)[] = [];
 
+/** Os `pushState` adiados enquanto o `back()` não voltava: agora podem entrar, na ordem. */
+function soltarAdiados(): void {
+  const prontos = adiados;
+  adiados = [];
+  prontos.forEach((empurrar) => empurrar());
+}
+
 function aoVoltar() {
-  if (ignorarPop > 0) {
-    ignorarPop--; // o popstate de um `history.back()` nosso (nível fechado pela tela)
-    if (ignorarPop === 0) {
-      const prontos = adiados;
-      adiados = [];
-      prontos.forEach((empurrar) => empurrar());
-    }
-    return;
-  }
-  pilha.voltar();
+  if (ignorarPop <= 0) return void pilha.voltar();
+  ignorarPop--; // o popstate de um `history.back()` nosso (nível fechado pela tela)
+  if (ignorarPop === 0) soltarAdiados();
+}
+
+function ouvirVoltar(): void {
+  if (ouvindo) return;
+  window.addEventListener("popstate", aoVoltar);
+  ouvindo = true;
+}
+
+/** Um nível aberto: o id na pilha e se a entrada dele já foi para o histórico. */
+type Nivel = { id: number; entrou: boolean };
+
+function empurrarEntrada(nivel: Nivel): void {
+  if (!pilha.tem(nivel.id)) return; // fechado enquanto esperava: não chegou a criar a entrada
+  pushState("", {});
+  nivel.entrou = true;
+}
+
+function desfazerNivel(nivel: Nivel): void {
+  if (!pilha.remover(nivel.id)) return; // já foi fechado pelo Voltar: a entrada do histórico já saiu
+  if (!nivel.entrou) return;
+  ignorarPop++;
+  history.back();
 }
 
 /**
@@ -39,23 +61,10 @@ function aoVoltar() {
  * Níveis abertos ao sair da tela deixam uma entrada vazia no histórico (um Voltar a mais ao retornar): limitação conhecida.
  */
 export function registrarNivel(fechar: () => void): () => void {
-  if (!ouvindo) {
-    window.addEventListener("popstate", aoVoltar);
-    ouvindo = true;
-  }
-  const id = pilha.empilhar(fechar);
-  let entrou = false;
-  const empurrar = () => {
-    if (!pilha.tem(id)) return; // fechado enquanto esperava: não chegou a criar a entrada
-    pushState("", {});
-    entrou = true;
-  };
+  ouvirVoltar();
+  const nivel: Nivel = { id: pilha.empilhar(fechar), entrou: false };
+  const empurrar = () => empurrarEntrada(nivel);
   if (ignorarPop > 0) adiados.push(empurrar);
   else empurrar();
-  return () => {
-    if (!pilha.remover(id)) return; // já foi fechado pelo Voltar: a entrada do histórico já saiu
-    if (!entrou) return;
-    ignorarPop++;
-    history.back();
-  };
+  return () => desfazerNivel(nivel);
 }

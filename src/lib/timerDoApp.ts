@@ -91,7 +91,9 @@ export function opcoesDeVideoDoApp(fluxoDaCamera?: MediaStream | null): OpcoesDe
   const r = lerRegistro();
   if (r.modo !== "video") return null;
   if (!lerLaboratorio().gravarVideo) return null; // laboratório: a câmera e a prévia abrem, mas o vídeo não é gravado (a tentativa salva normalmente, sem vídeo)
-  return { camera: r.camera, qualidade: lerQualidade(), ...(fluxoDaCamera && { fluxoDaCamera }) };
+  const opcoes: OpcoesDeVideo = { camera: r.camera, qualidade: lerQualidade() };
+  if (fluxoDaCamera) opcoes.fluxoDaCamera = fluxoDaCamera;
+  return opcoes;
 }
 
 type Salvamento = { r: Resultado | null; percursoId: string | null; video?: GravadorDeVideo | null };
