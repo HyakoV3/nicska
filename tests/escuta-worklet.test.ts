@@ -111,4 +111,52 @@ describe("worklet da escuta", () => {
     expect(q).toBeGreaterThanOrEqual(inicioDoTom - BLOCO);
     expect(q).toBeLessThanOrEqual(inicioDoTom + 600);
   });
+
+  // A9: o furo é coberto em blocos fixos, sem um `Float32Array` do tamanho dele (um furo de minutos alocaria megabytes na thread de áudio).
+  it("um furo grande não aloca na thread de áudio um bloco do tamanho dele", () => {
+    const p = new Classe();
+    rodar(p, [silencio()]);
+    quadroAtual += 10 * TAXA; // 10 s sem entrada
+    const tamanhos: number[] = [];
+    const Original = Float32Array;
+    vi.stubGlobal(
+      "Float32Array",
+      class extends Original {
+        constructor(...a: ConstructorParameters<typeof Float32Array>) {
+          super(...a);
+          tamanhos.push(this.length);
+        }
+      },
+    );
+    try {
+      p.process([[silencio()]]);
+    } finally {
+      vi.stubGlobal("Float32Array", Original);
+    }
+    expect(tamanhos.filter((n) => n > BLOCO)).toEqual([]);
+  });
+
+  it("os eventos depois de um furo que não é múltiplo do bloco são os mesmos de alimentar o detector com o silêncio inteiro", async () => {
+    const { Detector } = await import("../src/lib/detector");
+    const p = new Classe();
+    const ref = new Detector(TAXA);
+    const esperados: number[] = [];
+    const ver = (b: Float32Array) => ref.processar(b).forEach((e) => esperados.push(e.amostra));
+    for (let i = 0; i < 40; i++) {
+      p.process([[silencio()]]);
+      ver(silencio());
+      quadroAtual += BLOCO;
+    }
+    const furo = 30 * BLOCO + 77;
+    quadroAtual += furo;
+    ver(new Float32Array(furo));
+    for (let i = 0; i < 120; i++) {
+      const b = tom(i * BLOCO);
+      p.process([[b]]);
+      ver(b);
+      quadroAtual += BLOCO;
+    }
+    expect(esperados.length).toBeGreaterThan(0);
+    expect(postadas.filter((m) => m.t === "evento").map((m) => m.quadro)).toEqual(esperados);
+  });
 });
