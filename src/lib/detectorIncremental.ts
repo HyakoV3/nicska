@@ -10,9 +10,10 @@
 // Os números abaixo são hipóteses medidas em áudio de WhatsApp (AAC); a Etapa 1 os confirma com gravação crua do app.
 // As opções moram em detectorOpcoes.ts, as contas puras em detectorSinal.ts, o histórico circular em detectorHistorico.ts e a procura do apito pelo
 // tom em detectorTom.ts.
-import { Historico } from "./detectorHistorico";
-import { EnvelopeRms, inicioDoSom } from "./detectorSinal";
-import { FRACAO_TOM, ProcuraDoTom } from "./detectorTom";
+import type { Historico } from "./detectorHistorico";
+import { PECAS_PADRAO, type PecasDoDetector } from "./detectorPecas";
+import { inicioDoSom, type EnvelopeRms } from "./detectorSinal";
+import { FRACAO_TOM, type ProcuraDoTom } from "./detectorTom";
 import { OPCOES_PADRAO, pisoDeNivel, type Evento, type OpcoesDetector } from "./detectorOpcoes";
 
 /** O envelope tem de passar de tantas vezes a cauda para contar como disparo. */
@@ -56,6 +57,7 @@ export class Detector {
   constructor(
     readonly taxa: number,
     opcoes: Partial<OpcoesDetector> = {},
+    pecas: PecasDoDetector = PECAS_PADRAO,
   ) {
     this.op = { ...OPCOES_PADRAO, ...opcoes };
     this.piso = pisoDeNivel(this.op.sensibilidade);
@@ -65,11 +67,11 @@ export class Detector {
     this.morto = Math.round((taxa * this.op.tempoMortoMs) / 1000);
     this.decaimento = Math.exp(-1 / (TAU_CAUDA_S * taxa));
     this.atrasoCauda = Math.max(1, Math.round(taxa * ATRASO_CAUDA_S));
-    this.rms = new EnvelopeRms(Math.max(1, Math.round(taxa * JANELA_ENVELOPE_S)));
-    this.amostras = new Historico(this.tamHist);
-    this.envelope = new Historico(this.tamHist);
-    this.caudas = new Historico(this.tamHist);
-    this.tom = new ProcuraDoTom(Math.round(taxa * JANELA_TOM_S), Math.max(1, Math.round(taxa * PASSO_TOM_S)));
+    this.rms = pecas.envelope(Math.max(1, Math.round(taxa * JANELA_ENVELOPE_S)));
+    this.amostras = pecas.historico(this.tamHist);
+    this.envelope = pecas.historico(this.tamHist);
+    this.caudas = pecas.historico(this.tamHist);
+    this.tom = pecas.tom(Math.round(taxa * JANELA_TOM_S), Math.max(1, Math.round(taxa * PASSO_TOM_S)));
   }
 
   /**
