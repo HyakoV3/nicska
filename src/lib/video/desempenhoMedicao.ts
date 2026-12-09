@@ -2,7 +2,8 @@
 // só decide quando.
 import { fpsReal } from "./desempenhoIntervalos";
 import { ColetorDeEnergia } from "./desempenhoEnergia";
-import { ColetorDeEntregues, ColetorDePedacos, ColetorDeTarefasLongas, LacoDeQuadros } from "./desempenhoQuadros";
+import { ColetorDeEntregues } from "./desempenhoEntregues";
+import { ColetorDePedacos, ColetorDeTarefasLongas, LacoDeQuadros } from "./desempenhoQuadros";
 import type { ConfigDaCamera, ContextoDoRelatorio, DepsDoMedidor, FaseDeMedicao, RelatorioDeDesempenho } from "./desempenhoTipos";
 
 export type Medicao = {

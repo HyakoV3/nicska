@@ -1,8 +1,18 @@
 // A ligação do medidor de desempenho (desempenho.ts) com o navegador: requestAnimationFrame, PerformanceObserver("longtask"), o <video> da prévia e a câmera.
+// O <video> é lido na hora (e religado quando muda, desempenhoReligar.ts): a prévia pode abrir depois do começo da medição ou ser recriada.
 // Fino de propósito: a conta está no módulo puro.
 import { abrirBateria, lerEnergia } from "../energia";
 import { lerMemoria } from "../memoria";
 import { ambienteDoAparelho, type AmbienteDoAparelho, type ConfigDaCamera, type DepsDoMedidor } from "./desempenho";
+import { observarReligando } from "./desempenhoReligar";
+
+/** De quanto em quanto tempo o medidor confere se o <video> da prévia (ou o fluxo dele) mudou (A8). Uma consulta ao DOM: barato. */
+const CONFERIR_O_VIDEO_MS = 250;
+
+const vigiarDeTemposEmTempos = (verificar: () => void): (() => void) => {
+  const id = setInterval(verificar, CONFERIR_O_VIDEO_MS);
+  return () => clearInterval(id);
+};
 
 /** As dependências reais. `video` e `fluxo` dizem onde olhar (a prévia e a câmera); podem devolver nulo. */
 export function depsDoNavegador(onde: { video: () => HTMLVideoElement | null; fluxo: () => MediaStream | null }): DepsDoMedidor {
@@ -21,21 +31,9 @@ export function depsDoNavegador(onde: { video: () => HTMLVideoElement | null; fl
         return null;
       }
     },
-    observarQuadrosEntregues: (cb) => {
-      const v = onde.video();
-      if (!v || typeof v.requestVideoFrameCallback !== "function") return null;
-      let id = 0;
-      let ativo = true;
-      const quadro: VideoFrameRequestCallback = (agora, meta) => {
-        if (!ativo) return;
-        cb(agora, typeof meta?.mediaTime === "number" ? meta.mediaTime : null);
-        id = v.requestVideoFrameCallback(quadro);
-      };
-      id = v.requestVideoFrameCallback(quadro);
-      return () => {
-        ativo = false;
-        v.cancelVideoFrameCallback?.(id);
-      };
+    observarQuadrosEntregues: (cb, avisos) => {
+      if (typeof HTMLVideoElement === "undefined" || typeof HTMLVideoElement.prototype.requestVideoFrameCallback !== "function") return null;
+      return observarReligando({ video: onde.video, vigiar: vigiarDeTemposEmTempos }, { ...avisos, quadro: cb });
     },
     bateria: () => abrirBateria(),
     energia: () => lerEnergia(),

@@ -7,6 +7,7 @@ import type { LeituraDeMemoria, ResumoDeMemoria } from "../memoria";
 import type { AdaptacaoNoRelatorio } from "./adaptacao";
 import type { Camera, Qualidade } from "./formato";
 import type { ResumoDeIntervalos } from "./desempenhoIntervalos";
+import type { AvisosDoVinculo } from "./desempenhoReligar";
 
 export type FaseDeMedicao = "standby" | "correndo";
 
@@ -25,7 +26,15 @@ export type QuadrosEntregues = {
   lentos: number;
   limiarMs: number;
 };
-export type CameraEntregue = { fpsPedido: number; standby: QuadrosEntregues; correndo: QuadrosEntregues };
+export type CameraEntregue = {
+  fpsPedido: number;
+  standby: QuadrosEntregues;
+  correndo: QuadrosEntregues;
+  /** Quantas vezes o contador foi religado num <video> (elemento ou fluxo) diferente do último com a medição andando, contando a prévia que abriu depois do
+   * começo (A8). O tempo sem <video> com fluxo fica fora de `duracaoMs` (o fps é o do tempo ligado) e o intervalo que cruza a troca não entra. Ausente em
+   * relatórios antigos. */
+  trocasDoVideo?: number;
+};
 
 export type ConfigDaCamera = { largura: number | null; altura: number | null; fps: number | null };
 export type AmbienteDoAparelho = { userAgent: string; devicePixelRatio: number | null; tela: { largura: number; altura: number } | null; nucleos: number | null; memoriaGb: number | null };
@@ -97,8 +106,9 @@ export type DepsDoMedidor = {
   qualidadeDoVideo?: () => { descartados: number; total: number } | null;
   /** As configurações da câmera agora (`getSettings`: o CONFIGURADO, não o entregue), ou nulo. */
   cameraReal?: () => ConfigDaCamera | null;
-  /** Assina cada quadro que chega ao <video> da prévia (carimbo em ms do mesmo relógio de `agora`, e `mediaTime` em s se houver); devolve como cancelar, ou nulo se não há `requestVideoFrameCallback`. */
-  observarQuadrosEntregues?: (cb: (agoraMs: number, mediaTimeS: number | null) => void) => (() => void) | null;
+  /** Assina cada quadro que chega ao <video> da prévia (carimbo em ms do mesmo relógio de `agora`, e `mediaTime` em s se houver); devolve como cancelar, ou nulo se não há `requestVideoFrameCallback`.
+   * `avisos` dizem quando o contador fica sem <video> com fluxo (ou volta a ter) e quando religou num <video> ou fluxo novo (desempenhoReligar.ts); sem eles, o <video> vale do começo ao fim. */
+  observarQuadrosEntregues?: (cb: (agoraMs: number, mediaTimeS: number | null) => void, avisos?: AvisosDoVinculo) => (() => void) | null;
   /** Abre um leitor vivo da bateria (`navigator.getBattery`), ou nulo se não há. */
   bateria?: () => Promise<(() => EstadoDeBateria | null) | null>;
   /** A economia de energia e o estado térmico agora. */

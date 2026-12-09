@@ -447,6 +447,7 @@ describe("o relatório JSON (caracterização: forma e ordem das chaves)", () =>
           fpsPedido: 30,
           standby: { n: 2, duracaoMs: 1000, fps: 2, p50Ms: 40, p95Ms: 40, maxMs: 40, lentos: 0, limiarMs: 66.7 },
           correndo: { n: 2, duracaoMs: 1000, fps: 2, p50Ms: 40, p95Ms: 993, maxMs: 993, lentos: 1, limiarMs: 66.7 },
+          trocasDoVideo: 0,
         },
         bateria: { inicio: { nivel: 0.5, carregando: true }, fim: { nivel: 0.49, carregando: true } },
         energia: { inicio: { economia: false, termico: 0 }, fim: { economia: false, termico: 0 } },
