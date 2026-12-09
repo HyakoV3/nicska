@@ -22,7 +22,7 @@ class MainActivity : TauriActivity() {
   override fun onNewIntent(intent: android.content.Intent) {
     super.onNewIntent(intent)
     setIntent(intent)
-    compartilhar?.receber(intent)
+    compartilhar?.recebido?.receber(intent)
   }
 
   // A ponte do serviço do timer: `window.NkServico`, usada pelo JavaScript para ligar e desligar o serviço em primeiro plano.
@@ -37,7 +37,7 @@ class MainActivity : TauriActivity() {
     compartilhar = outra
     webView.addJavascriptInterface(outra, "NkCompartilhar")
     registrarPontesDeLeitura(webView)
-    outra.receber(pendente)
+    outra.recebido.receber(pendente)
     pendente = null
   }
 
