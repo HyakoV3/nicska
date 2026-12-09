@@ -114,6 +114,30 @@ Plano completo em [`plano-qualidade-tezcat.md`](plano-qualidade-tezcat.md) (fase
 
 - [ ] [C] Q0 a Q8, uma PR por fase, com o Tezcat reexecutado e a contagem no corpo da PR.
 
+## 8f. Auditoria de vídeo, desempenho, memória e energia: rodada 1 (2026-12-08)
+
+Leitura do código (sem aparelho). Cada item: **bug** (real), **lacuna** ou **medir** (hipótese que o relatório do Laboratório confirma ou nega). Conserto de cada um = uma PR própria, depois das refatorações do [`plano-qualidade-tezcat.md`](plano-qualidade-tezcat.md) que mexem no mesmo arquivo.
+
+**P1**
+- [ ] **A1, bug:** com a câmera lenta (permissão na tela, câmera fria, bateria baixa), o Standby começa depois de 8 s **sem a prévia** (`TelaCheia.svelte:60-66`, `Timer.svelte:140` lê o fluxo na hora, ainda nulo) e o gravador abre a câmera uma segunda vez (`gravadorDeVideo.ts:67-80`): ou falha e a tentativa segue só com áudio, ou toma a câmera da prévia (a faixa termina e a prévia some no meio do Standby). Correção: não começar sem prévia enquanto ela está ligando, ou passar ao gravador um getter lido na hora do `iniciar`. Esforço P.
+- [ ] **A2, lacuna:** com bateria <= 15%, economia ligada ou calor, só há um aviso de 6 s; a gravação não se adapta (`TelaCheia.svelte:79-92`, `energia.ts`). Correção: aplicar sozinho, só na sessão, o modo leve, a prévia sem imagem também no Standby e um teto de 1080p30 (ou 720p30); registrar no relatório que houve degradação automática. Esforço M. **É o caso do problema original.**
+
+**P2**
+- [ ] **A3, medir:** o fps da câmera é só `ideal` (`formato.ts:62`); com economia ou pouca luz o HAL pode entregar 15 fps e ninguém vê fora do Laboratório. Ler `getSettings().frameRate` ao abrir e testar `min: fps*0.8` com recuo em `OverconstrainedError`. P a M.
+- [ ] **A4, medir:** a prévia compõe a câmera em resolução cheia, em tela cheia, a cada quadro, durante toda a gravação (`Previa.svelte`), com caixas translúcidas do overlay por cima (`OverlayDoVideo.svelte`). Comparar `cameraEntregue` com `previaSemImagem` ligado e desligado; no modo leve, caixas opacas. P.
+- [ ] **A5, bug de memória:** a exportação "com os tempos" (motor A) tem pico grande (`motorWebCodecs.ts:36,142,147,152`): `video.arrayBuffer()` copia o vídeo cru, o `AudioBuffer` fica preso até o fim e o muxer em memória (`fastStart: "in-memory"`) mais o `new Blob` copiam a saída. Um 4K de 200 s (~431 MB) pode matar a WebView num aparelho de 4 GB. Demuxar só o áudio, soltar o buffer, usar `StreamTarget`, ou recusar acima de um tamanho. M.
+
+**P3**
+- [ ] **A6:** apagar o vídeo anterior (`cancelar()` dentro de `iniciar`, `limparVideos` ao salvar) compete na fila única do banco com o começo da gravação (`gravadorDeVideo.ts:63,168,180`). Apagar no descarte, ou em fila de baixa prioridade depois da tentativa. P.
+- [ ] **A7:** o laço do overlay ao vivo roda a cada vsync mesmo a 10 Hz (`OverlayAoVivo.svelte`): em tela de 90 a 120 Hz são 9 a 12 acordadas por atualização útil. `setTimeout` alinhado a `1000/taxaHz`. P.
+- [ ] **A8:** o medidor fica preso ao `<video>` que existia quando a medição começou (`desempenhoNavegador.ts:23-38`); se a prévia abriu depois, `cameraEntregue` sai nulo ou baixo demais. Religar o `requestVideoFrameCallback` quando o fluxo mudar. P.
+- [ ] **A9:** `new Float32Array(furo)` sem limite no worklet (`escuta.worklet.ts:309`) e um array `eventos` por quantum (`detector.ts:144`): bloco fixo em laço e array reaproveitado. P. **Detector: só com teste de caracterização.**
+- [ ] **A10:** a Revisão decodifica 200 s de áudio (~38 MB) e reprocessa tudo na thread principal (`Revisao.svelte:62-77`), e continua montada debaixo da tela cheia na próxima tentativa (`Timer.svelte:205`). Worker; pausar e soltar o player ao abrir a tela cheia. M.
+- [ ] **A11:** o ouvinte de `ended` na faixa emprestada nunca é removido (`gravadorDeVideo.ts:103`): hoje inofensivo, vazaria se a tela cheia ficasse aberta entre tentativas. P.
+- [ ] **A12, medir:** a escuta usa `latencyHint: "interactive"` (`escutaNavegador.ts:22`); medir `"balanced"` (consumo e fps) conferindo que a precisão do apito não muda. P.
+
+**Os 3 que mais afetariam o fps com bateria baixa:** A2, A4 e A3 (e o A1 logo atrás: com a câmera lenta o recuo de 8 s dispara mais).
+
 ## 9. Decisões do mantenedor (registro)
 
 - **2026-11-24: zoom de pinça desabilitado em todo o app, a pedido do mantenedor** (`maximum-scale=1, user-scalable=no` em `src/app.html` e `touch-action: pan-x pan-y` no `html`; na tela cheia da gravação, `touch-action: none`). Motivo: a pinça mudava a escala da câmera e do overlay e atrapalhava os toques durante a tentativa. **Ressalva registrada:** isso contraria a WCAG 1.4.4 (redimensionar texto); fica mitigado porque o app segue o tamanho de fonte do sistema Android e usa `rem`. Se uma revisão de acessibilidade ou a Play Store questionar, a decisão foi do mantenedor, não uma omissão; reverter é voltar o viewport e tirar o `touch-action`.
