@@ -14,15 +14,16 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from test_analisar_tentativas import SONS, a, gravar_wav, sinal
+from test_analisar_tentativas import SONS, Wav, a, gravar_wav, sinal
 
 SR = 48000
 ESPERADO = Path(__file__).resolve().with_suffix(".json")
 VIZINHO = SONS + [{"t": 2.4, "tipo": "tiro", "nivel": 0.15}]
 
 
-def wav_inteiro(caminho, x, bits):
-    """WAV de PCM inteiro de 8, 24 ou 32 bits em estéreo (o 16 e o float vêm de gravar_wav); o de 24 usa WAVE_FORMAT_EXTENSIBLE e um bloco ímpar."""
+def wav_inteiro(x, bits):
+    """Os bytes de um WAV de PCM inteiro de 8, 24 ou 32 bits em estéreo (o 16 e o float vêm de gravar_wav); o de 24 usa WAVE_FORMAT_EXTENSIBLE e
+    um bloco ímpar."""
     escala = {8: 127, 24: 8388607, 32: 2147483647}[bits]
     amostras = [round(v * escala) for v in x for _ in range(2)]
     dados = bytes(v + 128 for v in amostras) if bits == 8 else b"".join(v.to_bytes(bits // 8, "little", signed=True) for v in amostras)
@@ -31,7 +32,7 @@ def wav_inteiro(caminho, x, bits):
     extra = struct.pack("<HHIH", 22, bits, 0, 1) + bytes(14) if extensivel else b""
     impar = b"junk" + struct.pack("<I", 3) + b"abc\x00" if extensivel else b""
     corpo = b"WAVE" + b"fmt " + struct.pack("<I", len(cabeca + extra)) + cabeca + extra + impar + b"data" + struct.pack("<I", len(dados)) + dados
-    Path(caminho).write_bytes(b"RIFF" + struct.pack("<I", len(corpo)) + corpo)
+    return b"RIFF" + struct.pack("<I", len(corpo)) + corpo
 
 
 def rodar(argv, d):
@@ -44,8 +45,8 @@ def rodar(argv, d):
 
 
 def caso_documento_e_gabarito(d):
-    gravar_wav(Path(d) / "t1.wav", sinal(2.6, SONS))
-    gravar_wav(Path(d) / "viz.wav", sinal(3.0, VIZINHO))
+    gravar_wav(Path(d) / "t1.wav", Wav(sinal(2.6, SONS)))
+    gravar_wav(Path(d) / "viz.wav", Wav(sinal(3.0, VIZINHO)))
     sha = {n: hashlib.sha256((Path(d) / n).read_bytes()).hexdigest() for n in ("t1.wav", "viz.wav")}
     doc = {"formato": "nicska/1", "tentativas": [
         {"id": "abc", "data": "d1", "inicio": 5, "editada": True, "disparos_ms": [1000], "audio_sha256": sha["t1.wav"],
@@ -68,19 +69,19 @@ def caso_dificil(d):
         "vizinho": (3.0, VIZINHO),
     }
     for nome, (duracao, s) in sons.items():
-        gravar_wav(Path(d) / f"{nome}.wav", sinal(duracao, s))
+        gravar_wav(Path(d) / f"{nome}.wav", Wav(sinal(duracao, s)))
     return rodar([f"<d>/{n}.wav" for n in sons] + ["--sensibilidade", "0.6", "--tempo-morto-ms", "60", "--saida-json", "<d>/r.json"], d)
 
 
 def caso_formatos(d):
     x = sinal(2.2, SONS[:2])
     for bits in (8, 24, 32):
-        wav_inteiro(Path(d) / f"i{bits}.wav", x, bits)
-    gravar_wav(Path(d) / "f32.wav", x, flutuante=True, canais=3)
+        (Path(d) / f"i{bits}.wav").write_bytes(wav_inteiro(x, bits))
+    gravar_wav(Path(d) / "f32.wav", Wav(x, canais=3, flutuante=True))
     (Path(d) / "nada.wav").write_bytes(b"nada")
     (Path(d) / "sem_data.wav").write_bytes(b"RIFF\x0c\x00\x00\x00WAVEjunk\x00\x00\x00\x00")
     (Path(d) / "data_antes.wav").write_bytes(b"RIFF\x0c\x00\x00\x00WAVEdata\x00\x00\x00\x00")
-    gravar_wav(Path(d) / "adpcm.wav", x[:10])
+    gravar_wav(Path(d) / "adpcm.wav", Wav(x[:10]))
     adpcm = bytearray((Path(d) / "adpcm.wav").read_bytes())
     adpcm[20] = 2
     (Path(d) / "adpcm.wav").write_bytes(bytes(adpcm))
@@ -95,7 +96,7 @@ def caso_so_documento(d):
 
 
 def caso_entradas_invalidas(d):
-    gravar_wav(Path(d) / "t1.wav", sinal(0.2, []))
+    gravar_wav(Path(d) / "t1.wav", Wav(sinal(0.2, [])))
     (Path(d) / "outro.json").write_text(json.dumps({"formato": "outra/1"}), encoding="utf-8")
     (Path(d) / "quebrado.json").write_text("{nao", encoding="utf-8")
     (Path(d) / "g.csv").write_text("arquivo;disparos_s\nt1.wav;1,0 x\n", encoding="utf-8")
