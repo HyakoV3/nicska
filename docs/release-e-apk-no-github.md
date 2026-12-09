@@ -11,9 +11,9 @@ A cada PR ou push o `ci.yml` roda (tipos, testes, e2e, Rust, `npm audit`/`cargo 
 
 ## Como lançar uma versão
 
-1. Atualize a versão **nos três lugares** (têm que ser iguais; o workflow confere): `package.json`, `src-tauri/Cargo.toml`, `src-tauri/tauri.conf.json`. O `versionCode` do Android sai da versão (`0.1.0` → 1000, `0.1.1` → 1001, `0.2.0` → 2000); **nunca reutilize** uma versão que já foi para a Play Store.
-2. Passe `npm run check`, `npm test`, `npm run test:e2e`.
-3. `git tag v0.1.1 && git push origin v0.1.1`. O workflow confere a tag × versões, o portão (tipos e testes), compila, roda `apksigner verify` e `aapt dump permissions` (**falha se o APK pedir `INTERNET`**) e publica o release com notas geradas dos commits.
+1. Suba a versão **com `tools/bump.py X.Y.Z`** (sem opção só mostra o que mudaria; **`--aplicar`** grava). Ele muda, juntos, `package.json`, `src-tauri/Cargo.toml`, `src-tauri/tauri.conf.json` (têm que ser iguais; o workflow confere), os dois lockfiles e o "Estado (vX.Y.Z)" do README; recusa versão que não seja maior; e **escreve no `CHANGELOG.md`** o título da versão, a lista de mudanças (os commits da `main` desde a tag anterior, agrupados por tipo: Novidades, Correções, Desempenho, Código, Documentação, Testes, Automação, Manutenção) e o **bloco "🔬 Code Quality" do Tezcat** (`tzt --changelog-inject`, perfil strict, projeto inteiro; precisa do `tzt` instalado, `--sem-tezcat` pula, junto com `--aplicar`). Não mexe no histórico (tags, tabela de `docs/apk-de-teste.md`). O `versionCode` do Android sai da versão (`0.1.0` → 1000, `0.1.1` → 1001, `0.2.0` → 2000); **nunca reutilize** uma versão que já foi para a Play Store. Sem a tag da versão anterior (`git fetch --tags`) a lista de mudanças não é escrita.
+2. Passe `npm run check`, `npm test`, `npm run test:e2e`; abra a PR do bump e mescle.
+3. `git tag vX.Y.Z && git push origin vX.Y.Z`. O workflow confere a tag × versões, o portão (tipos e testes), compila, roda `apksigner verify` e `aapt dump permissions` (**falha se o APK pedir `INTERNET`**) e publica o release com as **notas por tipo de commit** (`tools/mudancas.py --notas <tag anterior> <tag nova>`, com os nomes das seções em português, inglês e espanhol); sem tag anterior, cai na lista automática do GitHub.
 
 ## Segredos (Settings → Secrets and variables → Actions)
 

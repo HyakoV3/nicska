@@ -7,3 +7,9 @@
 "src/lib/i18n/pt.ts" = { clean = false }
 "src/lib/i18n/en.ts" = { clean = false }
 "src/lib/i18n/es.ts" = { clean = false }
+
+[scan]
+# Worktrees e arquivos locais do Claude Code (ignorados pelo Git): são cópias do projeto e inflariam a contagem.
+skip_files = [
+  ".claude/*",
+]

@@ -139,6 +139,10 @@ jobs:
     permissions:
       contents: write
     steps:
+      # O histórico inteiro e as tags: as notas do release vêm dos commits desde a tag anterior (tools/mudancas.py).
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: nicska-*
@@ -150,7 +154,13 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           pre=""; case "${GITHUB_REF_NAME}" in *-*) pre="--prerelease";; esac
-          gh release create "${GITHUB_REF_NAME}" saida/* --title "Nicska ${GITHUB_REF_NAME#v}" --generate-notes $pre
+          # As notas: as mudanças desde a tag anterior, agrupadas pelo tipo do commit, com o nome das seções em pt, en e es (tools/mudancas.py).
+          # Sem tag anterior (primeiro release), cai na lista automática do GitHub.
+          anterior=$(git describe --tags --abbrev=0 "${GITHUB_REF_NAME}^" 2>/dev/null || true)
+          notas=""
+          if [ -n "$anterior" ]; then notas=$(python3 tools/mudancas.py --notas "$anterior" "${GITHUB_REF_NAME}"); fi
+          if [ -n "$notas" ]; then gerar=""; else gerar="--generate-notes"; fi
+          gh release create "${GITHUB_REF_NAME}" saida/* --verify-tag --title "Nicska ${GITHUB_REF_NAME#v}" $gerar --notes "$notas" $pre
 
   play:
     name: Play Store (faixa interna, rascunho)
