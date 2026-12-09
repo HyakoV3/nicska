@@ -25,13 +25,14 @@ export const ESPERA_DA_FAXINA_MS = 5000;
 
 /**
  * A faxina do banco (apagar o vídeo descartado; a retenção ao salvar), em prioridade baixa (A6). A fila é uma só: apagar centenas de pedaços na frente do
- * registro e dos primeiros pedaços atrasaria o começo da gravação. Então ela não entra na fila enquanto há vídeo gravando: vai ao fim dele (depois da tentativa)
- * ou, sem gravação, depois de `esperaMs`.
+ * registro e dos primeiros pedaços atrasaria o começo da gravação. Então ela não entra na fila enquanto um vídeo a ocupa (do Standby, antes do microfone e da
+ * câmera abrirem, até o fim da gravação): vai ao fim dele (depois da tentativa) ou, sem ninguém ocupando, depois de `esperaMs`.
  */
 export class Faxina {
   private passos: (() => void)[] = [];
   private relogio: ReturnType<typeof setTimeout> | null = null;
-  private gravando = false;
+  /** O vídeo que segura a faxina (se preparando ou gravando); nulo = livre. Pelo id: o fim atrasado de um vídeo antigo não solta a faxina do novo. */
+  private ocupante: string | null = null;
 
   /** A fila única de escritas: o que é urgente entra direto nela; a faxina entra pelo `adiar`. */
   readonly fila = new FilaDeEscritas();
@@ -46,14 +47,20 @@ export class Faxina {
     });
   }
 
-  /** Um vídeo começou: a faxina espera ele acabar. */
-  comecou(): void {
-    this.gravando = true;
+  /** O vídeo `id` vai começar (Standby, câmera abrindo) ou começou: a faxina espera ele acabar. */
+  ocupar(id: string): void {
+    this.ocupante = id;
   }
 
-  /** O vídeo acabou. `ja`: fim normal, o guardado vai à fila agora; senão (cancelado: outra tentativa pode estar começando) espera o relógio. */
-  acabou(ja: boolean): void {
-    this.gravando = false;
+  /**
+   * O vídeo `id` acabou (nulo: o que estiver ocupando, como no cancelar). Se outro já ocupa (o fim atrasado de um vídeo antigo), nada muda. `ja`: fim normal,
+   * o guardado vai à fila agora; senão (cancelado, ou desistiu de abrir: outra tentativa pode estar começando) espera o relógio, contado de novo.
+   */
+  liberar(id: string | null, ja: boolean): void {
+    if (id !== null && id !== this.ocupante) return;
+    this.ocupante = null;
+    clearTimeout(this.relogio ?? undefined);
+    this.relogio = null;
     if (ja) this.soltar();
     else this.agendar();
   }
@@ -64,7 +71,7 @@ export class Faxina {
 
   private vencer(): void {
     this.relogio = null;
-    if (!this.gravando) this.soltar();
+    if (this.ocupante === null) this.soltar();
   }
 
   private soltar(): void {

@@ -22,7 +22,8 @@ const ignorar = () => {};
 export class GuardaDoVideo {
   /** O vídeo guardado cuja tentativa ainda não foi salva: é apagado se ela for cancelada, descartada ou substituída por outra. */
   private pendente: string | null = null;
-  private readonly faxina: Faxina;
+  /** A fila do banco e a faxina; quem grava também a ocupa enquanto o vídeo ainda abre (A6). */
+  readonly faxina: Faxina;
 
   constructor(
     private readonly loja: LojaDeVideos,
@@ -39,7 +40,7 @@ export class GuardaDoVideo {
   /** Um vídeo novo começou: fica pendente, a faxina espera ele acabar e o registro dele vai à fila (antes de qualquer pedaço). A promessa falha se a escrita falhar. */
   comecar(v: VideoNovo): Promise<void> {
     this.pendente = v.id;
-    this.faxina.comecou();
+    this.faxina.ocupar(v.id);
     return this.faxina.fila.enfileirar(() => this.loja.iniciarVideo(v.id, v.tipo, v.atrasoMs));
   }
 
@@ -53,7 +54,7 @@ export class GuardaDoVideo {
     try {
       return this.faxina.fila.enfileirar(() => this.loja.finalizarVideo(id, parcial)).catch(ignorar);
     } finally {
-      this.faxina.acabou(true); // depois do finalizar entrar na fila
+      this.faxina.liberar(id, true); // depois do finalizar entrar na fila; o fim atrasado de um vídeo antigo não solta a faxina do novo
     }
   }
 
@@ -61,7 +62,7 @@ export class GuardaDoVideo {
   descartar(): Promise<void> {
     const id = this.pendente;
     this.pendente = null;
-    this.faxina.acabou(false);
+    this.faxina.liberar(null, false);
     return id ? this.faxina.adiar(() => this.loja.apagarVideo(id)) : this.faxina.fila.ultima;
   }
 

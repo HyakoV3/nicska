@@ -32,6 +32,7 @@ export type Abertura = { prefs: PrefsTimer; fone: boolean; minha: number; vigent
 
 /** Abre o microfone e, com `video`, a câmera. Devolve o motivo do erro do microfone, "obsoleta" se a tentativa foi cancelada no meio, ou nulo. */
 export async function abrirMicrofoneECamera(d: Dependencias, t: Abertura): Promise<MotivoDoErroDoTimer | "obsoleta" | null> {
+  if (t.video) d.video?.preparar?.(t.id); // a faxina do banco (A6) não passa na frente enquanto o microfone abre
   const erro = await abrirEscuta(d, t);
   if (erro || !t.video) return erro;
   return (await abrirVideo(d, t)) ? null : "obsoleta";

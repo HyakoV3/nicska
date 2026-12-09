@@ -72,6 +72,8 @@ export type OpcoesDeVideo = Pick<PedidoDeVideo, "camera" | "qualidade" | "fluxoD
 /** O vídeo da tentativa (o `GravadorDeVideo`, ou um falso). Nunca lança: falhas viram "só áudio". */
 export interface VideoLike {
   iniciar(p: PedidoDeVideo): Promise<MotivoSemVideo | null>;
+  /** O vídeo `id` vai começar (chamado no Standby, antes do microfone): a faxina do banco já espera por ele. Opcional (um falso pode não ter). */
+  preparar?(id: string): void;
   /** Fim normal: finaliza o vídeo (inteiro, se não tinha parado antes). */
   parar(): Promise<void>;
   /** Cancelada ou descartada sem salvar: solta a câmera e apaga o vídeo não salvo. */
