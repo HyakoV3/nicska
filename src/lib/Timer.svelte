@@ -202,7 +202,7 @@
 
     {#if snap.estado === "resultado" && snap.resultado}
       {#key snap.resultado}
-        <Revisao resultado={snap.resultado} aoPendente={(p) => (salvarPendente = p)} aoNaoSalva={(n) => (naoSalva = n)} aoDescartar={() => timer?.descartar()} aoSalvar={salvar} temPercurso={percursoId !== null} {percursoId} pontosMaximos={pontosMaximos} seletor={seletorDePercurso} />
+        <Revisao resultado={snap.resultado} aoPendente={(p) => (salvarPendente = p)} aoNaoSalva={(n) => (naoSalva = n)} aoDescartar={() => timer?.descartar()} aoSalvar={salvar} temPercurso={percursoId !== null} {percursoId} pontosMaximos={pontosMaximos} seletor={seletorDePercurso} encoberta={tela !== "fechada"} />
       {/key}
     {:else}
       <TimerVivo {snap} />

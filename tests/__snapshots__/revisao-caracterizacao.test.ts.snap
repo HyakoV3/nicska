@@ -1,0 +1,89 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`o que a Revisão calcula (caracterização) > apito e quatro tiros, ajustes padrão 1`] = `
+{
+  "envelope": {
+    "amostra": [
+      0.001989990007132292,
+      0.001991612371057272,
+      0.5008735656738281,
+      0.7489412426948547,
+      0.542226254940033,
+      0.0019929262343794107,
+      0.0019958666525781155,
+    ],
+    "n": 1600,
+    "soma": 77.47602924040984,
+  },
+  "r": {
+    "disparosMs": [
+      1999,
+      2249,
+      2499,
+      3999,
+    ],
+    "inicio": "detectado",
+    "zeroS": 1.0014166666666666,
+  },
+}
+`;
+
+exports[`o que a Revisão calcula (caracterização) > modo fone (estimado) 1`] = `
+{
+  "envelope": {
+    "amostra": [
+      0.001989990007132292,
+      0.001991612371057272,
+      0.0019873727578669786,
+      0.008931572549045086,
+      0.009154452942311764,
+      undefined,
+      0.0019971858710050583,
+    ],
+    "n": 1200,
+    "soma": 14.833076288341545,
+  },
+  "r": {
+    "disparosMs": [
+      1250,
+      1650,
+    ],
+    "inicio": "estimado",
+    "zeroS": 0.75,
+  },
+}
+`;
+
+exports[`o que a Revisão calcula (caracterização) > sem apito e sem zero: nulo 1`] = `
+{
+  "envelope": null,
+  "r": null,
+}
+`;
+
+exports[`o que a Revisão calcula (caracterização) > sensibilidade e tempo morto mudados 1`] = `
+{
+  "envelope": {
+    "amostra": [
+      0.001989990007132292,
+      0.001991612371057272,
+      0.5008735656738281,
+      0.7489412426948547,
+      0.542226254940033,
+      0.0019929262343794107,
+      0.0019958666525781155,
+    ],
+    "n": 1600,
+    "soma": 77.4375209620921,
+  },
+  "r": {
+    "disparosMs": [
+      1999,
+      2499,
+      3999,
+    ],
+    "inicio": "detectado",
+    "zeroS": 1.0014166666666666,
+  },
+}
+`;
