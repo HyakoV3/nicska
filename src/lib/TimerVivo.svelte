@@ -15,7 +15,7 @@
 {:else}
   <div class="vivo" aria-hidden="true">
     <p class="digitos grande" class:ativo={snap.estado === "escutando"}>{resumo.total === null ? "–,––" : seg(resumo.total)}<span class="unidade"> s</span></p>
-    <p class="contador">{i18n.tn("plural.disparos", resumo.n)}</p>
+    <p class="contador">{i18n.tn("plural.disparos", { n: resumo.n })}</p>
     {#if resumo.splits.length}
       <ol class="splits">
         {#each resumo.splits as sp, i (i)}<li>{seg(sp)}</li>{/each}

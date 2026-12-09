@@ -33,7 +33,7 @@
 
   const seg = (ms: number | null) => (ms === null ? "–" : formatarSegundos(ms, i18n.idioma));
   /** "3 tentativas, 2 pontuadas": o HF só conta as pontuadas, então a contagem diz quantas são. */
-  const detalheContagem = (l: Linha) => [i18n.tn("plural.tentativas", l.tentativas), l.pontuadas > 0 ? i18n.tn("plural.pontuadas", l.pontuadas) : ""].filter(Boolean).join(", ");
+  const detalheContagem = (l: Linha) => [i18n.tn("plural.tentativas", { n: l.tentativas }), l.pontuadas > 0 ? i18n.tn("plural.pontuadas", { n: l.pontuadas }) : ""].filter(Boolean).join(", ");
   const hf = (v: number | null) => (v === null ? "–" : new Intl.NumberFormat(i18n.idioma, { minimumFractionDigits: 4, maximumFractionDigits: 4 }).format(v));
 </script>
 

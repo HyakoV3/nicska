@@ -8,8 +8,10 @@ export type Contexto = { largura: number; altura: number; tema: Rgb };
 /** A luminância (0 a 255) de um pixel, pelos pesos do Rec. 601. */
 export const luminancia = (r: number, g: number, b: number): number => 0.299 * r + 0.587 * g + 0.114 * b;
 
+type TransformacaoDePixel = (r: number, g: number, b: number) => Rgb;
+
 /** Aplica `f` a cada pixel (r, g, b) e grava o trio devolvido; o alfa não muda. */
-function porPixel(d: Uint8ClampedArray, f: (r: number, g: number, b: number) => Rgb): Uint8ClampedArray {
+function porPixel(d: Uint8ClampedArray, f: TransformacaoDePixel): Uint8ClampedArray {
   for (let i = 0; i + 3 < d.length; i += 4) {
     const [r, g, b] = f(d[i], d[i + 1], d[i + 2]);
     d[i] = r;

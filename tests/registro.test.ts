@@ -50,7 +50,7 @@ describe("id estável por resultado (CONS-002)", () => {
     const r = resultado(null);
     await arm.salvarTentativa(await montarTentativa(r, "p1", REV, "id-fixo"));
     await arm.salvarTentativa(await montarTentativa(r, "p1", { ...REV, disparosMs: [1500], apagados: 1 }, "id-fixo"));
-    const { itens: tentativas } = await arm.tentativas("p1", 50);
+    const { itens: tentativas } = await arm.tentativas("p1", { limite: 50 });
     expect(tentativas).toHaveLength(1);
     expect(tentativas[0].disparos_ms).toEqual([1500]);
   });

@@ -18,7 +18,7 @@ export function lembrar(lista: NomeLembrado[], item: NomeLembrado): NomeLembrado
 }
 
 /** Até `limite` nomes para o que está sendo digitado: nada se o campo está vazio; fora os que já existem como percurso e o que já está escrito por inteiro. */
-export function sugerir(lista: NomeLembrado[], digitado: string, existentes: string[], limite = 5): NomeLembrado[] {
+export function sugerir(lista: NomeLembrado[], { digitado, existentes, limite = 5 }: { digitado: string; existentes: string[]; limite?: number }): NomeLembrado[] {
   const busca = normalizar(digitado);
   if (!busca) return [];
   const fora = new Set(existentes.map(normalizar));

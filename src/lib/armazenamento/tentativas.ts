@@ -71,17 +71,17 @@ export class ArmazenamentoDeTentativas extends ArmazenamentoDeEscritaDeTentativa
   /** Apaga o percurso e, junto, as tentativas e os áudios dele, numa transação só. Devolve quantas tentativas foram. */
   async apagarPercurso(id: string): Promise<number> {
     const b = await this.abrir();
-    return transacao(b, ["percursos", "tentativas", "audios", "videos", "videos_pedacos"], "readwrite", (t) => apagarNa(t, id));
+    return transacao({ banco: b, lojas: ["percursos", "tentativas", "audios", "videos", "videos_pedacos"], modo: "readwrite" }, (t) => apagarNa(t, id));
   }
 
   /** Uma página das tentativas de um percurso, da mais nova para a mais antiga, começando depois de `antes` (ou do começo). */
-  async tentativas(percursoId: string, limite: number = TAMANHO_DA_PAGINA, antes?: Posicao, donoId?: string): Promise<Pagina> {
+  async tentativas(percursoId: string, { limite = TAMANHO_DA_PAGINA, antes, donoId }: { limite?: number; antes?: Posicao; donoId?: string } = {}): Promise<Pagina> {
     return this.pagina({ percursoId, limite, antes, donoId });
   }
 
   private async pagina(pedido: PedidoDePagina): Promise<Pagina> {
     const b = await this.abrir();
-    return transacao(b, ["tentativas"], "readonly", (t) => lerPagina(t, pedido));
+    return transacao({ banco: b, lojas: ["tentativas"], modo: "readonly" }, (t) => lerPagina(t, pedido));
   }
 
   /** Todas as tentativas de um percurso (para os gráficos e o ranking), da mais nova para a mais antiga. */
@@ -99,6 +99,6 @@ export class ArmazenamentoDeTentativas extends ArmazenamentoDeEscritaDeTentativa
   /** Por percurso: quantas tentativas, quando foi a última e o melhor (menor) tempo total. Uma leitura só, para a lista do histórico. */
   async resumoPorPercurso(donoId?: string): Promise<Resumos> {
     const b = await this.abrir();
-    return transacao(b, ["tentativas"], "readonly", (t) => resumir(t, donoId));
+    return transacao({ banco: b, lojas: ["tentativas"], modo: "readonly" }, (t) => resumir(t, donoId));
   }
 }

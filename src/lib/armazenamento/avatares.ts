@@ -9,7 +9,7 @@ export class ArmazenamentoDeAvatares extends ArmazenamentoDeTentativas {
   async salvarAvatar(atiradorId: string, dados: Blob): Promise<void> {
     const b = await this.abrir();
     const avatar: Avatar = { dados, tipo: dados.type, atualizadoEm: Date.now() };
-    await transacao(b, ["avatares"], "readwrite", (t) => {
+    await transacao({ banco: b, lojas: ["avatares"], modo: "readwrite" }, (t) => {
       t.objectStore("avatares").put(avatar, atiradorId);
     });
   }
@@ -17,13 +17,13 @@ export class ArmazenamentoDeAvatares extends ArmazenamentoDeTentativas {
   /** A foto do atirador, ou nulo se não há. */
   async lerAvatar(atiradorId: string): Promise<Avatar | null> {
     const b = await this.abrir();
-    const a = await transacao(b, ["avatares"], "readonly", (t) => pedido(t.objectStore("avatares").get(atiradorId) as IDBRequest<Avatar | undefined>));
+    const a = await transacao({ banco: b, lojas: ["avatares"], modo: "readonly" }, (t) => pedido(t.objectStore("avatares").get(atiradorId) as IDBRequest<Avatar | undefined>));
     return a ?? null;
   }
 
   async apagarAvatar(atiradorId: string): Promise<void> {
     const b = await this.abrir();
-    await transacao(b, ["avatares"], "readwrite", (t) => {
+    await transacao({ banco: b, lojas: ["avatares"], modo: "readwrite" }, (t) => {
       t.objectStore("avatares").delete(atiradorId);
     });
   }

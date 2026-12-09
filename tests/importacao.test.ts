@@ -25,7 +25,7 @@ const tentativa = (id: string, extra: Partial<TentativaGuardada> = {}): Tentativ
   ...extra,
 });
 const backupDe = (id: string, nome: string, tentativas: TentativaGuardada[]) => JSON.stringify(montarBackup("t", { atirador: { id, nome }, percursos: [percurso], tentativas }));
-const compartilhadoDe = (id: string, nome: string, tentativas: TentativaGuardada[]) => JSON.stringify(montarCompartilhado("t", { id, nome }, percurso, tentativas));
+const compartilhadoDe = (id: string, nome: string, tentativas: TentativaGuardada[]) => JSON.stringify(montarCompartilhado("t", { atirador: { id, nome }, percurso, tentativas }));
 
 beforeEach(() => {
   guardado.ids = { percursos: new Set(), tentativas: new Set(), atiradores: new Set() };

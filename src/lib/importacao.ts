@@ -28,7 +28,7 @@ export function comoDeOutro(doc: Importavel): Importavel {
 
 /** O que entra, dado quem é o dono das tentativas sem `atirador_id` (puro: `aqui` são os ids que já existem). */
 export function novidadesDoDono({ doc, aqui, meuId, dono }: { doc: Importavel; aqui: JaAqui; meuId: string; dono: Dono }): Novidades {
-  return novidades(dono === "outro" ? comoDeOutro(doc) : doc, aqui, meuId);
+  return novidades(dono === "outro" ? comoDeOutro(doc) : doc, { aqui, meuId });
 }
 
 /** Lê e valida o texto e conta o que entraria, sem gravar. Joga `ErroDeDocumento` se o arquivo não presta. */

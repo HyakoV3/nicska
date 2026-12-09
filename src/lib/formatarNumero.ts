@@ -4,7 +4,7 @@
 const cache = new Map<string, Intl.NumberFormat>();
 
 /** O formatador do `idioma` com `minimo` a `maximo` casas decimais (o mesmo objeto nas próximas chamadas). */
-export function formatadorDeNumero(idioma: string, minimo: number, maximo: number = minimo): Intl.NumberFormat {
+export function formatadorDeNumero(idioma: string, { minimo, maximo = minimo }: { minimo: number; maximo?: number }): Intl.NumberFormat {
   const chave = `${idioma}|${minimo}|${maximo}`;
   const pronto = cache.get(chave);
   if (pronto) return pronto;
@@ -14,7 +14,7 @@ export function formatadorDeNumero(idioma: string, minimo: number, maximo: numbe
 }
 
 /** `v` com exatamente `casas` casas decimais, no separador do idioma. */
-export const numeroComCasas = (v: number, casas: number, idioma: string): string => formatadorDeNumero(idioma, casas).format(v);
+export const numeroComCasas = (v: number, casas: number, idioma: string): string => formatadorDeNumero(idioma, { minimo: casas }).format(v);
 
 /** Quantos formatadores o cache guarda (para os testes). */
 export const tamanhoDoCacheDeNumeros = (): number => cache.size;

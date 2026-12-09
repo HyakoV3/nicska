@@ -55,7 +55,7 @@
   const passosDaExportacao = (motores: MotorDeExportacao[]) => ({
     preparar: (s: AbortSignal) => prepararEntrada(pedido, s),
     motores,
-    entregar: (b: Blob) => compartilharVideo(b, nomeComTempos(nomeCru, b.type), t("compartilhar_video.enviar_video")),
+    entregar: (b: Blob) => compartilharVideo({ blob: b, nome: nomeComTempos(nomeCru, b.type), titulo: t("compartilhar_video.enviar_video") }),
     manterTelaAcesa: () => manterTelaAcesa(),
   });
 

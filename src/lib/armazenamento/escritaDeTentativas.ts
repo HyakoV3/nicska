@@ -30,12 +30,11 @@ export class ArmazenamentoDeEscritaDeTentativas extends ArmazenamentoDePercursos
     const final: TentativaGuardada = audio ? { ...t, audio: { tipo: audio.tipo, segundos: audio.segundos, bytes: audio.blob.size } } : { ...t };
     const b = await this.abrir();
     await comLimite(
-      transacao(b, ["tentativas", "audios"], "readwrite", (tr) => {
+      transacao({ banco: b, lojas: ["tentativas", "audios"], modo: "readwrite" }, (tr) => {
         tr.objectStore("tentativas").put(final);
         if (dados) tr.objectStore("audios").put({ dados, tipo: audio!.tipo }, final.id);
       }),
-      LIMITE_PARA_GUARDAR_MS,
-      "o armazenamento demorou demais para guardar a tentativa",
+      { ms: LIMITE_PARA_GUARDAR_MS, motivo: "o armazenamento demorou demais para guardar a tentativa" },
     );
     return final;
   }
@@ -43,7 +42,7 @@ export class ArmazenamentoDeEscritaDeTentativas extends ArmazenamentoDePercursos
   /** Troca só a pontuação de uma tentativa já guardada (nula tira a pontuação). Devolve a tentativa como ficou, ou nulo se ela não existe mais. */
   async definirPontos(id: string, pontos: TentativaGuardada["pontos"] | null): Promise<TentativaGuardada | null> {
     const b = await this.abrir();
-    return transacao(b, ["tentativas"], "readwrite", (t) => trocarPontos(t, { id, pontos }));
+    return transacao({ banco: b, lojas: ["tentativas"], modo: "readwrite" }, (t) => trocarPontos(t, { id, pontos }));
   }
 
   /**
@@ -53,7 +52,7 @@ export class ArmazenamentoDeEscritaDeTentativas extends ArmazenamentoDePercursos
    */
   async trocarPercurso(id: string, percursoId: string): Promise<TentativaGuardada | null> {
     const b = await this.abrir();
-    return transacao(b, ["tentativas", "percursos"], "readwrite", async (t) => {
+    return transacao({ banco: b, lojas: ["tentativas", "percursos"], modo: "readwrite" }, async (t) => {
       const atual = (await pedido(t.objectStore("tentativas").get(id))) as TentativaGuardada | undefined;
       const destino = await pedido(t.objectStore("percursos").getKey(percursoId));
       if (!atual || destino === undefined) return null;
@@ -67,13 +66,13 @@ export class ArmazenamentoDeEscritaDeTentativas extends ArmazenamentoDePercursos
   /** O áudio de uma tentativa, ou nulo se não existe (importada de um backup, ou apagada). */
   async audio(id: string): Promise<Blob | null> {
     const b = await this.abrir();
-    const v = await transacao(b, ["audios"], "readonly", (t) => pedido(t.objectStore("audios").get(id)) as Promise<{ dados: ArrayBuffer; tipo: string } | undefined>);
+    const v = await transacao({ banco: b, lojas: ["audios"], modo: "readonly" }, (t) => pedido(t.objectStore("audios").get(id)) as Promise<{ dados: ArrayBuffer; tipo: string } | undefined>);
     return v ? new Blob([v.dados], { type: v.tipo }) : null;
   }
 
   async apagarTentativa(id: string): Promise<void> {
     const b = await this.abrir();
-    await transacao(b, ["tentativas", "audios", "videos", "videos_pedacos"], "readwrite", (t) => {
+    await transacao({ banco: b, lojas: ["tentativas", "audios", "videos", "videos_pedacos"], modo: "readwrite" }, (t) => {
       t.objectStore("tentativas").delete(id);
       t.objectStore("audios").delete(id);
       apagarVideoNa(t, id);

@@ -118,7 +118,7 @@
         <li>
           <label class:ativo={marcada}>
             <input type="checkbox" checked={marcada} disabled={!marcada && selecionadas.length >= MAXIMO} onchange={() => alternar(s.dia)} />
-            <span>{t("graficos.sessao", { dia: diaCurto(s.dia), n: i18n.tn("plural.tentativas", s.r.tentativas) })}</span>
+            <span>{t("graficos.sessao", { dia: diaCurto(s.dia), n: i18n.tn("plural.tentativas", { n: s.r.tentativas }) })}</span>
           </label>
         </li>
       {/each}

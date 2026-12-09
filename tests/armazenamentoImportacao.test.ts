@@ -8,17 +8,17 @@ import { audio, novo, percurso, tentativa } from "./armazenamentoFalsos";
 describe("tentativas de outras pessoas (Etapa 8)", () => {
   const outro = { id: "o1", nome: "Ana", divisao: "Open" };
   const dela = [tentativa("p1", 5000, { id: "x1", disparos_ms: [1000, 1300] }), tentativa("p1", 6000, { id: "x2", disparos_ms: [900, 1250] })];
-  const compartilhado = () => lerCompartilhado(JSON.stringify(montarCompartilhado("x", outro, percurso("p1"), dela)));
+  const compartilhado = () => lerCompartilhado(JSON.stringify(montarCompartilhado("x", { atirador: outro, percurso: percurso("p1"), tentativas: dela })));
 
   it("importa o percurso e as tentativas dela, guarda quem é, e importar de novo não duplica", async () => {
     const a = novo();
-    const n = novidades(compartilhado(), await a.ids(), "eu");
+    const n = novidades(compartilhado(), { aqui: await a.ids(), meuId: "eu" });
     expect(n.atiradores).toEqual([outro]);
     await a.importar(n);
     expect((await a.percursos()).map((p) => p.id)).toEqual(["p1"]);
     expect(await a.atiradores()).toEqual([outro]);
     expect((await a.tentativas("p1")).itens.map((t) => [t.id, t.atirador_id])).toEqual([["x2", "o1"], ["x1", "o1"]]);
-    const de_novo = novidades(compartilhado(), await a.ids(), "eu");
+    const de_novo = novidades(compartilhado(), { aqui: await a.ids(), meuId: "eu" });
     expect(de_novo).toMatchObject({ atiradores: [], percursos: [], tentativas: [], jaExistiam: 2 });
     await a.importar(de_novo);
     expect((await a.resumo()).tentativas).toBe(2);
@@ -27,25 +27,25 @@ describe("tentativas de outras pessoas (Etapa 8)", () => {
   it("as minhas listas (histórico, resumo, gráficos) não misturam as dela; quem pede por dono só vê as dele", async () => {
     const a = novo();
     await a.salvarTentativa(tentativa("p1", 1000, { id: "m1", disparos_ms: [1500] }));
-    await a.importar(novidades(compartilhado(), await a.ids(), "eu"));
+    await a.importar(novidades(compartilhado(), { aqui: await a.ids(), meuId: "eu" }));
     expect((await a.tentativas("p1")).itens).toHaveLength(3); // sem dono: tudo (o ranking precisa disso)
-    expect((await a.tentativas("p1", 10, undefined, "eu")).itens.map((t) => t.id)).toEqual(["m1"]);
+    expect((await a.tentativas("p1", { limite: 10, donoId: "eu" })).itens.map((t) => t.id)).toEqual(["m1"]);
     expect((await a.todasDoPercurso("p1", "eu")).map((t) => t.id)).toEqual(["m1"]);
     expect(await a.resumoPorPercurso("eu")).toEqual({ p1: { tentativas: 1, ultima: 1000, melhorMs: 1500 } });
     expect((await a.resumoPorPercurso()).p1.tentativas).toBe(3);
-    expect((await a.tentativas("p1", 10, undefined, "o1")).itens.map((t) => t.id)).toEqual(["x2", "x1", "m1"]); // as dele e as sem dono (que são "minhas" para qualquer dono)
+    expect((await a.tentativas("p1", { limite: 10, donoId: "o1" })).itens.map((t) => t.id)).toEqual(["x2", "x1", "m1"]); // as dele e as sem dono (que são "minhas" para qualquer dono)
   });
 
   it("o backup leva as tentativas e as pessoas importadas, e restaura tudo igual", async () => {
     const a = novo();
     await a.salvarTentativa(tentativa("p1", 1000, { id: "m1" }));
-    await a.importar(novidades(compartilhado(), await a.ids(), "eu"));
+    await a.importar(novidades(compartilhado(), { aqui: await a.ids(), meuId: "eu" }));
     const tudo = await a.tudo();
     const texto = JSON.stringify(montarBackup("x", { atirador: { id: "eu", nome: "Eu" }, percursos: tudo.percursos, tentativas: tudo.tentativas, outros: tudo.atiradores }, new Date("2026-11-22T12:00:00Z")));
     await a.apagarTudo();
     expect(await a.atiradores()).toEqual([]);
     const doc = paraImportavel(lerBackup(texto));
-    await a.importar(novidades(doc, await a.ids(), "eu"));
+    await a.importar(novidades(doc, { aqui: await a.ids(), meuId: "eu" }));
     const volta = await a.tudo();
     expect(volta.atiradores).toEqual([outro]);
     expect(volta.tentativas.map((t) => [t.id, t.atirador_id])).toEqual(tudo.tentativas.map((t) => [t.id, t.atirador_id]));
@@ -69,7 +69,7 @@ describe("backup: exportar, limpar os dados e importar devolve exatamente o mesm
 
     const doc = lerBackup(texto);
     const ids = await a.ids();
-    const n = novidades(paraImportavel(doc), ids);
+    const n = novidades(paraImportavel(doc), { aqui: ids });
     expect(n.tentativas).toHaveLength(3);
     await a.importar(n);
 
@@ -80,7 +80,7 @@ describe("backup: exportar, limpar os dados e importar devolve exatamente o mesm
     expect(JSON.stringify(montarBackup("0.1.0", { atirador, percursos: depois.percursos, tentativas: depois.tentativas }, new Date("2026-11-22T12:00:00Z")))).toBe(texto);
 
     const ids2 = await a.ids();
-    const outra = novidades(paraImportavel(doc), ids2);
+    const outra = novidades(paraImportavel(doc), { aqui: ids2 });
     expect(outra).toEqual({ atiradores: [], percursos: [], tentativas: [], jaExistiam: 3 });
     await a.importar(outra);
     expect((await a.resumo()).tentativas).toBe(3);
@@ -91,14 +91,14 @@ describe("backup: exportar, limpar os dados e importar devolve exatamente o mesm
     await a.salvarPercurso({ ...percurso("p1"), nome: "O meu" });
     const doc = lerBackup(JSON.stringify(montarBackup("x", { atirador: { id: "a", nome: "A" }, percursos: [{ ...percurso("p1"), nome: "O do arquivo" }], tentativas: [] })));
     const ids = await a.ids();
-    await a.importar(novidades(paraImportavel(doc), ids));
+    await a.importar(novidades(paraImportavel(doc), { aqui: ids }));
     expect((await a.percursos())[0].nome).toBe("O meu");
   });
 });
 
 describe("importarDocumento: ler os ids e gravar numa transação só (CONS-044)", () => {
   const outra = { id: "ana", nome: "Ana" };
-  const arquivo = () => lerCompartilhado(JSON.stringify(montarCompartilhado("x", outra, percurso("p1"), [tentativa("p1", 1000, { id: "t1" }), tentativa("p1", 2000, { id: "t2" })])));
+  const arquivo = () => lerCompartilhado(JSON.stringify(montarCompartilhado("x", { atirador: outra, percurso: percurso("p1"), tentativas: [tentativa("p1", 1000, { id: "t1" }), tentativa("p1", 2000, { id: "t2" })] })));
 
   it("importa o novo e devolve o que entrou; importar de novo não duplica", async () => {
     const a = novo();

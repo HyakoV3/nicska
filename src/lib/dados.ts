@@ -15,7 +15,7 @@ export const hoje = (): string => new Date().toISOString().slice(0, 10);
  * Entrega um JSON pela folha de compartilhamento do aparelho (ou baixa, no navegador). Joga se a folha não abriu.
  * Sem indentação (menor, para caber no limite de importação). Devolve os bytes e se passam de `limite` (o arquivo não reimportaria).
  */
-export async function entregarJson(objeto: unknown, nome: string, limite: number = LIMITES.bytes): Promise<{ bytes: number; acimaDoLimite: boolean }> {
+export async function entregarJson(objeto: unknown, { nome, limite = LIMITES.bytes }: { nome: string; limite?: number }): Promise<{ bytes: number; acimaDoLimite: boolean }> {
   const blob = new Blob([JSON.stringify(objeto)], { type: "application/json" });
   await entregarArquivo(blob, nome);
   return { bytes: blob.size, acimaDoLimite: blob.size > limite };
@@ -23,8 +23,9 @@ export async function entregarJson(objeto: unknown, nome: string, limite: number
 
 /** Entrega um arquivo (já com o tipo MIME certo) pela folha de compartilhamento, ou o baixa no navegador. Joga se a folha não abriu. */
 export async function entregarArquivo(blob: Blob, nome: string): Promise<void> {
+  const envio = { blob, nome, titulo: nome };
   if (podeCompartilhar()) {
-    if ((await compartilharArquivo(blob, nome, nome)) === "erro") throw new Error("compartilhar");
+    if ((await compartilharArquivo(envio)) === "erro") throw new Error("compartilhar");
     return;
   }
   const a = document.createElement("a");
@@ -38,7 +39,7 @@ export async function entregarArquivo(blob: Blob, nome: string): Promise<void> {
 export async function exportarBackup(atirador: Atirador, limite: number = LIMITES.bytes): Promise<{ percursos: number; tentativas: number; grandeDemais: boolean }> {
   salvarAtirador(atirador);
   const { percursos, tentativas, atiradores } = await armazenamento.tudo();
-  const { acimaDoLimite } = await entregarJson(montarBackup(versaoDoApp(), { atirador, percursos, tentativas, outros: atiradores }), `nicska-backup-${hoje()}.json`, limite);
+  const { acimaDoLimite } = await entregarJson(montarBackup(versaoDoApp(), { atirador, percursos, tentativas, outros: atiradores }), { nome: `nicska-backup-${hoje()}.json`, limite });
   return { percursos: percursos.length, tentativas: tentativas.length, grandeDemais: acimaDoLimite };
 }
 

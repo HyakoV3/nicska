@@ -50,7 +50,7 @@ function agrupar(tentativas: readonly TentativaGuardada[], euId: string): Grupos
 }
 
 /** Uma linha por atirador do agrupamento, só dos da divisão pedida. */
-function linhasDe(grupos: Grupos, filtro: Filtro, pessoas: PessoasPorId): Linha[] {
+function linhasDe(grupos: Grupos, { filtro, pessoas }: { filtro: Filtro; pessoas: PessoasPorId }): Linha[] {
   const quem = (id: string): Atirador => pessoas.get(id) ?? { id, nome: id.slice(0, 8) };
   const daDivisao = (id: string) => !filtro.divisao || quem(id).divisao === filtro.divisao;
   return [...grupos]
@@ -71,7 +71,7 @@ function ordenar(linhas: Linha[], criterio: Criterio): void {
  */
 export function ranking(tentativas: readonly TentativaGuardada[], filtro: Filtro): Ranking {
   const pessoas = porId(filtro);
-  const linhas = linhasDe(agrupar(tentativas, filtro.eu.id), filtro, pessoas);
+  const linhas = linhasDe(agrupar(tentativas, filtro.eu.id), { filtro, pessoas });
   const criterio: Criterio = linhas.length > 0 && linhas.every((l) => l.melhorHf !== null) ? "hf" : "tempo";
   ordenar(linhas, criterio);
   return { criterio, linhas };

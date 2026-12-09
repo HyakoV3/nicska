@@ -27,21 +27,21 @@ describe("lembrar nomes", () => {
 describe("sugerir enquanto digita", () => {
   const lista = [n("Plate Rack", 6), n("Estágio Fácil", 8), n("Rack de Placas", 6), n("Mozambique", 3)];
   it("não oferece nada com o campo vazio", () => {
-    expect(sugerir(lista, "", [])).toEqual([]);
-    expect(sugerir(lista, "   ", [])).toEqual([]);
+    expect(sugerir(lista, { digitado: "", existentes: [] })).toEqual([]);
+    expect(sugerir(lista, { digitado: "   ", existentes: [] })).toEqual([]);
   });
   it("casa sem acento nem maiúsculas, começando primeiro", () => {
-    expect(sugerir(lista, "estagio", []).map((x) => x.nome)).toEqual(["Estágio Fácil"]);
-    expect(sugerir(lista, "rack", []).map((x) => x.nome)).toEqual(["Rack de Placas", "Plate Rack"]);
+    expect(sugerir(lista, { digitado: "estagio", existentes: [] }).map((x) => x.nome)).toEqual(["Estágio Fácil"]);
+    expect(sugerir(lista, { digitado: "rack", existentes: [] }).map((x) => x.nome)).toEqual(["Rack de Placas", "Plate Rack"]);
   });
   it("não repete o que já existe como percurso nem o que já está escrito por inteiro", () => {
-    expect(sugerir(lista, "rack", ["plate rack"]).map((x) => x.nome)).toEqual(["Rack de Placas"]);
-    expect(sugerir(lista, "Mozambique", [])).toEqual([]);
+    expect(sugerir(lista, { digitado: "rack", existentes: ["plate rack"] }).map((x) => x.nome)).toEqual(["Rack de Placas"]);
+    expect(sugerir(lista, { digitado: "Mozambique", existentes: [] })).toEqual([]);
   });
   it("limita a quantidade", () => {
     const muitas = Array.from({ length: 9 }, (_, i) => n(`Prova ${i}`));
-    expect(sugerir(muitas, "prova", [])).toHaveLength(5);
-    expect(sugerir(muitas, "prova", [], 2)).toHaveLength(2);
+    expect(sugerir(muitas, { digitado: "prova", existentes: [] })).toHaveLength(5);
+    expect(sugerir(muitas, { digitado: "prova", existentes: [], limite: 2 })).toHaveLength(2);
   });
 });
 

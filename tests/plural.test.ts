@@ -26,7 +26,7 @@ describe("plural com zero explícito (CONS-041)", () => {
     for (const [base, formas] of Object.entries(ESPERADO[idioma])) {
       it(`${idioma} ${base}: 0, 1 e 2`, () => {
         i18n.idioma = idioma;
-        expect([0, 1, 2].map((n) => i18n.tn(base as keyof (typeof ESPERADO)["pt"], n))).toEqual(formas);
+        expect([0, 1, 2].map((n) => i18n.tn(base as keyof (typeof ESPERADO)["pt"], { n }))).toEqual(formas);
       });
     }
   }
