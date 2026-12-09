@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { CHAVE_MODO_LEVE, TAXA_LEVE_HZ, definirModoLeve, deveSugerir, dispensarSugestao, lerModoLeve, memoriaDoAparelho, modoLeveLigado, taxaEfetiva } from "../src/lib/modoLeve";
+import { CHAVE_MODO_LEVE, TAXA_LEVE_HZ, definirModoLeve, deveSugerir, dispensarSugestao, lerModoLeve, memoriaDoAparelho, modoLeveLigado, previaSemImagemEfetiva, taxaEfetiva } from "../src/lib/modoLeve";
 
 // localStorage simples, em memória; `recusa` simula armazenamento cheio.
 let mem: Record<string, string>;
@@ -87,5 +87,20 @@ describe("modo leve: taxa do cronômetro", () => {
     expect(taxaEfetiva(60, true)).toBe(TAXA_LEVE_HZ);
     expect(taxaEfetiva(30, true)).toBe(TAXA_LEVE_HZ);
     expect(taxaEfetiva(5, true)).toBe(5);
+  });
+});
+
+describe("modo leve: prévia sem imagem na corrida", () => {
+  it("a chave do Laboratório sozinha liga, com ou sem o modo leve", () => {
+    expect(previaSemImagemEfetiva({ previaSemImagem: true, modoLeveComPrevia: false }, false)).toBe(true);
+    expect(previaSemImagemEfetiva({ previaSemImagem: true, modoLeveComPrevia: false }, true)).toBe(true);
+  });
+  it("\"modo leve inclui a prévia\" só vale com o modo leve ligado", () => {
+    expect(previaSemImagemEfetiva({ previaSemImagem: false, modoLeveComPrevia: true }, true)).toBe(true);
+    expect(previaSemImagemEfetiva({ previaSemImagem: false, modoLeveComPrevia: true }, false)).toBe(false);
+  });
+  it("padrão: o modo leve ligado NÃO tira a imagem da prévia", () => {
+    expect(previaSemImagemEfetiva({ previaSemImagem: false, modoLeveComPrevia: false }, true)).toBe(false);
+    expect(previaSemImagemEfetiva({ previaSemImagem: false, modoLeveComPrevia: false }, false)).toBe(false);
   });
 });

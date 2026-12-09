@@ -69,3 +69,11 @@ export function deveSugerir({ memoria, pref }: { memoria: number | null; pref: P
 export function taxaEfetiva(taxaDoLaboratorio: number, leve: boolean): number {
   return leve ? Math.min(taxaDoLaboratorio, TAXA_LEVE_HZ) : taxaDoLaboratorio;
 }
+
+/**
+ * A prévia fica sem imagem na corrida? Sim com a chave do Laboratório (`previaSemImagem`), ou com o modo leve ligado E a chave "modo leve inclui a prévia sem
+ * imagem" (`modoLeveComPrevia`). Só decide o `semImagem` do <Previa>: o `fluxo` nunca é zerado nem a prévia desligada (isso mataria a gravação).
+ */
+export function previaSemImagemEfetiva(lab: { previaSemImagem: boolean; modoLeveComPrevia: boolean }, leve: boolean): boolean {
+  return lab.previaSemImagem || (leve && lab.modoLeveComPrevia);
+}
