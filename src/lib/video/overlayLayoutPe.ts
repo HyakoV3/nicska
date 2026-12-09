@@ -65,7 +65,7 @@ function blocoDosTempos(c: Composicao, estado: EstadoDoOverlay): Bloco {
   const pecas: Primitiva[] = [];
   let y = 0;
   pilha.forEach((b, i) => {
-    pecas.push(...deslocar(b.pecas, w - b.w, y));
+    pecas.push(...deslocar(b.pecas, [w - b.w, y]));
     y += b.h + (i === pilha.length - 2 ? 0.8 * u : 0.5 * u);
   });
   return { pecas, w, h: y - 0.5 * u };
@@ -92,7 +92,7 @@ function blocoDeQuem(c: Composicao, q: QuemNoEspaco): Bloco {
   const fonte: Fonte = { px: u * 4, peso: 700 };
   const pad: [number, number] = [u * 1.8, u * 0.6];
   const espaco = q.livre - lado - (comAvatar ? 1.6 * u : 0) - 2 * pad[0];
-  const nome = o.prefs.nome && quem ? cortar(p, quem.nome, fonte, espaco) : "";
+  const nome = o.prefs.nome && quem ? cortar(p, { texto: quem.nome, fonte, max: espaco }) : "";
   const hNome = nome ? alturaDaLinha(fonte) + 2 * pad[1] : 0;
   const h = Math.max(lado, hNome);
   const pecas: Primitiva[] = comAvatar && quem ? [avatarDe(c, { quem, lado, h })] : [];
@@ -107,5 +107,5 @@ export function layoutDoPe(c: Composicao, m: MomentoDoOverlay): Primitiva[] {
   const fundo = c.altura - 3 * u;
   const tempos = blocoDosTempos(c, m.estado);
   const quem = blocoDeQuem(c, { quem: m.dados.atirador ?? null, livre: c.largura - 6 * u - tempos.w - 2 * u });
-  return [...deslocar(quem.pecas, 3 * u, fundo - quem.h), ...deslocar(tempos.pecas, c.largura - 3 * u - tempos.w, fundo - tempos.h)];
+  return [...deslocar(quem.pecas, [3 * u, fundo - quem.h]), ...deslocar(tempos.pecas, [c.largura - 3 * u - tempos.w, fundo - tempos.h])];
 }

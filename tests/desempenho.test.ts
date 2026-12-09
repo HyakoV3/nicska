@@ -8,11 +8,11 @@ import { laboratorioPadrao, overlayPadrao } from "../src/lib/preferencias";
 describe("percentis e resumo de intervalos", () => {
   it("posto mais próximo sobre 1..100", () => {
     const v = Array.from({ length: 100 }, (_, i) => i + 1);
-    expect(percentil(v, 100, 50)).toBe(50);
-    expect(percentil(v, 100, 95)).toBe(95);
-    expect(percentil(v, 100, 99)).toBe(99);
-    expect(percentil(v, 100, 100)).toBe(100);
-    expect(percentil([], 0, 95)).toBe(0);
+    expect(percentil(v, 50)).toBe(50);
+    expect(percentil(v, 95)).toBe(95);
+    expect(percentil(v, 99)).toBe(99);
+    expect(percentil(v, 100)).toBe(100);
+    expect(percentil([], 95)).toBe(0);
   });
   it("média, máximo e contagens acima de 33, 50 e 100 ms (estritamente acima)", () => {
     const r = resumirIntervalos([16, 17, 33, 34, 50, 51, 100, 101, 250]);
@@ -237,10 +237,10 @@ describe("a lista guardada", () => {
   it("o limite de tamanho tira os mais velhos, mas o novo sempre fica", () => {
     const um = relatorioFalso("2026-11-24T10:00:00Z");
     const tam = JSON.stringify([um]).length;
-    const l = acrescentarRelatorio([relatorioFalso("a"), relatorioFalso("b"), relatorioFalso("c")], um, 10, tam * 2);
+    const l = acrescentarRelatorio([relatorioFalso("a"), relatorioFalso("b"), relatorioFalso("c")], um, { maximo: 10, maxCaracteres: tam * 2 });
     expect(l.length).toBeLessThanOrEqual(2);
     expect(l[0]).toBe(um);
-    expect(acrescentarRelatorio([relatorioFalso("a")], um, 10, 10)).toEqual([um]);
+    expect(acrescentarRelatorio([relatorioFalso("a")], um, { maximo: 10, maxCaracteres: 10 })).toEqual([um]);
   });
   it("a leitura é tolerante a lixo", () => {
     const bom = relatorioFalso("2026-11-24T10:00:00Z");
@@ -255,7 +255,7 @@ describe("a lista guardada", () => {
     [0, 20, 90].forEach(m.quadro);
     const r = m.m.parar()!;
     expect(resumoDaFase(r, "standby")).toEqual({ n: 2, p95Ms: 70, acima50: 1 });
-    const arq = arquivoDeRelatorios([r], "v", "2026-11-24T11:00:00Z");
+    const arq = arquivoDeRelatorios([r], { app: "v", exportadoEm: "2026-11-24T11:00:00Z" });
     expect(arq).toEqual({ formato: "nicska-desempenho/1", app: "v", exportadoEm: "2026-11-24T11:00:00Z", relatorios: [r] });
   });
 });
@@ -385,18 +385,18 @@ describe("linha da tabela de resultados (Copiar resumo)", () => {
       energia: { inicio: { economia: true, termico: 1 }, fim: { economia: null, termico: null } },
       memoria: { ramFaixaGb: 8, livreMinMb: 900, quedaLivreMb: 100, pouca: false, baixaRam: false, amostras: 3 },
     }]))[0];
-    expect(linhaDaTabela(r, "720p30 · 10 Hz · modo leve", "bateria baixa ou economia no início")).toBe(
+    expect(linhaDaTabela(r, { cenario: "720p30 · 10 Hz · modo leve", observacoes: "bateria baixa ou economia no início" })).toBe(
       "| 2026-12-08 21:49 UTC | motorola edge 30 pro (Android 14) / 8 GB / WebView 131.0.6778.135 | 0.1.7 (abc1234) | 720p30 · 10 Hz · modo leve | 12%, eco 1, T1 → 80%+, eco ?, T? | 23.4 | 41.3 ms | 2/1800 | 2026-12-08T21:49:12.345Z; bateria baixa ou economia no início |",
     );
   });
   it("relatório antigo: o que falta vira \"?\"; barras verticais e quebras no texto não quebram a tabela", () => {
     const r = relatoriosDoTexto(JSON.stringify([{ versao: 1, quando: "2026-11-24T10:00:00.000Z", qualidadePedida: { altura: 1080, fps: 30 }, fases: { standby: { n: 1 }, correndo: { n: 1 } } }]))[0];
-    expect(linhaDaTabela(r, "a\\b|c", "linha\nnova")).toBe("| 2026-11-24 10:00 UTC | ? (Android ?) / ? / WebView ? | ? | a\\\\b\\|c | ?, eco ?, T? → ?, eco ?, T? | ? | 0.0 ms | ? | 2026-11-24T10:00:00.000Z; linha nova |");
+    expect(linhaDaTabela(r, { cenario: "a\\b|c", observacoes: "linha\nnova" })).toBe("| 2026-11-24 10:00 UTC | ? (Android ?) / ? / WebView ? | ? | a\\\\b\\|c | ?, eco ?, T? → ?, eco ?, T? | ? | 0.0 ms | ? | 2026-11-24T10:00:00.000Z; linha nova |");
   });
   it("prévia sem imagem: o fps entregue da corrida fica \"?\" (medir o arquivo com ffprobe)", () => {
     const fase = (fps: number) => ({ n: 9, duracaoMs: 1000, fps, p50Ms: 0, p95Ms: 0, maxMs: 0, lentos: 0, limiarMs: 66.7 });
     const r = relatoriosDoTexto(JSON.stringify([{ versao: 1, quando: "2026-12-08T10:00:00.000Z", previaSemImagem: true, qualidadePedida: { altura: 720, fps: 30 }, fases: { standby: { n: 1 }, correndo: { n: 1 } }, cameraEntregue: { fpsPedido: 30, standby: fase(30), correndo: fase(0.5) } }]))[0];
-    expect(linhaDaTabela(r, "", "").split(" | ")[5]).toBe("?");
+    expect(linhaDaTabela(r, { cenario: "", observacoes: "" }).split(" | ")[5]).toBe("?");
   });
 });
 

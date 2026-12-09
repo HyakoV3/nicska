@@ -50,7 +50,7 @@ vi.mock("../src/lib/video/videoEscondido", () => ({
   },
 }));
 vi.mock("../src/lib/video/quadroComOverlay", () => ({
-  criarTela: (l: number, a: number) => ({ canvas: "canvas", largura: l, altura: a }),
+  criarTela: ({ largura, altura }: { largura: number; altura: number }) => ({ canvas: "canvas", largura, altura }),
   criarDesenhista: () => () => {},
 }));
 
@@ -179,7 +179,7 @@ describe("A5: memória do motor A", () => {
     const entrada = { video: new Blob([new Uint8Array(1000)]), desenho: {} as never };
     base = vivo();
     pico = 0;
-    const blob = await motorWebCodecs.exportar(entrada, () => {}, new AbortController().signal);
+    const blob = await motorWebCodecs.exportar({ entrada, aoProgresso: () => {}, sinal: new AbortController().signal });
     const cabeca = new Uint8Array(await blob.slice(4, 8).arrayBuffer());
     expect(String.fromCharCode(...cabeca)).toBe("ftyp");
     expect(blob.size).toBeGreaterThan(BYTES_DO_VIDEO);

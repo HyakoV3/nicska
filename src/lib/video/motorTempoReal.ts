@@ -4,7 +4,8 @@
 // pelos alto-falantes (o elemento ligado a um `MediaElementSource` não toca sozinho). Com o app escondido, vídeo e gravador pausam juntos (achado 19).
 // Tudo se solta no fim: faixas, contexto de áudio, gravador, <video> e URL.
 import { comDuracao } from "../webm/duracao";
-import { bitrateDaExportacao, conferirSinal, tamanhoDaExportacao, type AoProgresso, type EntradaDaExportacao, type MotorDeExportacao } from "./exportacao";
+import { conferirSinal } from "./cancelamento";
+import { bitrateDaExportacao, tamanhoDaExportacao, type MotorDeExportacao, type PedidoAoMotor } from "./exportacao";
 import { criarDesenhista, criarTela, type Tela } from "./quadroComOverlay";
 import { abrirVideoEscondido, tocarAteOFim, type VideoEscondido } from "./videoEscondido";
 
@@ -66,7 +67,7 @@ async function arquivoGravado(g: Gravacao, tipo: string): Promise<Blob> {
 }
 
 /** Grava o vídeo inteiro: cada quadro pintado vira um quadro do fluxo; vídeo escondido e gravador pausam e retomam juntos. */
-async function gravar(v: VideoEscondido, g: Gravacao, c: { entrada: EntradaDaExportacao; aoProgresso: AoProgresso; sinal: AbortSignal; tela: Tela }): Promise<void> {
+async function gravar(v: VideoEscondido, g: Gravacao, c: PedidoAoMotor & { tela: Tela }): Promise<void> {
   const desenhar = criarDesenhista(c.tela, c.entrada.desenho);
   g.gravador.start(1000);
   const avisos = { pausou: () => g.gravador.state === "recording" && g.gravador.pause(), retomou: () => g.gravador.state === "paused" && g.gravador.resume() };
@@ -78,14 +79,14 @@ async function gravar(v: VideoEscondido, g: Gravacao, c: { entrada: EntradaDaExp
   await pararGravador(g.gravador);
 }
 
-async function exportar(entrada: EntradaDaExportacao, aoProgresso: AoProgresso, sinal: AbortSignal): Promise<Blob> {
+async function exportar({ entrada, aoProgresso, sinal }: PedidoAoMotor): Promise<Blob> {
   const tipo = formatoDoGravador((t) => MediaRecorder.isTypeSupported(t));
   if (!tipo) throw new Error("exportar: o aparelho não grava vídeo");
-  const v = await abrirVideoEscondido(entrada.video, false, sinal);
+  const v = await abrirVideoEscondido(entrada.video, { mudo: false, sinal });
   let g: Gravacao | null = null;
   try {
     const tamanho = tamanhoDaExportacao(v.largura, v.altura); // 4K sai em 1080p: o canvas de 4K em tempo real não acompanharia
-    const tela = criarTela(tamanho.largura, tamanho.altura, false);
+    const tela = criarTela(tamanho, false);
     g = abrirGravacao(tela.canvas as CanvasComCaptura, v, { tipo, bitrate: bitrateDaExportacao(entrada.video.size, v.duracaoS ?? Number.NaN) });
     await gravar(v, g, { entrada, aoProgresso, sinal, tela });
     conferirSinal(sinal);

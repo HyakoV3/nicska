@@ -29,7 +29,7 @@ let c: Cenario = {};
 let controle = new AbortController();
 
 vi.mock("../src/lib/video/videoEscondido", () => ({
-  abrirVideoEscondido: async (blob: Blob, mudo: boolean, sinal: AbortSignal) => {
+  abrirVideoEscondido: async (blob: Blob, { mudo, sinal }: { mudo: boolean; sinal: AbortSignal }) => {
     anota("abrirVideo", blob.size, mudo, sinal === controle.signal);
     return { el: "el", largura: c.largura ?? 1920, altura: c.altura ?? 1080, duracaoS: c.duracaoS === undefined ? 1 : c.duracaoS, soltar: () => anota("video.soltar") };
   },
@@ -47,7 +47,7 @@ vi.mock("../src/lib/video/videoEscondido", () => ({
 }));
 
 vi.mock("../src/lib/video/quadroComOverlay", () => ({
-  criarTela: (l: number, a: number, fora: boolean) => (anota("criarTela", l, a, fora), { canvas: "canvas", largura: l, altura: a }),
+  criarTela: ({ largura: l, altura: a }: { largura: number; altura: number }, fora: boolean) => (anota("criarTela", l, a, fora), { canvas: "canvas", largura: l, altura: a }),
   criarDesenhista: (tela: { canvas: string }, d: unknown) => (anota("criarDesenhista", tela.canvas, d === DESENHO), (el: unknown, t: number) => anota("desenhar", el, t)),
 }));
 
@@ -198,9 +198,10 @@ afterEach(() => {
 async function rodar(cenario: Cenario) {
   c = cenario;
   const { motorWebCodecs } = await import("../src/lib/video/motorWebCodecs");
+  const entrada = { video: new Blob([new Uint8Array(250_000)]), desenho: DESENHO as never };
   let fim: unknown;
   try {
-    const blob = await motorWebCodecs.exportar({ video: new Blob([new Uint8Array(250_000)]), desenho: DESENHO as never }, (f) => anota("progresso", f), controle.signal);
+    const blob = await motorWebCodecs.exportar({ entrada, aoProgresso: (f) => anota("progresso", f), sinal: controle.signal });
     fim = ["blob", blob.type, blob.size];
   } catch (e) {
     fim = ["jogou", e instanceof Error || e instanceof DOMException ? `${(e as Error).name}: ${(e as Error).message}` : e];
@@ -267,7 +268,7 @@ describe("achados do revisor (#62)", () => {
   it("som que não decodifica: MotorIndisponivel guarda o erro original em `cause`", async () => {
     c = { decodifica: false };
     const { motorWebCodecs } = await import("../src/lib/video/motorWebCodecs");
-    const e = await motorWebCodecs.exportar({ video: new Blob([new Uint8Array(10)]), desenho: DESENHO as never }, () => {}, controle.signal).catch((x: unknown) => x);
+    const e = await motorWebCodecs.exportar({ entrada: { video: new Blob([new Uint8Array(10)]), desenho: DESENHO as never }, aoProgresso: () => {}, sinal: controle.signal }).catch((x: unknown) => x);
     expect(e).toBeInstanceOf(Error);
     expect((e as Error).name).toBe("MotorIndisponivel");
     expect((e as Error).message).toBe("o som do vídeo não decodificou");

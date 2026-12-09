@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { acompanharVideo, type ElementoDeVideo, type Quadros } from "../src/lib/video/sincronia";
+import { acompanharCom, type ElementoDeVideo, type Quadros } from "../src/lib/video/sincronia";
 
 // A sincronia do overlay com o <video>: quadro a quadro enquanto toca (requestVideoFrameCallback ou rAF), por eventos parado, e nada pendurado ao parar.
 
@@ -50,7 +50,7 @@ describe("acompanharVideo sem requestVideoFrameCallback (rAF)", () => {
     el.currentTime = 1.5;
     const { quadros, pendentes } = quadrosFalsos();
     const tempos: number[] = [];
-    acompanharVideo(el, (s) => tempos.push(s), quadros);
+    acompanharCom(quadros)(el, (s) => tempos.push(s));
     expect(tempos).toEqual([1.5]);
     expect(pendentes.size).toBe(0);
   });
@@ -58,7 +58,7 @@ describe("acompanharVideo sem requestVideoFrameCallback (rAF)", () => {
     const el = elemento(false);
     const { quadros, pendentes, rodar } = quadrosFalsos();
     const tempos: number[] = [];
-    acompanharVideo(el, (s) => tempos.push(s), quadros);
+    acompanharCom(quadros)(el, (s) => tempos.push(s));
     el.paused = false;
     el.disparar("play");
     expect(pendentes.size).toBe(1);
@@ -76,7 +76,7 @@ describe("acompanharVideo sem requestVideoFrameCallback (rAF)", () => {
     const el = elemento(false);
     const { quadros } = quadrosFalsos();
     const tempos: number[] = [];
-    acompanharVideo(el, (s) => tempos.push(s), quadros);
+    acompanharCom(quadros)(el, (s) => tempos.push(s));
     el.currentTime = 3.3;
     el.disparar("seeked");
     el.currentTime = 3.4;
@@ -87,7 +87,7 @@ describe("acompanharVideo sem requestVideoFrameCallback (rAF)", () => {
     const el = elemento(false);
     el.paused = false;
     const { quadros, pendentes } = quadrosFalsos();
-    const desligar = acompanharVideo(el, () => {}, quadros);
+    const desligar = acompanharCom(quadros)(el, () => {});
     expect(pendentes.size).toBe(1);
     desligar();
     expect(pendentes.size).toBe(0);
@@ -96,7 +96,7 @@ describe("acompanharVideo sem requestVideoFrameCallback (rAF)", () => {
   it("dois play seguidos não abrem dois laços", () => {
     const el = elemento(false);
     const { quadros, pendentes } = quadrosFalsos();
-    acompanharVideo(el, () => {}, quadros);
+    acompanharCom(quadros)(el, () => {});
     el.paused = false;
     el.disparar("play");
     el.disparar("play");
@@ -109,7 +109,7 @@ describe("acompanharVideo com requestVideoFrameCallback", () => {
     const el = elemento(true);
     const { quadros, pendentes } = quadrosFalsos();
     const tempos: number[] = [];
-    const desligar = acompanharVideo(el, (s) => tempos.push(s), quadros);
+    const desligar = acompanharCom(quadros)(el, (s) => tempos.push(s));
     el.paused = false;
     el.disparar("play");
     expect(pendentes.size).toBe(0);
@@ -127,7 +127,7 @@ describe("acompanharVideo com requestVideoFrameCallback", () => {
   });
   it("o quadro que chega depois de pausado não pede outro", () => {
     const el = elemento(true);
-    acompanharVideo(el, () => {}, quadrosFalsos().quadros);
+    acompanharCom(quadrosFalsos().quadros)(el, () => {});
     el.paused = false;
     el.disparar("play");
     const [h, cb] = [...el.pendentesDoVideo][0];

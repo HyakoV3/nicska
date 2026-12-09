@@ -1,6 +1,6 @@
 // O laço de quadros do <video> escondido da exportação (videoEscondido.ts): toca de ponta a ponta, entrega cada quadro novo ao motor pelo
 // `requestVideoFrameCallback`, pausa com o app escondido ou com a fila do motor cheia, desiste se travar e sempre solta os eventos ao terminar.
-import { conferirSinal, exportacaoCancelada } from "./exportacao";
+import { conferirSinal, exportacaoCancelada } from "./cancelamento";
 import { ouvir } from "./ouvintes";
 import type { QuadroDoVideo, VideoComQuadros, VideoEscondido } from "./videoEscondido";
 

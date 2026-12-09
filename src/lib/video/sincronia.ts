@@ -76,9 +76,14 @@ class Sincronia {
   }
 }
 
-/** Passa a mandar o tempo do vídeo (s) a `aoTempo` e devolve a função que desliga tudo (laço e eventos). */
-export function acompanharVideo(el: ElementoDeVideo, aoTempo: AoTempo, quadros: Quadros = quadrosDoNavegador): () => void {
-  const s = new Sincronia(el, aoTempo, quadros);
-  s.ligar();
-  return () => s.desligar();
+/** O `acompanharVideo` com estes `quadros` (os testes passam os falsos). */
+export function acompanharCom(quadros: Quadros): (el: ElementoDeVideo, aoTempo: AoTempo) => () => void {
+  return (el, aoTempo) => {
+    const s = new Sincronia(el, aoTempo, quadros);
+    s.ligar();
+    return () => s.desligar();
+  };
 }
+
+/** Passa a mandar o tempo do vídeo (s) a `aoTempo` e devolve a função que desliga tudo (laço e eventos). */
+export const acompanharVideo = acompanharCom(quadrosDoNavegador);

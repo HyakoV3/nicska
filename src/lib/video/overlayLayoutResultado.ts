@@ -54,7 +54,7 @@ function assentar(linha: Bloco[], a: Assento): Primitiva[] {
   const pecas: Primitiva[] = [];
   let x = a.x;
   for (const b of linha) {
-    pecas.push(...deslocar(b.pecas, x, a.y + (a.h - b.h) / 2));
+    pecas.push(...deslocar(b.pecas, [x, a.y + (a.h - b.h) / 2]));
     x += b.w + a.gap;
   }
   return pecas;
@@ -95,5 +95,5 @@ export function layoutDoResultado(c: Composicao, r: ResultadoDoOverlay): Primiti
   const dentro = fluir(blocosDoResultado(c, r), { max: largura * 0.92 - 2 * pad[0], gap: [u * 3, u * 0.6] });
   const w = dentro.w + 2 * pad[0];
   const x = (largura - w) / 2;
-  return [caixa(p, "resultado", { x, y: 19 * u, w, h: dentro.h + 2 * pad[1] }), ...deslocar(dentro.pecas, x + pad[0], 19 * u + pad[1])];
+  return [caixa(p, "resultado", { x, y: 19 * u, w, h: dentro.h + 2 * pad[1] }), ...deslocar(dentro.pecas, [x + pad[0], 19 * u + pad[1]])];
 }

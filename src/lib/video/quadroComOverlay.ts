@@ -11,8 +11,8 @@ export type DesenhoDoOverlay = { dados: DadosDoOverlay; prefs: PrefsOverlay; tex
 type Contexto = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 export type Tela = { canvas: HTMLCanvasElement | OffscreenCanvas; ctx: Contexto; largura: number; altura: number };
 
-/** Um canvas do tamanho do vídeo: OffscreenCanvas se `fora` e o aparelho tem; senão um <canvas> fora da página. Joga se não há contexto 2D. */
-export function criarTela(largura: number, altura: number, fora: boolean): Tela {
+/** Um canvas do `tamanho` do vídeo: OffscreenCanvas se `fora` e o aparelho tem; senão um <canvas> fora da página. Joga se não há contexto 2D. */
+export function criarTela({ largura, altura }: Pick<Tela, "largura" | "altura">, fora: boolean): Tela {
   const canvas = fora && typeof OffscreenCanvas === "function" ? new OffscreenCanvas(largura, altura) : Object.assign(document.createElement("canvas"), { width: largura, height: altura });
   const ctx = canvas.getContext("2d", { alpha: false }) as Contexto | null;
   if (!ctx) throw new Error("exportar: sem contexto 2D");

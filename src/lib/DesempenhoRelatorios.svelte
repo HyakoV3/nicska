@@ -59,7 +59,7 @@
     aviso = null;
     apagando = false;
     naoCopiado = null;
-    const texto = lerRelatoriosDeDesempenho().map((r) => linhaDaTabela(r, cenario(r), energiaFraca(r))).join("\n");
+    const texto = lerRelatoriosDeDesempenho().map((r) => linhaDaTabela(r, { cenario: cenario(r), observacoes: energiaFraca(r) })).join("\n");
     try {
       await navigator.clipboard.writeText(texto);
       aviso = { tipo: "sucesso", texto: t("ajustes.desempenho_copiado") };
@@ -74,7 +74,7 @@
     apagando = false;
     naoCopiado = null;
     try {
-      const texto = JSON.stringify(arquivoDeRelatorios(lerRelatoriosDeDesempenho(), versaoDoApp(), new Date().toISOString()), null, 2);
+      const texto = JSON.stringify(arquivoDeRelatorios(lerRelatoriosDeDesempenho(), { app: versaoDoApp(), exportadoEm: new Date().toISOString() }), null, 2);
       await entregarArquivo(new Blob([texto], { type: "application/json" }), `nicska-desempenho-${hoje()}.json`);
       aviso = { tipo: "sucesso", texto: t("ajustes.desempenho_compartilhado") };
     } catch (e) {

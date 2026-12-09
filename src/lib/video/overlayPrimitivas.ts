@@ -33,8 +33,11 @@ export type Pincel = { u: number; medir: Medir; altoContraste: boolean };
 export const alturaDaLinha = (f: Fonte): number => f.px * ALTURA_DA_LINHA;
 export const linhaDeBase = (topo: number, f: Fonte): number => topo + f.px * BASE_NA_LINHA;
 
+/** Um texto numa fonte e a largura máxima (px) que ele pode ocupar. */
+export type TextoNoLimite = { texto: string; fonte: Fonte; max: number };
+
 /** O texto cabe em `max`? Se não, corta e põe "…" (como o `text-overflow: ellipsis` da tela). */
-export function cortar(p: Pincel, texto: string, fonte: Fonte, max: number): string {
+export function cortar(p: Pincel, { texto, fonte, max }: TextoNoLimite): string {
   if (p.medir(texto, fonte) <= max) return texto;
   const letras = Array.from(texto);
   while (letras.length > 0 && p.medir(letras.join("") + "…", fonte) > max) letras.pop();
@@ -59,7 +62,11 @@ export function textoEmCaixa(p: Pincel, t: TextoEmCaixa, onde: { x: number; y: n
   return { pecas: [caixa(p, t.parte, { x, y: onde.y, w, h }), texto], w, h };
 }
 
-/** Desloca peças já montadas (o layout monta um bloco na origem e só depois sabe onde ele cai). */
-export function deslocar(pecas: Primitiva[], dx: number, dy: number): Primitiva[] {
+/** Um deslocamento `[dx, dy]` em pixels do vídeo. */
+export type Deslocamento = readonly [number, number];
+
+/** Desloca peças já montadas de `[dx, dy]` (o layout monta um bloco na origem e só depois sabe onde ele cai). */
+export function deslocar(pecas: Primitiva[], d: Deslocamento): Primitiva[] {
+  const [dx, dy] = d;
   return pecas.map((q) => (q.tipo === "avatar" ? { ...q, cx: q.cx + dx, cy: q.cy + dy } : { ...q, x: q.x + dx, y: q.y + dy }));
 }

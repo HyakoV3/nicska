@@ -15,7 +15,7 @@ function cenario(o: { motores: [MotorDeExportacao["id"], Comportamento][]; prepa
   const entrada: EntradaDaExportacao = { video: new Blob(["x"]), desenho: {} as never, soltar: () => void log.push(["entrada.soltar"]) };
   const motores: MotorDeExportacao[] = o.motores.map(([id, c]) => ({
     id,
-    async exportar(e, aoProgresso, sinal) {
+    async exportar({ entrada: e, aoProgresso, sinal }) {
       log.push(["exportar", id, e === entrada, sinal === controle.signal]);
       aoProgresso(0.5);
       if (c === "indisponivel") throw new MotorIndisponivel(`${id} não serve`);

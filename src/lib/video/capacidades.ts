@@ -28,7 +28,7 @@ function gravadorDoMotorB(): string | null {
 export async function lerCapacidades(): Promise<Capacidades> {
   if (typeof document === "undefined") return { webCodecs: false, avc: false, quadroAQuadro: false, captura: false, gravador: null };
   const webCodecs = temWebCodecs();
-  const avc = webCodecs && (await configAvc(1280, 720, 2_000_000).catch(() => null)) !== null;
+  const avc = webCodecs && (await configAvc({ largura: 1280, altura: 720 }, 2_000_000).catch(() => null)) !== null;
   const quadroAQuadro = temFuncao(HTMLVideoElement.prototype, "requestVideoFrameCallback");
   const captura = temFuncao(HTMLCanvasElement.prototype, "captureStream") && typeof AudioContext === "function" && temFuncao(AudioContext.prototype, "createMediaStreamDestination");
   return { webCodecs, avc, quadroAQuadro, captura, gravador: gravadorDoMotorB() };

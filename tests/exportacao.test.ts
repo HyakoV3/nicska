@@ -12,6 +12,7 @@ import {
   type Acompanhamento,
   type Capacidades,
   type EntradaDaExportacao,
+  type PedidoAoMotor,
   type MotorDeExportacao,
   type PassosDaExportacao,
 } from "../src/lib/video/exportacao";
@@ -51,12 +52,12 @@ describe("escolha do motor", () => {
   it("H.264: a primeira configuração que o codificador aceita na resolução do vídeo; nenhuma, nulo", async () => {
     const pedidas: string[] = [];
     vi.stubGlobal("VideoEncoder", { isConfigSupported: async (c: VideoEncoderConfig) => (pedidas.push(c.codec), { supported: c.codec === CODECS_AVC[2] }) });
-    expect((await configAvc(1080, 1920, 4e6))?.codec).toBe(CODECS_AVC[2]);
+    expect((await configAvc({ largura: 1080, altura: 1920 }, 4e6))?.codec).toBe(CODECS_AVC[2]);
     expect(pedidas).toEqual(CODECS_AVC.slice(0, 3));
     vi.stubGlobal("VideoEncoder", { isConfigSupported: async () => Promise.reject(new Error("não")) });
-    expect(await configAvc(1280, 720, 2e6)).toBeNull();
+    expect(await configAvc({ largura: 1280, altura: 720 }, 2e6)).toBeNull();
     vi.stubGlobal("VideoEncoder", undefined);
-    expect(await configAvc(1280, 720, 2e6)).toBeNull();
+    expect(await configAvc({ largura: 1280, altura: 720 }, 2e6)).toBeNull();
   });
 });
 
@@ -92,7 +93,7 @@ function motorFalso(id: MotorDeExportacao["id"], comportamento: "ok" | "indispon
   const m = {
     id,
     soltou: false,
-    async exportar(_e: EntradaDaExportacao, aoProgresso: (f: number | null) => void, sinal: AbortSignal) {
+    async exportar({ aoProgresso, sinal }: PedidoAoMotor) {
       if (comportamento === "indisponivel") throw new MotorIndisponivel("não serve");
       if (comportamento === "falha") throw new Error("codificador caiu");
       for (const f of [0.25, 0.5, 1]) aoProgresso(f);

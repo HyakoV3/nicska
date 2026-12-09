@@ -8,11 +8,14 @@ import type { DadosDoOverlay } from "./overlay";
 /** O que vai no overlay além dos disparos (avatar, nome e cabeçalho). */
 export type ExtrasDoOverlay = Pick<DadosDoOverlay, "atirador" | "percurso" | "divisao" | "data">;
 
+/** O zero (s no relógio do áudio; nulo antes do apito) e o relógio do áudio agora (s; nulo sem escuta). */
+export type RelogioAoVivo = { zeroS: number | null | undefined; agoraS: number | null };
+
 /**
  * O tempo do overlay ao vivo (s desde o apito). Antes da escuta, ou sem relógio ou sem zero, vale -1: o overlay mostra STAND BY. Nunca negativo depois do
  * zero (o relógio do áudio pode estar uma fração atrás do evento que acabou de chegar).
  */
-export function tempoAoVivoS(estado: EstadoDoTimer, zeroS: number | null | undefined, agoraS: number | null): number {
+export function tempoAoVivoS(estado: EstadoDoTimer, { zeroS, agoraS }: RelogioAoVivo): number {
   if (estado !== "escutando" || zeroS == null || agoraS === null || !Number.isFinite(agoraS - zeroS)) return -1;
   return Math.max(0, agoraS - zeroS);
 }

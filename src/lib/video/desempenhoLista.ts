@@ -5,8 +5,12 @@ import type { RelatorioDeDesempenho } from "./desempenhoTipos";
 export const MAXIMO_DE_RELATORIOS = 10;
 export const MAXIMO_DE_CARACTERES = 60_000;
 
+/** Os limites da lista: quantos relatórios e quantos caracteres de JSON na lista toda (os testes passam os deles). */
+export type LimitesDaLista = { maximo?: number; maxCaracteres?: number };
+
 /** O relatório no topo da lista, no máximo `maximo` deles e `maxCaracteres` de JSON na lista toda (os mais velhos saem primeiro; o novo sempre fica). */
-export function acrescentarRelatorio(lista: readonly RelatorioDeDesempenho[], novo: RelatorioDeDesempenho, maximo: number = MAXIMO_DE_RELATORIOS, maxCaracteres: number = MAXIMO_DE_CARACTERES): RelatorioDeDesempenho[] {
+export function acrescentarRelatorio(lista: readonly RelatorioDeDesempenho[], novo: RelatorioDeDesempenho, limites: LimitesDaLista = {}): RelatorioDeDesempenho[] {
+  const { maximo = MAXIMO_DE_RELATORIOS, maxCaracteres = MAXIMO_DE_CARACTERES } = limites;
   const r = [novo, ...lista].slice(0, Math.max(1, maximo));
   while (r.length > 1 && JSON.stringify(r).length > maxCaracteres) r.pop();
   return r;
@@ -33,7 +37,10 @@ export function relatoriosDoTexto(bruto: string | null): RelatorioDeDesempenho[]
   }
 }
 
+/** De onde sai o arquivo: a versão do app e a data da exportação (ISO 8601). */
+export type OrigemDoArquivo = { app: string; exportadoEm: string };
+
 /** O arquivo que a pessoa compartilha: TODOS os relatórios guardados, com a versão do app e a data da exportação. */
-export function arquivoDeRelatorios(relatorios: readonly RelatorioDeDesempenho[], app: string, exportadoEm: string) {
-  return { formato: "nicska-desempenho/1", app, exportadoEm, relatorios };
+export function arquivoDeRelatorios(relatorios: readonly RelatorioDeDesempenho[], origem: OrigemDoArquivo) {
+  return { formato: "nicska-desempenho/1", app: origem.app, exportadoEm: origem.exportadoEm, relatorios };
 }
