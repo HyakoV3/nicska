@@ -64,7 +64,7 @@ def rodar(argv):
 
 
 class Sincronia(unittest.TestCase):
-    """As constantes da cópia em Python têm de ser as de src/lib/detector.ts e src/lib/apito.ts."""
+    """As constantes da cópia em Python têm de ser as de src/lib/detector.ts e src/lib/apitoSom.ts (as do apito)."""
 
     def test_constantes_iguais_as_do_typescript(self):
         # o detector mora em src/lib/detector.ts e nos irmãos detector*.ts (opções, sinal, histórico, tom, a classe incremental)
@@ -81,7 +81,7 @@ class Sincronia(unittest.TestCase):
         self.assertIn(f"tempoMortoMs: {a.TEMPO_MORTO_MS_PADRAO}", padrao)
         self.assertIn(f"frequenciaApito: {a.FREQUENCIA_APITO_PADRAO}", padrao)
         self.assertIn("Math.max(0.01, 0.125 * (1 - s))", ts)  # pisoDeNivel
-        apito = (RAIZ / "src/lib/apito.ts").read_text(encoding="utf-8")
+        apito = (RAIZ / "src/lib/apitoSom.ts").read_text(encoding="utf-8")
         self.assertIn(f"FREQUENCIA_PADRAO = {a.FREQUENCIA_APITO_PADRAO};", apito)
         self.assertIn(f"DURACAO_PADRAO = {a.DURACAO_APITO_S};", apito)
 
