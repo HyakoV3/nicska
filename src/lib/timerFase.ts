@@ -6,6 +6,13 @@ import { ESPERA_DO_APITO_MS, FOLGA_ANTES_DO_APITO_S, type EstadoDoTimer } from "
 export type Acao = { acao: "reabrir" } | { acao: "comecar"; tempo: number } | { acao: "disparo"; ms: number } | null;
 type Evento = { tipo: "apito" | "disparo"; tempo: number };
 
+/** Um tom de apito no instante `tempo`. Em `preparando` (CONS-022) o detector já roda mas o apito ainda nem foi agendado: o tom é de outra coisa e o detector precisa continuar procurando. */
+function acaoDoApito(tempo: number, estado: EstadoDoTimer, zero: number | null, janela: { ini: number; fim: number } | null): Acao {
+  if (estado === "preparando") return { acao: "reabrir" };
+  if (zero !== null || (estado !== "atraso" && estado !== "apito")) return null;
+  return !janela || tempo < janela.ini || tempo > janela.fim ? { acao: "reabrir" } : { acao: "comecar", tempo };
+}
+
 export class FaseDeEscuta {
   /** O zero da tentativa (s no relógio do áudio); nulo até o apito ser ouvido ou estimado. */
   zero: number | null = null;
@@ -27,17 +34,9 @@ export class FaseDeEscuta {
     this.janela = { ini: quando - FOLGA_ANTES_DO_APITO_S, fim: this.estimado + ESPERA_DO_APITO_MS / 1000 };
   }
 
-  /** Um tom de apito no instante `tempo`. Em `preparando` (CONS-022) o detector já roda mas o apito ainda nem foi agendado: o tom é de outra coisa e o detector precisa continuar procurando. */
-  private apito(tempo: number, estado: EstadoDoTimer): Acao {
-    if (estado === "preparando") return { acao: "reabrir" };
-    if (this.zero !== null || (estado !== "atraso" && estado !== "apito")) return null;
-    const j = this.janela;
-    return !j || tempo < j.ini || tempo > j.fim ? { acao: "reabrir" } : { acao: "comecar", tempo };
-  }
-
   /** O que fazer com um evento do detector no estado `estado` do Timer. */
   classificar(e: Evento, estado: EstadoDoTimer): Acao {
-    if (e.tipo === "apito") return this.apito(e.tempo, estado);
+    if (e.tipo === "apito") return acaoDoApito(e.tempo, estado, this.zero, this.janela);
     const ms = this.disparo(e.tempo, estado);
     return ms === null ? null : { acao: "disparo", ms };
   }

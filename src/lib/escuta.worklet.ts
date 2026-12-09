@@ -4,7 +4,8 @@
 //   { t: "evento", tipo: "apito" | "disparo", quadro }  `quadro` = número da amostra no relógio do AudioContext (divida pela taxa para ter segundos)
 //   { t: "envelope", picos }                            um ponto a cada ~5 ms (pico absoluto), em lotes, para desenhar a linha do tempo
 // Da página para cá: { t: "parar" }.
-import { Detector, type Evento, type OpcoesDetector } from "./detector";
+import type { Evento, OpcoesDetector } from "./detector";
+import { detectorPadrao, SILENCIO, type DetectorDoWorklet, type FabricaDoDetector } from "./escutaWorkletPecas";
 
 // O escopo do worklet não está nos tipos do DOM: o mínimo que se usa.
 declare const sampleRate: number;
@@ -19,11 +20,9 @@ declare function registerProcessor(nome: string, classe: new (options?: { proces
 const AMOSTRAS_POR_PICO_S = 0.005;
 /** Quantos picos vão juntos numa mensagem (~50 ms). */
 const PICOS_POR_LOTE = 10;
-/** Silêncio com que se cobre um furo, em blocos deste tamanho (A9: nada do tamanho do furo é alocado na thread de áudio). */
-const SILENCIO = new Float32Array(128);
 
 class ProcessadorDeEscuta extends AudioWorkletProcessor {
-  private readonly detector: Detector;
+  private readonly detector: DetectorDoWorklet;
   private readonly porPico = Math.max(1, Math.round(sampleRate * AMOSTRAS_POR_PICO_S));
   /** O número da amostra do relógio do AudioContext em que o detector começou (a amostra 0 dele). */
   private quadroInicial = -1;
@@ -34,10 +33,10 @@ class ProcessadorDeEscuta extends AudioWorkletProcessor {
   /** O envelope só é calculado e postado se alguém o pediu (`{ t: "envelope", ligado: true }`): na escuta comum ninguém o consome (CONS-048). */
   private envelopeLigado = false;
 
-  constructor(options?: { processorOptions?: unknown }) {
+  constructor(options?: { processorOptions?: unknown }, criarDetector: FabricaDoDetector = detectorPadrao) {
     super(options);
     const o = (options?.processorOptions ?? {}) as { opcoes?: Partial<OpcoesDetector> };
-    this.detector = new Detector(sampleRate, o.opcoes);
+    this.detector = criarDetector(sampleRate, o.opcoes);
     this.port.onmessage = (e: MessageEvent) => this.aoMensagem(e.data as { t?: string; ligado?: boolean } | null);
   }
 
@@ -53,7 +52,7 @@ class ProcessadorDeEscuta extends AudioWorkletProcessor {
     }
   }
 
-  process(entradas: Float32Array[][]): boolean {
+  process(entradas: ArrayLike<number>[][]): boolean {
     if (this.parado) return false;
     const canal = entradas[0]?.[0];
     if (canal) this.consumir(canal); // sem entrada (microfone ainda não ligado, ou um furo): segue esperando
@@ -61,7 +60,7 @@ class ProcessadorDeEscuta extends AudioWorkletProcessor {
   }
 
   /** Um bloco de amostras: roda o detector (cobrindo antes qualquer furo) e acumula o envelope. */
-  private consumir(canal: Float32Array): void {
+  private consumir(canal: ArrayLike<number>): void {
     if (this.quadroInicial < 0) this.quadroInicial = currentFrame;
     // Um furo (o microfone sumiu por alguns blocos: troca de rota, Bluetooth) faz o relógio do contexto andar sem o detector: sem alimentá-lo com silêncio, todos os
     // disparos seguintes ficariam deslocados em relação ao apito já medido (07·REL-003).
@@ -74,7 +73,7 @@ class ProcessadorDeEscuta extends AudioWorkletProcessor {
   /** Posta um evento do detector (uma função só, criada uma vez: nada alocado por quantum). */
   private readonly postarEvento = (e: Evento) => this.port.postMessage({ t: "evento", tipo: e.tipo, quadro: this.quadroInicial + e.amostra });
 
-  private detectar(amostras: Float32Array): void {
+  private detectar(amostras: ArrayLike<number>): void {
     this.detector.processar(amostras).forEach(this.postarEvento);
   }
 
@@ -86,7 +85,7 @@ class ProcessadorDeEscuta extends AudioWorkletProcessor {
     this.contadas = 0;
   }
 
-  private acumularEnvelope(canal: Float32Array): void {
+  private acumularEnvelope(canal: ArrayLike<number>): void {
     for (let i = 0; i < canal.length; i++) this.acumularAmostra(Math.abs(canal[i]));
     if (this.picos.length < PICOS_POR_LOTE) return;
     this.port.postMessage({ t: "envelope", picos: this.picos });
