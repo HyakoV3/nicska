@@ -6,13 +6,17 @@ export async function copiarTexto(texto: string, campo: HTMLTextAreaElement | nu
     await navigator.clipboard.writeText(texto);
     return "clipboard";
   } catch {
-    if (!campo) return "falhou";
-    campo.focus();
-    campo.select();
-    try {
-      return document.execCommand("copy") ? "selecao" : "falhou";
-    } catch {
-      return "falhou";
-    }
+    return campo ? copiarPelaSelecao(campo) : "falhou";
+  }
+}
+
+/** O recuo: seleciona o texto do campo e pede `execCommand("copy")`. */
+function copiarPelaSelecao(campo: HTMLTextAreaElement): "selecao" | "falhou" {
+  campo.focus();
+  campo.select();
+  try {
+    return document.execCommand("copy") ? "selecao" : "falhou";
+  } catch {
+    return "falhou";
   }
 }

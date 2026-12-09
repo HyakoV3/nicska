@@ -15,14 +15,16 @@ export const terminar = (tx: IDBTransaction): Promise<void> =>
 /** Abre (e cria, se preciso) o banco do spike: `blocos` (chave solta), `pedacos` (chave `[id, n]`). */
 export function abrirBanco(): Promise<IDBDatabase> {
   const req = indexedDB.open(NOME_DO_BANCO, 1);
-  req.onupgradeneeded = () => {
-    req.result.createObjectStore("blocos");
-    req.result.createObjectStore("pedacos", { keyPath: ["id", "n"] });
-  };
+  req.onupgradeneeded = () => criarLojas(req.result);
   return pedir(req);
 }
 
-export async function gravarBloco(db: IDBDatabase, id: string, valor: Blob | ArrayBuffer): Promise<void> {
+function criarLojas(db: IDBDatabase): void {
+  db.createObjectStore("blocos");
+  db.createObjectStore("pedacos", { keyPath: ["id", "n"] });
+}
+
+export async function gravarBloco(db: IDBDatabase, { id, valor }: { id: string; valor: Blob | ArrayBuffer }): Promise<void> {
   const tx = db.transaction("blocos", "readwrite");
   tx.objectStore("blocos").put(valor, id);
   await terminar(tx);
@@ -31,7 +33,7 @@ export async function gravarBloco(db: IDBDatabase, id: string, valor: Blob | Arr
 export const lerBloco = (db: IDBDatabase, id: string): Promise<Blob | ArrayBuffer | undefined> => pedir(db.transaction("blocos").objectStore("blocos").get(id));
 
 /** Um registro por pedaço, chave `[id, n]`, numa transação só. */
-export async function gravarPedacos(db: IDBDatabase, id: string, pedacos: Blob[]): Promise<void> {
+export async function gravarPedacos(db: IDBDatabase, { id, pedacos }: { id: string; pedacos: Blob[] }): Promise<void> {
   const tx = db.transaction("pedacos", "readwrite");
   const loja = tx.objectStore("pedacos");
   pedacos.forEach((dados, n) => loja.put({ id, n, dados }));

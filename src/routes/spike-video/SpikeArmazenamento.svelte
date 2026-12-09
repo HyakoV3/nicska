@@ -14,6 +14,15 @@
   let ultimo = $state<Entrada | null>(null);
   let aviso = $state<string | null>(null);
 
+  const erroDoPasso = (e: unknown) => t("spike.erro", { ...registrarErro("armazenamento", e) });
+
+  /** Anota a falha no relatório (com o alvo) e mostra o erro. */
+  function anotarFalha(alvo: Alvo, e: unknown) {
+    const falha = registrarErro("armazenamento", e);
+    erro = t("spike.erro", { ...falha });
+    anexar("armazenamento", { passo: "armazenamento", id: alvo.id, erro: falha });
+  }
+
   async function ensaiar(alvo: Alvo) {
     ocupado = true;
     [erro, aviso] = [null, null];
@@ -21,9 +30,7 @@
       ultimo = await ensaiarArmazenamento(alvo);
       anexar("armazenamento", ultimo);
     } catch (e) {
-      const falha = registrarErro("armazenamento", e);
-      erro = t("spike.erro", { ...falha });
-      anexar("armazenamento", { passo: "armazenamento", id: alvo.id, erro: falha });
+      anotarFalha(alvo, e);
     } finally {
       ocupado = false;
     }
@@ -36,7 +43,8 @@
 
   function comSintetico() {
     const pedacos = pedacosSinteticos(60 * MIB);
-    return ensaiar({ id: "sintetico-60mb", blob: new Blob(pedacos, { type: "video/webm" }), pedacos });
+    const blob = new Blob(pedacos, { type: "video/webm" });
+    return ensaiar({ id: "sintetico-60mb", blob, pedacos });
   }
 
   async function apagar() {
@@ -44,7 +52,7 @@
       await apagarBanco();
       aviso = t("spike.p4.apagado");
     } catch (e) {
-      erro = t("spike.erro", { ...registrarErro("armazenamento", e) });
+      erro = erroDoPasso(e);
     }
   }
 </script>

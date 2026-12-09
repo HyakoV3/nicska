@@ -14,17 +14,26 @@
   let ultimo = $state<Entrada | null>(null);
   let nota = $state("");
 
+  /** Entrega o vídeo com o nome do teste e devolve a entrada do relatório. */
+  async function enviar(blob: Blob): Promise<Entrada> {
+    const nome = nomeDoVideoDeTeste(ultimoVideo.modo, new Date(), extensaoDoMime(blob.type));
+    const ponteNativaExiste = !!ponte();
+    const envio = await compartilharVideoDeTeste(blob, { nome });
+    return { passo: "compartilhar", ponteNativaExiste, ...envio };
+  }
+
+  const erroDoPasso = (e: unknown) => t("spike.erro", { ...registrarErro("compartilhar", e) });
+
   async function compartilhar() {
     const blob = ultimoVideo.blob;
     if (!blob) return void (erro = t("spike.sem_video"));
     ocupado = true;
     erro = null;
     try {
-      const nome = nomeDoVideoDeTeste(ultimoVideo.modo, new Date(), extensaoDoMime(blob.type));
-      ultimo = { passo: "compartilhar", ponteNativaExiste: !!ponte(), ...(await compartilharVideoDeTeste(blob, nome)) };
+      ultimo = await enviar(blob);
       anexar("compartilhar", ultimo);
     } catch (e) {
-      erro = t("spike.erro", { ...registrarErro("compartilhar", e) });
+      erro = erroDoPasso(e);
     } finally {
       ocupado = false;
     }
