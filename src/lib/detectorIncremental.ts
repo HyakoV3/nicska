@@ -86,8 +86,13 @@ export class Detector {
     return this.n;
   }
 
-  processar(quadro: ArrayLike<number>): Evento[] {
-    const eventos: Evento[] = [];
+  /** Os eventos do último `processar`: sempre o mesmo array, esvaziado a cada chamada, para nada ser alocado por quantum na thread de áudio (A9). Quem chama
+   * consome os eventos antes da próxima chamada. */
+  private readonly eventos: Evento[] = [];
+
+  processar(quadro: ArrayLike<number>): readonly Evento[] {
+    const eventos = this.eventos;
+    eventos.length = 0;
     for (let k = 0; k < quadro.length; k++) this.passo(quadro[k], eventos);
     return eventos;
   }

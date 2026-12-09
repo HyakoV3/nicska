@@ -4,7 +4,7 @@
 //   { t: "evento", tipo: "apito" | "disparo", quadro }  `quadro` = número da amostra no relógio do AudioContext (divida pela taxa para ter segundos)
 //   { t: "envelope", picos }                            um ponto a cada ~5 ms (pico absoluto), em lotes, para desenhar a linha do tempo
 // Da página para cá: { t: "parar" }.
-import { Detector, type OpcoesDetector } from "./detector";
+import { Detector, type Evento, type OpcoesDetector } from "./detector";
 
 // O escopo do worklet não está nos tipos do DOM: o mínimo que se usa.
 declare const sampleRate: number;
@@ -19,6 +19,8 @@ declare function registerProcessor(nome: string, classe: new (options?: { proces
 const AMOSTRAS_POR_PICO_S = 0.005;
 /** Quantos picos vão juntos numa mensagem (~50 ms). */
 const PICOS_POR_LOTE = 10;
+/** Silêncio com que se cobre um furo, em blocos deste tamanho (A9: nada do tamanho do furo é alocado na thread de áudio). */
+const SILENCIO = new Float32Array(128);
 
 class ProcessadorDeEscuta extends AudioWorkletProcessor {
   private readonly detector: Detector;
@@ -64,13 +66,16 @@ class ProcessadorDeEscuta extends AudioWorkletProcessor {
     // Um furo (o microfone sumiu por alguns blocos: troca de rota, Bluetooth) faz o relógio do contexto andar sem o detector: sem alimentá-lo com silêncio, todos os
     // disparos seguintes ficariam deslocados em relação ao apito já medido (07·REL-003).
     const furo = currentFrame - (this.quadroInicial + this.detector.amostrasVistas);
-    if (furo > 0) this.detectar(new Float32Array(furo));
+    for (let resta = furo; resta > 0; resta -= SILENCIO.length) this.detectar(resta >= SILENCIO.length ? SILENCIO : SILENCIO.subarray(0, resta));
     this.detectar(canal);
     if (this.envelopeLigado) this.acumularEnvelope(canal);
   }
 
+  /** Posta um evento do detector (uma função só, criada uma vez: nada alocado por quantum). */
+  private readonly postarEvento = (e: Evento) => this.port.postMessage({ t: "evento", tipo: e.tipo, quadro: this.quadroInicial + e.amostra });
+
   private detectar(amostras: Float32Array): void {
-    this.detector.processar(amostras).forEach((e) => this.port.postMessage({ t: "evento", tipo: e.tipo, quadro: this.quadroInicial + e.amostra }));
+    this.detector.processar(amostras).forEach(this.postarEvento);
   }
 
   private acumularAmostra(a: number): void {
