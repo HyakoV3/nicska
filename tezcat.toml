@@ -10,6 +10,10 @@
 
 [scan]
 # Worktrees e arquivos locais do Claude Code (ignorados pelo Git): são cópias do projeto e inflariam a contagem.
+# A landing page em site/ é saída gerada por tools/gerar-site.py (o CI confere que está em dia com o gerador):
+# repetir a marcação entre pt, en e es é inerente a gerar uma página por idioma. As fontes (tools/gerar-site.py,
+# tools/site_conteudo.py com os textos e o CSS, tools/site_markdown.py) continuam analisadas.
 skip_files = [
   ".claude/*",
+  "site/*",
 ]
