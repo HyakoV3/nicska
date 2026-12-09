@@ -25,7 +25,14 @@ export type QuadrosEntregues = {
   lentos: number;
   limiarMs: number;
 };
-export type CameraEntregue = { fpsPedido: number; standby: QuadrosEntregues; correndo: QuadrosEntregues };
+export type CameraEntregue = {
+  fpsPedido: number;
+  standby: QuadrosEntregues;
+  correndo: QuadrosEntregues;
+  /** Quantas vezes o <video> da prévia apareceu ou mudou (elemento ou fluxo) com a medição andando e o contador foi religado nele (A8): acima de zero, os quadros
+   * do intervalo sem <video> ficaram de fora e o fps sai mais baixo do que a câmera entregou. Ausente em relatórios antigos. */
+  trocasDoVideo?: number;
+};
 
 export type ConfigDaCamera = { largura: number | null; altura: number | null; fps: number | null };
 export type AmbienteDoAparelho = { userAgent: string; devicePixelRatio: number | null; tela: { largura: number; altura: number } | null; nucleos: number | null; memoriaGb: number | null };
@@ -97,8 +104,9 @@ export type DepsDoMedidor = {
   qualidadeDoVideo?: () => { descartados: number; total: number } | null;
   /** As configurações da câmera agora (`getSettings`: o CONFIGURADO, não o entregue), ou nulo. */
   cameraReal?: () => ConfigDaCamera | null;
-  /** Assina cada quadro que chega ao <video> da prévia (carimbo em ms do mesmo relógio de `agora`, e `mediaTime` em s se houver); devolve como cancelar, ou nulo se não há `requestVideoFrameCallback`. */
-  observarQuadrosEntregues?: (cb: (agoraMs: number, mediaTimeS: number | null) => void) => (() => void) | null;
+  /** Assina cada quadro que chega ao <video> da prévia (carimbo em ms do mesmo relógio de `agora`, e `mediaTime` em s se houver); devolve como cancelar, ou nulo se não há `requestVideoFrameCallback`.
+   * `aoTrocar` avisa quando o <video> (ou o fluxo dele) mudou e o contador foi religado no novo. */
+  observarQuadrosEntregues?: (cb: (agoraMs: number, mediaTimeS: number | null) => void, aoTrocar?: () => void) => (() => void) | null;
   /** Abre um leitor vivo da bateria (`navigator.getBattery`), ou nulo se não há. */
   bateria?: () => Promise<(() => EstadoDeBateria | null) | null>;
   /** A economia de energia e o estado térmico agora. */
