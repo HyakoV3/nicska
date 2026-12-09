@@ -124,8 +124,10 @@ function comoFalhou(e: unknown, r: Rodada): FimDaExportacao {
   return "erro";
 }
 
-/** Uma exportação inteira: tela acesa do começo ao fim, preparar, exportar, entregar. Nunca joga: devolve como terminou e sempre solta tela e entrada. */
-export async function exportarEEntregar(p: PassosDaExportacao, a: Acompanhamento, sinal: AbortSignal): Promise<FimDaExportacao> {
+/** Uma exportação inteira: tela acesa do começo ao fim, preparar, exportar, entregar; `a.sinal` cancela. Nunca joga: devolve como terminou e
+ * sempre solta tela e entrada. */
+export async function exportarEEntregar(p: PassosDaExportacao, a: Acompanhamento & { sinal: AbortSignal }): Promise<FimDaExportacao> {
+  const { sinal } = a;
   const tela = p.manterTelaAcesa();
   const rodada: Rodada = { motores: p.motores, a, sinal };
   let entrada: EntradaDaExportacao | null = null;

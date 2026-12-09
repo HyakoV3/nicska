@@ -57,8 +57,8 @@ describe("limparOrfaos no banco", () => {
     const a = new Armazenamento(() => new IDBFactory());
     const antes = Date.now() - 3 * DIA_MS;
     const criar = async (id: string, finalizar = true) => {
-      await a.iniciarVideo(id, "video/webm");
-      await a.gravarPedaco(id, 0, bloco);
+      await a.iniciarVideo(id, { tipo: "video/webm" });
+      await a.gravarPedaco({ id, n: 0, dados: bloco });
       if (finalizar) await a.finalizarVideo(id, false);
     };
     for (const id of ["orfao", "salvo", "fixo", "meio"]) await criar(id, id !== "meio");

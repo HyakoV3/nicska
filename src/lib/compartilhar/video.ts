@@ -35,7 +35,7 @@ export function trechoDoPercurso(nome: string | undefined): string {
 }
 
 /** "nicska-<percurso>-AAAA-MM-DD-HHMM.webm" (sem percurso: "nicska-AAAA-MM-DD-HHMM.webm"), na hora do aparelho. */
-export function nomeDoVideo(criadaEm: number, tipo: string, percurso?: string): string {
+export function nomeDoVideo({ criadaEm, percurso }: { criadaEm: number; percurso?: string }, tipo: string): string {
   const d = new Date(criadaEm);
   const dois = (n: number) => String(n).padStart(2, "0");
   const quando = `${d.getFullYear()}-${dois(d.getMonth() + 1)}-${dois(d.getDate())}-${dois(d.getHours())}${dois(d.getMinutes())}`;
@@ -43,8 +43,11 @@ export function nomeDoVideo(criadaEm: number, tipo: string, percurso?: string): 
   return `nicska-${trecho ? `${trecho}-` : ""}${quando}.${extensaoDoVideo(tipo)}`;
 }
 
+/** De onde vem o vídeo a enviar e como prepará-lo (os testes passam o deles). */
+type OrigemDoEnvio = { loja: Pick<ArmazenamentoDeVideos, "video">; preparar?: (b: Blob) => Promise<Blob> };
+
 /** O vídeo guardado da tentativa `id`, montado e com a duração no cabeçalho (o mesmo preparo da reprodução); nulo se não há vídeo. */
-export async function videoParaEnviar(loja: Pick<ArmazenamentoDeVideos, "video">, id: string, preparar: (b: Blob) => Promise<Blob> = comDuracao): Promise<Blob | null> {
+export async function videoParaEnviar(id: string, { loja, preparar = comDuracao }: OrigemDoEnvio): Promise<Blob | null> {
   const blob = await loja.video(id);
   return blob ? preparar(blob) : null;
 }

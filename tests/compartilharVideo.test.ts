@@ -39,12 +39,12 @@ describe("que botões aparecem", () => {
 describe("nome e tipo do vídeo", () => {
   const quando = new Date(2026, 10, 23, 14, 7).getTime();
   it("nicska-<percurso>-<data>.webm, com o percurso sem acento nem símbolo", () => {
-    expect(nomeDoVideo(quando, "video/webm;codecs=vp9,opus", "Classificação 3 — Ação!")).toBe("nicska-classificacao-3-acao-2026-11-23-1407.webm");
-    expect(nomeDoVideo(quando, "video/webm")).toBe("nicska-2026-11-23-1407.webm");
-    expect(nomeDoVideo(quando, "video/webm", "!!!")).toBe("nicska-2026-11-23-1407.webm");
+    expect(nomeDoVideo({ criadaEm: quando, percurso: "Classificação 3 — Ação!" }, "video/webm;codecs=vp9,opus")).toBe("nicska-classificacao-3-acao-2026-11-23-1407.webm");
+    expect(nomeDoVideo({ criadaEm: quando }, "video/webm")).toBe("nicska-2026-11-23-1407.webm");
+    expect(nomeDoVideo({ criadaEm: quando, percurso: "!!!" }, "video/webm")).toBe("nicska-2026-11-23-1407.webm");
   });
   it("MP4 só se o aparelho gravou MP4; tipo vazio ou estranho vale WebM", () => {
-    expect(nomeDoVideo(quando, "video/mp4;codecs=avc1", "X")).toBe("nicska-x-2026-11-23-1407.mp4");
+    expect(nomeDoVideo({ criadaEm: quando, percurso: "X" }, "video/mp4;codecs=avc1")).toBe("nicska-x-2026-11-23-1407.mp4");
     expect(tipoDoVideo("")).toBe("video/webm");
     expect(tipoDoVideo("audio/webm")).toBe("video/webm");
     expect(tipoDoVideo("video/webm;codecs=vp8,opus")).toBe("video/webm");
@@ -63,11 +63,11 @@ describe("preparo do vídeo", () => {
     const cru = new Blob(["x"], { type: "video/webm" });
     const pronto = new Blob(["xy"], { type: "video/webm" });
     const preparar = vi.fn(async () => pronto);
-    expect(await videoParaEnviar({ video: async () => cru }, "t1", preparar)).toBe(pronto);
+    expect(await videoParaEnviar("t1", { loja: { video: async () => cru }, preparar })).toBe(pronto);
     expect(preparar).toHaveBeenCalledWith(cru);
   });
   it("sem vídeo guardado: nulo", async () => {
-    expect(await videoParaEnviar({ video: async () => null }, "t1", vi.fn())).toBeNull();
+    expect(await videoParaEnviar("t1", { loja: { video: async () => null }, preparar: vi.fn() })).toBeNull();
   });
 });
 

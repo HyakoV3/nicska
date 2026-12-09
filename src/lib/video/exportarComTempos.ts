@@ -101,7 +101,7 @@ export async function prepararEntrada(p: PedidoDeExportacao, sinal: AbortSignal)
   const encaixe = meta && encaixeDoVideo(meta, p.zeroNoAudioS);
   const atirador = p.fonte.atirador ?? lerAtirador(i18n.t("atirador.padrao"));
   const dados = dadosDoOverlay(encaixe ?? null, { ...p.fonte, atirador });
-  const video = dados && (await videoParaEnviar(armazenamento, p.id));
+  const video = dados && (await videoParaEnviar(p.id, { loja: armazenamento }));
   if (!dados || !video) return null;
   const prefs = lerOverlay();
   const { avatar, logo, soltar } = await imagensDoOverlay(prefs, atirador.id);

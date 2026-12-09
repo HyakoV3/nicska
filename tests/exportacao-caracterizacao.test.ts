@@ -56,7 +56,7 @@ function cenario(o: { motores: [MotorDeExportacao["id"], Comportamento][]; prepa
     aoEntregar: () => void log.push(["aoEntregar"]),
     aoFalhar: (d: string) => void log.push(["aoFalhar", d]),
   };
-  return { rodar: async () => [await exportarEEntregar(p, a, controle.signal), log] as const };
+  return { rodar: async () => [await exportarEEntregar(p, { ...a, sinal: controle.signal }), log] as const };
 }
 
 describe("caracterização do roteiro da exportação", () => {

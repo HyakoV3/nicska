@@ -1,7 +1,7 @@
 // Os vídeos das tentativas. A camada de baixo (videosGravacao.ts) grava, lê e apaga cada vídeo, em pedaços; esta cuida do espaço: quanto ocupam,
 // a limpeza pela política (prazo e espaço, video/politica.ts) e a varredura dos vídeos soltos (video/orfaos.ts).
 import { pedido, transacao } from "../banco";
-import { ArmazenamentoDaGravacaoDeVideos, type MetaDoVideo } from "./videosGravacao";
+import { ArmazenamentoDaGravacaoDeVideos, mudandoMeta, type MetaDoVideo } from "./videosGravacao";
 import { apagarVideoNa } from "./videosBase";
 import { acharOrfaos, emLotes, resumoDosOrfaos, type VideoParaVarredura } from "../video/orfaos";
 import { aApagar, type LimitesDeVideo, type VideoGuardado } from "../video/politica";
@@ -50,18 +50,24 @@ export class ArmazenamentoDeVideos extends ArmazenamentoDaGravacaoDeVideos {
     return metas.map((m) => ({ id: m.id, bytes: m.bytes, atualizadoEm: m.atualizadoEm, fixado: m.fixado }));
   }
 
+  /** "Fixar": o vídeo não entra na limpeza automática (conceito novo, só local). */
+  async fixarVideo(id: string, fixado: boolean): Promise<void> {
+    const b = await this.abrir();
+    await transacao(b, ["videos"], "readwrite", mudandoMeta(id, (m) => ({ ...m, fixado })));
+  }
+
   /** Aplica a política (prazo e espaço; fixados e `preservar`, o vídeo recém-salvo, ficam). Devolve os ids apagados. */
   async limparVideos(limites: LimitesDeVideo, preservar: readonly string[] = []): Promise<string[]> {
-    const ids = aApagar(await this.listarVideos(), limites, Date.now(), preservar);
+    const ids = aApagar(await this.listarVideos(), { ...limites, agora: Date.now(), preservar });
     for (const id of ids) await this.apagarVideo(id);
     return ids;
   }
 
   /**
    * Varre e apaga os vídeos soltos (ver video/orfaos.ts). Apaga em lotes de `LOTE`, cedendo o fio entre eles, para não travar a abertura do app.
-   * `inicioDaSessao` e `protegidos` guardam o que ainda é da sessão atual. Devolve quantos itens e bytes saíram.
+   * `inicioDaSessao` e `protegidos` guardam o que ainda é da sessão atual (`agora`: os testes passam o deles). Devolve quantos itens e bytes saíram.
    */
-  async limparOrfaos(inicioDaSessao: number, protegidos: Iterable<string> = [], agora: number = Date.now()): Promise<{ n: number; bytes: number }> {
+  async limparOrfaos(inicioDaSessao: number, { protegidos = [], agora = Date.now() }: { protegidos?: Iterable<string>; agora?: number } = {}): Promise<{ n: number; bytes: number }> {
     const b = await this.abrir();
     const lido = await transacao(b, ["videos", "videos_pedacos", "tentativas"], "readonly", varreduraNa);
     const orfaos = acharOrfaos({ ...lido, protegidos, inicioDaSessao, agora });

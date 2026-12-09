@@ -46,7 +46,7 @@ class Gravador {
 let diario: string[] = [];
 const loja: LojaDeVideos = {
   iniciarVideo: async (id) => void diario.push(`iniciar ${id}`),
-  gravarPedaco: async (id, n) => void diario.push(`pedaco ${id} ${n}`),
+  gravarPedaco: async ({ id, n }) => void diario.push(`pedaco ${id} ${n}`),
   finalizarVideo: async (id) => void diario.push(`finalizar ${id}`),
   apagarVideo: async (id) => void diario.push(`apagar ${id}`),
   limparVideos: async (_l, manter) => (diario.push(`limpar [${manter}]`), []),

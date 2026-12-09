@@ -69,7 +69,7 @@
       entregou = true;
       fase = "enviando";
     };
-    const fim = await exportarEEntregar(passos, { aoProgresso: (f) => (progresso = f), aoMotor: (id) => (motor = id), aoEntregar, aoFalhar: (d) => (detalhe = d) }, controle.signal);
+    const fim = await exportarEEntregar(passos, { aoProgresso: (f) => (progresso = f), aoMotor: (id) => (motor = id), aoEntregar, aoFalhar: (d) => (detalhe = d), sinal: controle.signal });
     controle = null;
     const aviso = avisoDoFim(fim, entregou);
     if (vivo) onfim(aviso ? { tipo: aviso.tipo, texto: detalhe && aviso.chave === "exportar.erro" ? `${t(aviso.chave)} [${detalhe}]` : t(aviso.chave) } : null);

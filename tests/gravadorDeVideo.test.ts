@@ -96,7 +96,7 @@ describe("GravadorDeVideo: gravar", () => {
     const ordem: number[] = [];
     const loja: LojaDeVideos = {
       iniciarVideo: async () => {},
-      gravarPedaco: async (_id, n) => {
+      gravarPedaco: async ({ n }) => {
         maximo = Math.max(maximo, ++ativas);
         await new Promise((r) => setTimeout(r, (7 - n) % 3));
         ordem.push(n);

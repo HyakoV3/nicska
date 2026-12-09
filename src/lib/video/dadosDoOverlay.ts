@@ -35,8 +35,11 @@ export function dadosDoOverlay(encaixe: Encaixe | null, f: FonteDoOverlay): Dado
 /** O nome e a divisão do percurso, para o cabeçalho. */
 export type PercursoDoOverlay = Pick<Percurso, "nome" | "divisao"> | null | undefined;
 
-/** O overlay de uma tentativa SALVA (Histórico): os disparos e os pontos guardados. */
-export function fonteDaTentativaSalva(x: Pick<TentativaGuardada, "disparos_ms" | "pontos" | "incompleta" | "data">, percurso: PercursoDoOverlay, atirador: AtiradorDoOverlay): FonteDoOverlay {
+/** O que o overlay lê de uma tentativa salva. */
+type TentativaDoOverlay = Pick<TentativaGuardada, "disparos_ms" | "pontos" | "incompleta" | "data">;
+
+/** O overlay de uma tentativa SALVA (Histórico): os disparos e os pontos guardados, com o percurso e o atirador dela. */
+export function fonteDaTentativaSalva(x: TentativaDoOverlay, { percurso, atirador }: { percurso: PercursoDoOverlay; atirador: AtiradorDoOverlay }): FonteDoOverlay {
   return { disparosMs: x.disparos_ms, pontos: x.pontos ?? null, incompleta: x.incompleta === true, atirador, percurso: percurso?.nome, divisao: percurso?.divisao, data: x.data };
 }
 

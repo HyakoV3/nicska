@@ -24,9 +24,9 @@ function montar() {
 }
 
 async function gravar(banco: Armazenamento, { id, inicioDoVideoMs = 0 }: { id: string; inicioDoVideoMs?: number }) {
-  await banco.iniciarVideo(id, "video/webm", inicioDoVideoMs);
-  await banco.gravarPedaco(id, 0, new Blob(["a"]));
-  await banco.gravarPedaco(id, 1, new Blob(["b"]));
+  await banco.iniciarVideo(id, { tipo: "video/webm", inicioDoVideoMs });
+  await banco.gravarPedaco({ id, n: 0, dados: new Blob(["a"]) });
+  await banco.gravarPedaco({ id, n: 1, dados: new Blob(["b"]) });
   await banco.finalizarVideo(id, false);
 }
 

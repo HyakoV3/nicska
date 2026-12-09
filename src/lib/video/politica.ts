@@ -18,8 +18,11 @@ export const limitesDeVideoPadrao = (): LimitesDeVideo => ({ bytes: 2048 * MB, d
 /** O que a política precisa saber de cada vídeo. */
 export type VideoGuardado = { id: string; bytes: number; atualizadoEm: number; fixado?: boolean };
 
-/** Quais ids apagar, agora (`agora` em ms; os testes passam o deles). `preservar`: ids que nunca se apagam (o vídeo recém-salvo), como os fixados. */
-export function aApagar(videos: VideoGuardado[], limites: LimitesDeVideo, agora: number = Date.now(), preservar: readonly string[] = []): string[] {
+/** Os limites e, opcionalmente, `agora` (em ms; os testes passam o deles) e `preservar`: ids que nunca se apagam (o vídeo recém-salvo), como os fixados. */
+export type RegraDeApagar = LimitesDeVideo & { agora?: number; preservar?: readonly string[] };
+
+/** Quais ids apagar, agora. */
+export function aApagar(videos: VideoGuardado[], { agora = Date.now(), preservar = [], ...limites }: RegraDeApagar): string[] {
   const corte = limites.dias === null ? -Infinity : agora - limites.dias * DIA_MS;
   const fica = (v: VideoGuardado) => v.fixado || preservar.includes(v.id);
   const ids = videos.filter((v) => !fica(v) && v.atualizadoEm < corte).map((v) => v.id);
