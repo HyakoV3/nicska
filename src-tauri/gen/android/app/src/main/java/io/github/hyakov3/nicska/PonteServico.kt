@@ -62,13 +62,7 @@ class PonteServico(private val atividade: MainActivity, webView: WebView) {
     fun temFone(): Boolean {
         return try {
             val audio = atividade.getSystemService(Context.AUDIO_SERVICE) as AudioManager
-            audio.getDevices(AudioManager.GET_DEVICES_OUTPUTS).any { d ->
-                when (d.type) {
-                    AudioDeviceInfo.TYPE_WIRED_HEADPHONES, AudioDeviceInfo.TYPE_WIRED_HEADSET, AudioDeviceInfo.TYPE_USB_HEADSET,
-                    AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, AudioDeviceInfo.TYPE_BLUETOOTH_SCO -> true
-                    else -> Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && d.type == AudioDeviceInfo.TYPE_BLE_HEADSET
-                }
-            }
+            audio.getDevices(AudioManager.GET_DEVICES_OUTPUTS).any { ehFone(it.type) }
         } catch (e: Exception) {
             android.util.Log.w("nk", "não deu para saber se há fone", e)
             false
@@ -108,4 +102,11 @@ class PonteServico(private val atividade: MainActivity, webView: WebView) {
         pediuNotificacao = true
         atividade.requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS)) { }
     }
+}
+
+/** O tipo de saída de áudio é um fone (com fio, USB ou Bluetooth; o BLE só do Android 12 em diante)? */
+private fun ehFone(tipo: Int): Boolean = when (tipo) {
+    AudioDeviceInfo.TYPE_WIRED_HEADPHONES, AudioDeviceInfo.TYPE_WIRED_HEADSET, AudioDeviceInfo.TYPE_USB_HEADSET,
+    AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, AudioDeviceInfo.TYPE_BLUETOOTH_SCO -> true
+    else -> Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && tipo == AudioDeviceInfo.TYPE_BLE_HEADSET
 }

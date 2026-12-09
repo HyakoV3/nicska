@@ -3,11 +3,8 @@ package io.github.hyakov3.nicska
 import android.content.Intent
 import android.util.Base64
 import android.webkit.JavascriptInterface
-import androidx.core.content.FileProvider
 import java.io.File
 import java.io.FileOutputStream
-import java.util.concurrent.FutureTask
-import java.util.concurrent.TimeUnit
 
 /**
  * Ponte para compartilhar um arquivo (áudio da tentativa ou JSON), exposta à WebView como `window.NkCompartilhar`. O JavaScript entrega o áudio em pedaços
@@ -21,7 +18,6 @@ class PonteCompartilhar(private val atividade: MainActivity) {
     private var saida: FileOutputStream? = null
     private var arquivo: File? = null
     private var mime = "audio/*"
-    private val umaHora = 60L * 60 * 1000
 
     private fun pasta() = File(atividade.cacheDir, "compartilhar")
 
@@ -45,14 +41,7 @@ class PonteCompartilhar(private val atividade: MainActivity) {
     fun comecar(nome: String, tipo: String): Boolean {
         cancelar()
         return try {
-            val agora = System.currentTimeMillis()
-            val raiz = pasta()
-            raiz.mkdirs()
-            raiz.listFiles()?.forEach { if (agora - it.lastModified() > umaHora) it.deleteRecursively() }
-            val dir = File(raiz, agora.toString())
-            dir.mkdirs()
-            val limpo = nome.replace(Regex("[^A-Za-z0-9._-]"), "_").take(80).ifEmpty { "nicska" }
-            val f = File(dir, limpo)
+            val f = File(novaSubpasta(pasta()), nomeSaneado(nome))
             saida = FileOutputStream(f)
             arquivo = f
             mime = if (tipo.matches(Regex("[a-z]+/[a-z0-9.+-]+"))) tipo else "audio/*"
@@ -129,28 +118,17 @@ class PonteCompartilhar(private val atividade: MainActivity) {
     }
 }
 
-/**
- * Abre a folha de compartilhamento do sistema com o arquivo `f` (do cache de envio, via FileProvider). Espera a folha abrir para devolver o resultado de
- * verdade (a exceção de `startActivity` acontece na thread principal). Devolve false se não abriu.
- */
-private fun abrirFolha(atividade: MainActivity, f: File, mime: String, titulo: String): Boolean {
-    val uri = FileProvider.getUriForFile(atividade, "${atividade.packageName}.fileprovider", f)
-    val envio = Intent(Intent.ACTION_SEND).apply {
-        type = mime
-        putExtra(Intent.EXTRA_STREAM, uri)
-        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-    }
-    val folha = Intent.createChooser(envio, titulo.take(80))
-    val abrir = FutureTask<Boolean> {
-        try {
-            atividade.startActivity(folha)
-            true
-        } catch (e: Exception) {
-            android.util.Log.w("nk", "compartilhar: não abriu a folha", e)
-            false
-        }
-    }
-    atividade.runOnUiThread(abrir)
-    return abrir.get(5, TimeUnit.SECONDS)
+private const val UMA_HORA = 60L * 60 * 1000
+
+/** Cria `raiz` e, dentro dela, a subpasta deste envio (`<instante>`); antes apaga as de envios com mais de uma hora. */
+private fun novaSubpasta(raiz: File): File {
+    val agora = System.currentTimeMillis()
+    raiz.mkdirs()
+    raiz.listFiles()?.forEach { if (agora - it.lastModified() > UMA_HORA) it.deleteRecursively() }
+    val dir = File(raiz, agora.toString())
+    dir.mkdirs()
+    return dir
 }
 
+/** Só letras, dígitos, ponto, sublinhado e hífen; no máximo 80 caracteres; "nicska" se sobrar vazio. */
+private fun nomeSaneado(nome: String): String = nome.replace(Regex("[^A-Za-z0-9._-]"), "_").take(80).ifEmpty { "nicska" }
