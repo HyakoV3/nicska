@@ -16,6 +16,7 @@
   import { registrarNivel } from "./navegacao";
   import { lerAtirador } from "./registro";
   import { lerArquivo } from "./lerArquivo";
+  import { avisoDaImportacao } from "./historicoTextos";
 
   // A aba Histórico: os percursos (com quantas tentativas e o melhor tempo) e, ao abrir um, o detalhe (DetalhePercurso); mais importar um arquivo do Nicska.
   let { ativa = true }: { ativa?: boolean } = $props();
@@ -79,10 +80,6 @@
   $effect(() => {
     if (ativa && importando) return registrarNivel(() => (pendente = null));
   });
-  function apagado() {
-    fechar();
-    void recarregar();
-  }
 
   // Um arquivo que outro app mandou abrir no Nicska chega por `inicio.recebido`.
   $effect(() => {
@@ -115,12 +112,6 @@
     return null;
   }
 
-  /** O aviso de sucesso de uma importação confirmada (com "de <nome>" quando veio compartilhada por outra pessoa). */
-  function avisoImportado(previa: Previa, n: Awaited<ReturnType<typeof confirmarImportacao>>) {
-    const de = previa.doc.origem === "compartilhado" && n.atiradores.length ? ` ${t("historico.importado_de", { nome: previa.doc.atirador.nome })}` : "";
-    return t("historico.importado", { p: n.percursos.length, t: n.tentativas.length, j: n.jaExistiam }) + de;
-  }
-
   async function confirmar(dono: Dono) {
     const previa = pendente;
     if (!previa) return;
@@ -130,7 +121,7 @@
 
   async function gravarImportacao(previa: Previa, dono: Dono) {
     const n = await confirmarImportacao({ previa, meuId: lerAtirador().id, dono });
-    aviso = { tipo: "sucesso", texto: avisoImportado(previa, n) };
+    aviso = { tipo: "sucesso", texto: avisoDaImportacao(previa, n) };
     await recarregar();
   }
 </script>
@@ -145,7 +136,7 @@
     {:else if carregando && percursos.length === 0}
       <Estado tipo="carregando" texto={t("revisao.carregando")} />
     {:else if aberto}
-      <DetalhePercurso percurso={aberto} {atirador} nTentativas={resumos[aberto.id]?.tentativas ?? 0} {versao} bind:secao onerro={(m) => (erro = m)} onmudou={recarregar} onvoltar={fechar} onapagado={apagado} />
+      <DetalhePercurso percurso={aberto} {atirador} nTentativas={resumos[aberto.id]?.tentativas ?? 0} {versao} bind:secao onerro={(m) => (erro = m)} onmudou={recarregar} onvoltar={fechar} onapagado={() => { fechar(); void recarregar(); }} />
     {:else}
       {#if percursos.length === 0}
         <Estado tipo="vazio" texto={t("historico.vazio")} />
