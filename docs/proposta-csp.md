@@ -8,7 +8,7 @@ A WebView expõe três pontes nativas (`NkServico`, `NkCompartilhar`, `NkTema`).
 ## O que o app usa (levantado no código)
 - Scripts do próprio pacote; um `<script>` inline em `src/app.html:8` (o Tauri acrescenta nonce/hash aos inline do build quando há CSP).
 - Worklet de escuta: `ctx.audioWorklet.addModule(workletUrl)` (`src/lib/escuta.ts:83`), arquivo emitido pelo Vite (`?worker&url`). `addModule` segue `script-src`.
-- `fetch(vozUrl)` do `.ogg` empacotado (`src/lib/apito.ts:43`): `connect-src 'self'`.
+- `fetch(vozUrl)` do `.ogg` empacotado (`src/lib/apitoSom.ts`, `vozEmbutida`): `connect-src 'self'`.
 - Áudio e downloads por `blob:` (`URL.createObjectURL` em `gravador.ts`, `ItemGravacao.svelte`, `ListaTentativas.svelte`, `dados.ts`): `media-src blob:`.
 - Estilos inline (atributos `style=` do Svelte e `app.html:27`): `style-src 'unsafe-inline'`.
 - Sem WebAssembly, sem rede, sem iframes.

@@ -28,18 +28,17 @@ export type EntradaDaVarredura = {
 };
 export type Orfaos = { videos: { id: string; motivo: MotivoDeOrfao; bytes: number }[]; pedacosSoltos: string[] };
 
+const comoOrfao = (v: VideoParaVarredura): Orfaos["videos"][number] => ({ id: v.id, motivo: v.finalizado === false || v.pedacos === 0 ? "incompleto" : "sem_tentativa", bytes: v.bytes });
+
 export function acharOrfaos(e: EntradaDaVarredura): Orfaos {
   const agora = e.agora ?? Date.now();
   const corte = Math.min(e.inicioDaSessao, agora - (e.carenciaMs ?? CARENCIA_MS));
   const salvas = new Set(e.idsDeTentativas);
   const protegidos = new Set(e.protegidos ?? []);
   const registrados = new Set(e.videos.map((v) => v.id));
-  const videos: Orfaos["videos"] = [];
-  for (const v of e.videos) {
-    if (v.fixado || protegidos.has(v.id) || v.atualizadoEm >= corte) continue;
-    if (salvas.has(v.id)) continue; // a tentativa salva reivindica o vídeo, completo ou não (a retenção cuida dele)
-    videos.push({ id: v.id, motivo: v.finalizado === false || v.pedacos === 0 ? "incompleto" : "sem_tentativa", bytes: v.bytes });
-  }
+  const solto = (v: VideoParaVarredura) => !(v.fixado || protegidos.has(v.id) || v.atualizadoEm >= corte);
+  // a tentativa salva reivindica o vídeo, completo ou não (a retenção cuida dele)
+  const videos = e.videos.filter((v) => solto(v) && !salvas.has(v.id)).map(comoOrfao);
   const pedacosSoltos = [...new Set(e.idsDePedacos)].filter((id) => !registrados.has(id) && !protegidos.has(id));
   return { videos, pedacosSoltos };
 }

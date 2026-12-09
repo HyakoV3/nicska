@@ -90,14 +90,17 @@
     const alvo = destino;
     await armazenamento
       .trocarPercurso(x.id, alvo)
-      .then(async (nova) => {
-        trocando = null;
-        if (!nova) return onerro(t("historico.trocar_percurso_falhou"));
-        const nome = (await armazenamento.percursos()).find((p) => p.id === alvo)?.nome ?? "";
-        onaviso({ tipo: "sucesso", texto: t("historico.trocar_percurso_feito", { nome }) });
-        onmudou();
-      })
+      .then((nova) => concluirTroca(nova, alvo))
       .catch((e) => onerro(motivo(e)));
+  }
+  /** Fecha a janela e avisa: o nome do percurso de destino, ou a falha (`nova` vazio). */
+  async function concluirTroca(nova: TentativaGuardada | null, alvo: string) {
+    trocando = null;
+    if (!nova) return onerro(t("historico.trocar_percurso_falhou"));
+    const nome = (await armazenamento.percursos()).find((p) => p.id === alvo)?.nome ?? "";
+    const texto = t("historico.trocar_percurso_feito", { nome });
+    onaviso({ tipo: "sucesso", texto });
+    onmudou();
   }
 
   /** A legenda .srt com os splits da tentativa, entregue como arquivo (application/x-subrip). */

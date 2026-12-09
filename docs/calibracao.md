@@ -54,7 +54,7 @@ com o arquivo **exatamente** como o app o enviou (o `audio_sha256` é dos bytes 
 O JSON sozinho, sem áudio, dá só o resumo do que foi guardado (contagem, splits, menor split).
 
 O detector da ferramenta é uma cópia em Python de `src/lib/detector.ts`, com as mesmas constantes e os mesmos padrões (sensibilidade 0,6, tempo morto
-60 ms, apito em 2700 Hz de `src/lib/apito.ts`). `tools/test_analisar_tentativas.py` lê as constantes do TypeScript e falha se divergirem: mudou o
+60 ms, apito em 2700 Hz de `src/lib/apitoSom.ts`). `tools/test_analisar_tentativas.py` lê as constantes do TypeScript e falha se divergirem: mudou o
 detector, muda a cópia. Conferido em 2026-12-08: nos dois vídeos de treino acima e num sinal sintético, a cópia dá **as mesmas amostras** de apito e
 de disparo que o `analisar()` do TypeScript.
 
