@@ -47,7 +47,7 @@ Nenhum componente usa HEX: só estes nomes (exceção: o logotipo e os ícones).
 
 ## Estrutura do `tema.css`
 
-Cada estilo repete os mesmos três blocos (claro, escuro do sistema dentro de `@media (prefers-color-scheme: dark)`, escuro escolhido) e a ordem importa: o escuro do estilo é mais específico e vence o claro do estilo quando o modo é escuro. O Alto contraste fica no fim e os escuros do sistema o excluem com `:not(...)`. Os dois blocos escuros de um estilo têm que ter os mesmos valores (o `tools/contraste.py` confere).
+Cada estilo tem dois blocos (claro e escuro, `[data-tema="escuro"]`) e a ordem importa: o escuro do estilo é mais específico e vence o claro do estilo quando o modo é escuro. Não há cópia em `@media (prefers-color-scheme: dark)`: o Automático vira `data-tema="escuro"` com o sistema no escuro (o script de `src/app.html` antes da primeira pintura, `modoEfetivo` em `src/lib/modos.ts` e o layout quando o sistema troca com o app aberto). O Alto contraste fica no fim. O `tools/contraste.py` confere que cada estilo tem exatamente um bloco escuro.
 
 ## Contraste (medido em `tools/contraste.py`, WCAG 2.2)
 
