@@ -62,7 +62,6 @@ export function nomeComTempos(nomeCru: string, tipo: string): string {
   const ext = tipo.split(";")[0].trim().toLowerCase() === "video/mp4" ? "mp4" : "webm";
   return `${nomeCru.replace(/\.[a-z0-9]+$/i, "")}-tempos.${ext}`;
 }
-
 /** Como terminou: o resultado da entrega ("cancelado" = fechou a folha sem enviar), "interrompida" (a pessoa parou a exportação), "sem" (não havia vídeo ou zero) ou "erro". */
 export type FimDaExportacao = "ok" | "original" | "cancelado" | "erro" | "sem" | "interrompida";
 
@@ -90,47 +89,58 @@ class EtapaFalhou extends Error {
     super(etapa);
   }
 }
-
+/** Uma falha de `promessa` vira a falha da `etapa`. */
+const naEtapa = <T>(etapa: string, promessa: Promise<T>): Promise<T> => promessa.catch((e) => Promise.reject(new EtapaFalhou(etapa, e)));
+/** Os motores na ordem, o acompanhamento da janela e o cancelar de uma exportação. */
+type Rodada = { motores: readonly MotorDeExportacao[]; a: Acompanhamento; sinal: AbortSignal };
+/** Um motor: o arquivo, ou o motivo (curto) de ele não ter servido. Cancelar sai na hora (joga). */
+async function tentarMotor(m: MotorDeExportacao, r: Rodada & { entrada: EntradaDaExportacao }): Promise<{ blob: Blob } | { motivo: string }> {
+  conferirSinal(r.sinal);
+  r.a.aoMotor(m.id);
+  r.a.aoProgresso(0);
+  try {
+    return { blob: await m.exportar(r.entrada, r.a.aoProgresso, r.sinal) };
+  } catch (e) {
+    // Cancelar sai na hora. Qualquer outra falha (o motor não serve, ou quebrou no meio) passa ao próximo motor: melhor um recuo mais lento do que nenhum vídeo.
+    if (ehAbortado(e) || r.sinal.aborted) throw e;
+    console.warn(`exportar: o motor ${m.id} falhou`, e);
+    return { motivo: `${m.id}: ${e instanceof Error ? e.message : String(e)}`.slice(0, 120) };
+  }
+}
 /** Tenta os motores na ordem; `MotorIndisponivel` passa ao próximo; sem nenhum que sirva, `MotorIndisponivel`. */
-async function rodarMotores(motores: readonly MotorDeExportacao[], entrada: EntradaDaExportacao, a: Acompanhamento, sinal: AbortSignal): Promise<Blob> {
+async function rodarMotores(r: Rodada, entrada: EntradaDaExportacao): Promise<Blob> {
   const motivos: string[] = [];
-  for (const m of motores) {
-    conferirSinal(sinal);
-    a.aoMotor(m.id);
-    a.aoProgresso(0);
-    try {
-      return await m.exportar(entrada, a.aoProgresso, sinal);
-    } catch (e) {
-      // Cancelar sai na hora. Qualquer outra falha (o motor não serve, ou quebrou no meio) passa ao próximo motor: melhor um recuo mais lento do que nenhum vídeo.
-      if (ehAbortado(e) || sinal.aborted) throw e;
-      console.warn(`exportar: o motor ${m.id} falhou`, e);
-      motivos.push(`${m.id}: ${e instanceof Error ? e.message : String(e)}`.slice(0, 120));
-    }
+  const comEntrada = { ...r, entrada };
+  for (const m of r.motores) {
+    const tentativa = await tentarMotor(m, comEntrada);
+    if ("blob" in tentativa) return tentativa.blob;
+    motivos.push(tentativa.motivo);
   }
   throw new EtapaFalhou("motores", new Error(motivos.length ? `nenhum serve (${motivos.join("; ")})` : "nenhum motor disponível"));
+}
+/** Como terminou uma exportação que jogou: cancelada ("interrompida") ou com erro (avisado no console e à janela, com a etapa). */
+function comoFalhou(e: unknown, r: Rodada): FimDaExportacao {
+  const falha = e instanceof EtapaFalhou ? e : new EtapaFalhou("exportar", e);
+  if (ehAbortado(falha.causa) || r.sinal.aborted) return "interrompida";
+  console.warn("exportar: falhou", falha.etapa, falha.causa);
+  r.a.aoFalhar?.(detalheDaFalha(falha.etapa, falha.causa));
+  return "erro";
 }
 
 /** Uma exportação inteira: tela acesa do começo ao fim, preparar, exportar, entregar. Nunca joga: devolve como terminou e sempre solta tela e entrada. */
 export async function exportarEEntregar(p: PassosDaExportacao, a: Acompanhamento, sinal: AbortSignal): Promise<FimDaExportacao> {
   const tela = p.manterTelaAcesa();
+  const rodada: Rodada = { motores: p.motores, a, sinal };
   let entrada: EntradaDaExportacao | null = null;
   try {
-    entrada = await p.preparar(sinal).catch((e) => {
-      throw new EtapaFalhou("preparar", e);
-    });
+    entrada = await naEtapa("preparar", p.preparar(sinal));
     if (!entrada) return "sem";
-    const blob = await rodarMotores(p.motores, entrada, a, sinal);
+    const blob = await rodarMotores(rodada, entrada);
     conferirSinal(sinal);
     a.aoEntregar();
-    return await p.entregar(blob).catch((e) => {
-      throw new EtapaFalhou("entregar", e);
-    });
+    return await naEtapa("entregar", p.entregar(blob));
   } catch (e) {
-    const falha = e instanceof EtapaFalhou ? e : new EtapaFalhou("exportar", e);
-    if (ehAbortado(falha.causa) || sinal.aborted) return "interrompida";
-    console.warn("exportar: falhou", falha.etapa, falha.causa);
-    a.aoFalhar?.(detalheDaFalha(falha.etapa, falha.causa));
-    return "erro";
+    return comoFalhou(e, rodada);
   } finally {
     entrada?.soltar?.();
     tela.soltar();

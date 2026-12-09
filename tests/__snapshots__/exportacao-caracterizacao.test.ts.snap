@@ -1,0 +1,481 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`caracterização do roteiro da exportação > cancelado antes de entregar 1`] = `
+[
+  "interrompida",
+  [
+    [
+      "tela",
+    ],
+    [
+      "preparar",
+      true,
+    ],
+    [
+      "motor",
+      "webcodecs",
+    ],
+    [
+      "progresso",
+      0,
+    ],
+    [
+      "exportar",
+      "webcodecs",
+      true,
+      true,
+    ],
+    [
+      "progresso",
+      0.5,
+    ],
+    [
+      "entrada.soltar",
+    ],
+    [
+      "tela.soltar",
+    ],
+  ],
+]
+`;
+
+exports[`caracterização do roteiro da exportação > cancelado no motor 1`] = `
+[
+  "interrompida",
+  [
+    [
+      "tela",
+    ],
+    [
+      "preparar",
+      true,
+    ],
+    [
+      "motor",
+      "webcodecs",
+    ],
+    [
+      "progresso",
+      0,
+    ],
+    [
+      "exportar",
+      "webcodecs",
+      true,
+      true,
+    ],
+    [
+      "progresso",
+      0.5,
+    ],
+    [
+      "entrada.soltar",
+    ],
+    [
+      "tela.soltar",
+    ],
+  ],
+]
+`;
+
+exports[`caracterização do roteiro da exportação > entregar cancelado 1`] = `
+[
+  "cancelado",
+  [
+    [
+      "tela",
+    ],
+    [
+      "preparar",
+      true,
+    ],
+    [
+      "motor",
+      "webcodecs",
+    ],
+    [
+      "progresso",
+      0,
+    ],
+    [
+      "exportar",
+      "webcodecs",
+      true,
+      true,
+    ],
+    [
+      "progresso",
+      0.5,
+    ],
+    [
+      "aoEntregar",
+    ],
+    [
+      "entregar",
+      "video/mp4",
+      "webcodecs",
+    ],
+    [
+      "entrada.soltar",
+    ],
+    [
+      "tela.soltar",
+    ],
+  ],
+]
+`;
+
+exports[`caracterização do roteiro da exportação > entregar falha 1`] = `
+[
+  "erro",
+  [
+    [
+      "tela",
+    ],
+    [
+      "preparar",
+      true,
+    ],
+    [
+      "motor",
+      "webcodecs",
+    ],
+    [
+      "progresso",
+      0,
+    ],
+    [
+      "exportar",
+      "webcodecs",
+      true,
+      true,
+    ],
+    [
+      "progresso",
+      0.5,
+    ],
+    [
+      "aoEntregar",
+    ],
+    [
+      "entregar",
+      "video/mp4",
+      "webcodecs",
+    ],
+    [
+      "warn",
+      "exportar: falhou",
+      "entregar",
+      "Error: folha fechou com erro",
+    ],
+    [
+      "aoFalhar",
+      "entregar — Error: folha fechou com erro",
+    ],
+    [
+      "entrada.soltar",
+    ],
+    [
+      "tela.soltar",
+    ],
+  ],
+]
+`;
+
+exports[`caracterização do roteiro da exportação > preparar falha 1`] = `
+[
+  "erro",
+  [
+    [
+      "tela",
+    ],
+    [
+      "preparar",
+      true,
+    ],
+    [
+      "warn",
+      "exportar: falhou",
+      "preparar",
+      "Error: sem vídeo salvo",
+    ],
+    [
+      "aoFalhar",
+      "preparar — Error: sem vídeo salvo",
+    ],
+    [
+      "tela.soltar",
+    ],
+  ],
+]
+`;
+
+exports[`caracterização do roteiro da exportação > preparar falha síncrono 1`] = `
+[
+  "erro",
+  [
+    [
+      "tela",
+    ],
+    [
+      "preparar",
+    ],
+    [
+      "warn",
+      "exportar: falhou",
+      "exportar",
+      "Error: sem vídeo salvo",
+    ],
+    [
+      "aoFalhar",
+      "exportar — Error: sem vídeo salvo",
+    ],
+    [
+      "tela.soltar",
+    ],
+  ],
+]
+`;
+
+exports[`caracterização do roteiro da exportação > preparar sem vídeo 1`] = `
+[
+  "sem",
+  [
+    [
+      "tela",
+    ],
+    [
+      "preparar",
+      true,
+    ],
+    [
+      "tela.soltar",
+    ],
+  ],
+]
+`;
+
+exports[`caracterização do roteiro da exportação > primeiro motor serve 1`] = `
+[
+  "ok",
+  [
+    [
+      "tela",
+    ],
+    [
+      "preparar",
+      true,
+    ],
+    [
+      "motor",
+      "webcodecs",
+    ],
+    [
+      "progresso",
+      0,
+    ],
+    [
+      "exportar",
+      "webcodecs",
+      true,
+      true,
+    ],
+    [
+      "progresso",
+      0.5,
+    ],
+    [
+      "aoEntregar",
+    ],
+    [
+      "entregar",
+      "video/mp4",
+      "webcodecs",
+    ],
+    [
+      "entrada.soltar",
+    ],
+    [
+      "tela.soltar",
+    ],
+  ],
+]
+`;
+
+exports[`caracterização do roteiro da exportação > recua do indisponível e da falha 1`] = `
+[
+  "erro",
+  [
+    [
+      "tela",
+    ],
+    [
+      "preparar",
+      true,
+    ],
+    [
+      "motor",
+      "webcodecs",
+    ],
+    [
+      "progresso",
+      0,
+    ],
+    [
+      "exportar",
+      "webcodecs",
+      true,
+      true,
+    ],
+    [
+      "progresso",
+      0.5,
+    ],
+    [
+      "warn",
+      "exportar: o motor webcodecs falhou",
+      "MotorIndisponivel: webcodecs não serve",
+    ],
+    [
+      "motor",
+      "tempo-real",
+    ],
+    [
+      "progresso",
+      0,
+    ],
+    [
+      "exportar",
+      "tempo-real",
+      true,
+      true,
+    ],
+    [
+      "progresso",
+      0.5,
+    ],
+    [
+      "warn",
+      "exportar: o motor tempo-real falhou",
+      "EncodingError: codificador caiu",
+    ],
+    [
+      "warn",
+      "exportar: falhou",
+      "motores",
+      "Error: nenhum serve (webcodecs: webcodecs não serve; tempo-real: codificador caiu)",
+    ],
+    [
+      "aoFalhar",
+      "motores — Error: nenhum serve (webcodecs: webcodecs não serve; tempo-real: codificador caiu)",
+    ],
+    [
+      "entrada.soltar",
+    ],
+    [
+      "tela.soltar",
+    ],
+  ],
+]
+`;
+
+exports[`caracterização do roteiro da exportação > recua e o segundo serve 1`] = `
+[
+  "ok",
+  [
+    [
+      "tela",
+    ],
+    [
+      "preparar",
+      true,
+    ],
+    [
+      "motor",
+      "webcodecs",
+    ],
+    [
+      "progresso",
+      0,
+    ],
+    [
+      "exportar",
+      "webcodecs",
+      true,
+      true,
+    ],
+    [
+      "progresso",
+      0.5,
+    ],
+    [
+      "warn",
+      "exportar: o motor webcodecs falhou",
+      "quebrou sem Error",
+    ],
+    [
+      "motor",
+      "tempo-real",
+    ],
+    [
+      "progresso",
+      0,
+    ],
+    [
+      "exportar",
+      "tempo-real",
+      true,
+      true,
+    ],
+    [
+      "progresso",
+      0.5,
+    ],
+    [
+      "aoEntregar",
+    ],
+    [
+      "entregar",
+      "video/mp4",
+      "tempo-real",
+    ],
+    [
+      "entrada.soltar",
+    ],
+    [
+      "tela.soltar",
+    ],
+  ],
+]
+`;
+
+exports[`caracterização do roteiro da exportação > sem motores 1`] = `
+[
+  "erro",
+  [
+    [
+      "tela",
+    ],
+    [
+      "preparar",
+      true,
+    ],
+    [
+      "warn",
+      "exportar: falhou",
+      "motores",
+      "Error: nenhum motor disponível",
+    ],
+    [
+      "aoFalhar",
+      "motores — Error: nenhum motor disponível",
+    ],
+    [
+      "entrada.soltar",
+    ],
+    [
+      "tela.soltar",
+    ],
+  ],
+]
+`;
