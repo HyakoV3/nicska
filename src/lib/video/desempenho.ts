@@ -493,7 +493,7 @@ function estadoDeEnergia(b: unknown, e: unknown): string {
 /**
  * Uma linha da tabela de resultados (seção 5 de docs/medicoes-desempenho.md), em Markdown: data (UTC), aparelho / RAM / WebView, APK, cenário, energia
  * (início → fim), fps entregue na corrida, p95 do rAF na corrida, descartados e a chave do relatório no JSON (`quando`) com as observações. `cenario` e
- * `observacoes` vêm prontos de quem chama (já traduzidos). Barras verticais no texto são escapadas.
+ * `observacoes` vêm prontos de quem chama (já traduzidos). Barras invertidas e verticais no texto são escapadas.
  */
 export function linhaDaTabela(r: RelatorioDeDesempenho, cenario: string, observacoes: string): string {
   const ap = aparelhoDoUserAgent(typeof r.ambiente?.userAgent === "string" ? r.ambiente.userAgent : "");
@@ -513,5 +513,5 @@ export function linhaDaTabela(r: RelatorioDeDesempenho, cenario: string, observa
     descartados,
     [r.quando, observacoes].filter(Boolean).join("; "),
   ];
-  return `| ${celulas.map((c) => c.replace(/\|/g, "\\|").replace(/\s*\n\s*/g, " ")).join(" | ")} |`;
+  return `| ${celulas.map((c) => c.replace(/\\/g, "\\\\").replace(/\|/g, "\\|").replace(/\s*\n\s*/g, " ")).join(" | ")} |`;
 }

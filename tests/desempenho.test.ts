@@ -379,7 +379,7 @@ describe("linha da tabela de resultados (Copiar resumo)", () => {
   });
   it("relatório antigo: o que falta vira \"?\"; barras verticais e quebras no texto não quebram a tabela", () => {
     const r = relatoriosDoTexto(JSON.stringify([{ versao: 1, quando: "2026-11-24T10:00:00.000Z", qualidadePedida: { altura: 1080, fps: 30 }, fases: { standby: { n: 1 }, correndo: { n: 1 } } }]))[0];
-    expect(linhaDaTabela(r, "a|b", "linha\nnova")).toBe("| 2026-11-24 10:00 UTC | ? (Android ?) / ? / WebView ? | ? | a\\|b | ?, eco ?, T? → ?, eco ?, T? | ? | 0.0 ms | ? | 2026-11-24T10:00:00.000Z; linha nova |");
+    expect(linhaDaTabela(r, "a\\b|c", "linha\nnova")).toBe("| 2026-11-24 10:00 UTC | ? (Android ?) / ? / WebView ? | ? | a\\\\b\\|c | ?, eco ?, T? → ?, eco ?, T? | ? | 0.0 ms | ? | 2026-11-24T10:00:00.000Z; linha nova |");
   });
   it("prévia sem imagem: o fps entregue da corrida fica \"?\" (medir o arquivo com ffprobe)", () => {
     const fase = (fps: number) => ({ n: 9, duracaoMs: 1000, fps, p50Ms: 0, p95Ms: 0, maxMs: 0, lentos: 0, limiarMs: 66.7 });
