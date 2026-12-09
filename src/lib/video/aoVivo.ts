@@ -41,7 +41,7 @@ export function centesimosDe(tempoS: number): number {
 }
 
 /** Que fração do intervalo da taxa já basta (a tela chega a ~16,7 ms por quadro: pedir 33,3 ms cheios perderia o quadro seguinte por 1 ms de folga e cairia para 20 Hz). */
-const FOLGA_DO_QUADRO = 0.85;
+export const FOLGA_DO_QUADRO = 0.85;
 
 /**
  * O pedido de redesenho de um quadro: o valor MOSTRADO por último e o novo (`ultimoMostradoCs`, `novoCs`, em centésimos), o instante da última atualização
