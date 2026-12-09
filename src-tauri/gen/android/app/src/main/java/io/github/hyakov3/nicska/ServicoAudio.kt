@@ -48,6 +48,7 @@ class ServicoAudio : Service() {
      * Dois caminhos, pela ação do Intent: `ACAO_PARAR` (o botão "Parar" da notificação) encerra; qualquer outra (a subida pedida pela ponte)
      * entra em primeiro plano. Sempre START_NOT_STICKY: se o sistema matar o processo, a tentativa já se perdeu e não faz sentido ressuscitar o serviço.
      */
+    // tezcat:ignore Clean/Params assinatura imposta pelo Android (Service.onStartCommand: intent, flags, startId)
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACAO_PARAR) return pararPelaNotificacao()
         ativo = true
