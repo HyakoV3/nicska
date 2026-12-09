@@ -23,8 +23,14 @@ let base = 0;
 let pico = 0;
 let somSolto: boolean | null = null;
 let refDoSom: WeakRef<object> | null = null;
+/** Uma coleta completa e SÍNCRONA, duas vezes: a liberação dos buffers (ArrayBuffer) fica para o varredor do V8, que sob carga (CI, máquina ocupada) atrasa e deixava lixo na medição;
+ * a segunda coleta fecha o que a primeira só marcou. */
+const coletar = () => {
+  (gc as (opcoes: object) => void)({ type: "major", execution: "sync" });
+  (gc as (opcoes: object) => void)({ type: "major", execution: "sync" });
+};
 const vivo = () => {
-  gc();
+  coletar();
   return process.memoryUsage().arrayBuffers;
 };
 const medir = () => void (pico = Math.max(pico, vivo() - base));
