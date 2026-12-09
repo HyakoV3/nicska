@@ -1,1 +1,9 @@
 # Configuração do Tezcat (ferramenta de análise estática); sintaxe na documentação do Tezcat.
+
+[rules]
+# Decisão D5: os dicionários de tradução são dados (chave e texto), sem lógica,
+# e crescem a cada tela nova. O tamanho do arquivo não é dívida, então `clean`
+# fica desligado neles. O `dry` continua ligado: texto copiado entre chaves ainda conta.
+"src/lib/i18n/pt.ts" = { clean = false }
+"src/lib/i18n/en.ts" = { clean = false }
+"src/lib/i18n/es.ts" = { clean = false }
