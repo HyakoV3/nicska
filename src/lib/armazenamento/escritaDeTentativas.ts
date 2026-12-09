@@ -7,6 +7,9 @@ import { apagarVideoNa } from "./videosBase";
 /** Quanto se espera o armazenamento guardar uma tentativa antes de desistir e avisar (ms). */
 export const LIMITE_PARA_GUARDAR_MS = 10000;
 
+/** A tentativa `x` movida para o percurso `percursoId` (uma cópia). */
+const noPercurso = (x: TentativaGuardada, percursoId: string): TentativaGuardada => ({ ...x, percurso_id: percursoId });
+
 /** Troca (ou tira, se nula) a pontuação de `atual`, na transação `t`. Devolve a tentativa como ficou, ou nulo se ela não existe mais. */
 async function trocarPontos(t: IDBTransaction, { id, pontos }: { id: string; pontos: TentativaGuardada["pontos"] | null }): Promise<TentativaGuardada | null> {
   const atual = (await pedido(t.objectStore("tentativas").get(id))) as TentativaGuardada | undefined;
@@ -55,7 +58,7 @@ export class ArmazenamentoDeEscritaDeTentativas extends ArmazenamentoDePercursos
       const destino = await pedido(t.objectStore("percursos").getKey(percursoId));
       if (!atual || destino === undefined) return null;
       if (atual.percurso_id === percursoId) return atual;
-      const nova: TentativaGuardada = { ...atual, percurso_id: percursoId };
+      const nova = noPercurso(atual, percursoId);
       t.objectStore("tentativas").put(nova);
       return nova;
     });

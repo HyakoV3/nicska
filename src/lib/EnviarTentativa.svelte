@@ -48,9 +48,18 @@
       return "erro";
     });
     enviando = null;
-    if (r === null) onaviso({ tipo: "erro", texto: t(qual === "audio" ? "audio.sem" : "compartilhar_video.sem") });
-    else if (r === "erro") onaviso({ tipo: "erro", texto: t(qual === "audio" ? "audio.erro" : "compartilhar_video.erro") });
-    else if (r === "original") onaviso({ tipo: "info", texto: t("audio.original") });
+    const aviso = avisoDoEnvio(qual, r);
+    if (aviso) onaviso(aviso);
+  }
+  /** As chaves dos avisos de falha, por tipo de envio: sem o arquivo, ou erro ao entregar. */
+  const FALHAS = {
+    audio: { sem: "audio.sem", erro: "audio.erro" },
+    video: { sem: "compartilhar_video.sem", erro: "compartilhar_video.erro" },
+  } as const;
+  /** O aviso do fim de um envio: a falha (não havia o arquivo, ou erro), o áudio que foi no formato original, ou nenhum. */
+  function avisoDoEnvio(qual: "audio" | "video", r: Resultado | null): Mensagem {
+    if (r === null || r === "erro") return { tipo: "erro", texto: t(FALHAS[qual][r ?? "sem"]) };
+    return r === "original" ? { tipo: "info", texto: t("audio.original") } : null;
   }
   const enviarAudio = () =>
     enviar("audio", async () => {

@@ -23,10 +23,20 @@ export type ResumoDeMemoria = {
 };
 
 type Ponte = { leitura?(): string };
-const ponte = (): Ponte | null => (globalThis as { NkMemoria?: Ponte }).NkMemoria ?? null;
+type ComPonte = { NkMemoria?: Ponte };
+const ponte = (): Ponte | null => (globalThis as ComPonte).NkMemoria ?? null;
 
 const numero = (x: unknown): number | null => (typeof x === "number" && Number.isFinite(x) && x >= 0 ? x : null);
 const booleano = (x: unknown): boolean | null => (typeof x === "boolean" ? x : null);
+
+/** Os campos do JSON da ponte, cada um validado (o que não é número não negativo, ou booleano, fica nulo). */
+const leituraDe = (r: Record<string, unknown>): LeituraDeMemoria => ({
+  totalBytes: numero(r.totalBytes),
+  livreBytes: numero(r.livreBytes),
+  limiarBytes: numero(r.limiarBytes),
+  pouca: booleano(r.pouca),
+  baixaRam: booleano(r.baixaRam),
+});
 
 /** A memória agora; sem ponte, ou com ela falhando ou devolvendo lixo, tudo nulo. */
 export function lerMemoria(p: Ponte | null = ponte()): LeituraDeMemoria {
@@ -35,8 +45,7 @@ export function lerMemoria(p: Ponte | null = ponte()): LeituraDeMemoria {
   try {
     const o: unknown = JSON.parse(p.leitura?.() ?? "null");
     if (!o || typeof o !== "object" || Array.isArray(o)) return v;
-    const r = o as Record<string, unknown>;
-    return { totalBytes: numero(r.totalBytes), livreBytes: numero(r.livreBytes), limiarBytes: numero(r.limiarBytes), pouca: booleano(r.pouca), baixaRam: booleano(r.baixaRam) };
+    return leituraDe(o as Record<string, unknown>);
   } catch {
     return v;
   }

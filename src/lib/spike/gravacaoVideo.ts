@@ -43,10 +43,12 @@ export function iniciarGravadorB(trilhas: MediaStreamTrack[]): GravadorB {
   gravador.onstart = () => evento("gravadorB-onstart", { mimeType: gravador.mimeType });
   const parou = new Promise<void>((ok) => (gravador.onstop = () => (evento("gravadorB-onstop"), ok())));
   gravador.start(1000);
+  const esperarParada = () => Promise.race([parou, new Promise((ok) => setTimeout(ok, 5000))]);
+  const gravado = () => new Blob(pedacos, { type: gravador.mimeType || mimePedido || "" });
   const parar = async () => {
     if (gravador.state !== "inactive") gravador.stop();
-    await Promise.race([parou, new Promise((ok) => setTimeout(ok, 5000))]);
-    return new Blob(pedacos, { type: gravador.mimeType || mimePedido || "" });
+    await esperarParada();
+    return gravado();
   };
   return { gravador, pedacos, mimePedido, parar };
 }

@@ -3,10 +3,12 @@ import { LADO_DO_AVATAR, paraRgb } from "./avatar";
 import { aplicarFiltro, type FiltroId, type Rgb } from "./avatarFiltros";
 import { retanguloDeOrigem, type Recorte } from "./avatarRecorte";
 
+const PELA_ORIENTACAO: ImageBitmapOptions = { imageOrientation: "from-image" };
+
 /** Decodifica a imagem respeitando a orientação do EXIF (foto de câmera em pé); se o WebView não entende a opção, decodifica do jeito simples. */
 export async function decodificar(arquivo: Blob): Promise<ImageBitmap> {
   try {
-    return await createImageBitmap(arquivo, { imageOrientation: "from-image" });
+    return await createImageBitmap(arquivo, PELA_ORIENTACAO);
   } catch {
     return createImageBitmap(arquivo);
   }

@@ -4,7 +4,7 @@
   import { medirCamera } from "$lib/spike/cameraMedicao";
   import { anexar, registrarErro, registrarLiberador } from "$lib/spike/estado.svelte";
   import type { Entrada } from "$lib/spike/relatorio";
-  import { outroLado, type Lado } from "$lib/spike/restricoes";
+  import { outroLado, type Lado, type PedidoDeVideo } from "$lib/spike/restricoes";
   import SpikePasso from "./SpikePasso.svelte";
 
   // SPIKE passo 2 (EXPERIMENTAL, descartável): abrir a câmera, medir e mostrar a pré-visualização. Negar a permissão vira um erro legível, sem travar a tela.
@@ -24,22 +24,28 @@
     aberta = false;
   }
 
+  /** Anota a falha no relatório (com o pedido) e mostra o erro. */
+  function anotarFalha(pedido: PedidoDeVideo, e: unknown) {
+    const falha = registrarErro("camera", e);
+    erro = t("spike.erro", { ...falha });
+    anexar("camera", { passo: "camera", pedido, erro: falha });
+  }
+
   async function medir(fps: number) {
     if (!previa) return;
     fechar();
     ocupado = true;
     erro = null;
     ultimoFps = fps;
+    const pedido = { lado, fps };
     try {
-      const r = await medirCamera({ lado, fps }, previa);
+      const r = await medirCamera(pedido, previa);
       fluxo = r.fluxo;
       aberta = true;
       ultimo = r.entrada;
       anexar("camera", r.entrada);
     } catch (e) {
-      const falha = registrarErro("camera", e);
-      erro = t("spike.erro", { ...falha });
-      anexar("camera", { passo: "camera", pedido: { lado, fps }, erro: falha });
+      anotarFalha(pedido, e);
     } finally {
       ocupado = false;
     }

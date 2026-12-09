@@ -32,15 +32,17 @@ export function ouvirBatidas(alvo: Alvo, aoPadrao: () => void, op: OpcoesDeBatid
     vivo = false;
     aoPadrao();
   };
+  /** A taxa do sensor medida (quando o medidor fecha uma janela): guarda e avisa. */
+  const anotarTaxa = (hz: number | null) => {
+    if (hz === null) return;
+    guardarTaxaDoSensor(hz);
+    op.aoTaxa?.(hz);
+  };
   const aoMover = (e: DeviceMotionEvent) => {
     const m = magnitude(e.accelerationIncludingGravity);
     if (m === null || !vivo) return;
     viuSensor = true;
-    const hz = medidor.amostra(e.timeStamp, e.interval);
-    if (hz !== null) {
-      guardarTaxaDoSensor(hz);
-      op.aoTaxa?.(hz);
-    }
+    anotarTaxa(medidor.amostra(e.timeStamp, e.interval));
     op.aoSensor?.("ok");
     if (performance.now() < desde) return detector.reiniciar();
     if (detector.amostra(e.timeStamp, m)) disparar();

@@ -51,17 +51,20 @@
     controle?.abort();
   });
 
+  /** Os passos da exportação: ler o vídeo cru, os motores (na ordem de tentativa), entregar o vídeo novo e manter a tela acesa. */
+  const passosDaExportacao = (motores: MotorDeExportacao[]) => ({
+    preparar: (s: AbortSignal) => prepararEntrada(pedido, s),
+    motores,
+    entregar: (b: Blob) => compartilharVideo(b, nomeComTempos(nomeCru, b.type), t("compartilhar_video.enviar_video")),
+    manterTelaAcesa: () => manterTelaAcesa(),
+  });
+
   async function exportar(motores: MotorDeExportacao[]) {
     controle = new AbortController();
     fase = "exportando";
     let entregou = false;
     let detalhe = "";
-    const passos = {
-      preparar: (s: AbortSignal) => prepararEntrada(pedido, s),
-      motores,
-      entregar: (b: Blob) => compartilharVideo(b, nomeComTempos(nomeCru, b.type), t("compartilhar_video.enviar_video")),
-      manterTelaAcesa: () => manterTelaAcesa(),
-    };
+    const passos = passosDaExportacao(motores);
     const aoEntregar = () => {
       entregou = true;
       fase = "enviando";

@@ -37,11 +37,19 @@
     resultado = "";
     try {
       const ids = await armazenamento.limparVideos($state.snapshot(limites));
-      resultado = t("video.apagados", { n: ids.length });
+      resultado = t("video.apagados", contagem(ids.length));
       await ler();
     } catch {
       erro = true;
     }
+  }
+
+  const contagem = (n: number) => ({ n });
+  const soltosLimpos = (r: { n: number; bytes: number }) => ({ n: r.n, espaco: formatarEspaco(r.bytes, i18n.idioma) });
+  /** Guarda quando e quanto a limpeza dos soltos apagou (mostrado na próxima abertura). */
+  function lembrarLimpeza(r: { n: number; bytes: number }) {
+    soltos = { ...r, quando: Date.now() };
+    salvarLimpezaDeOrfaos(soltos);
   }
 
   /** Apaga já os vídeos soltos (sem tentativa salva, ou nunca terminados), mantendo as cercas de segurança da abertura. */
@@ -49,11 +57,8 @@
     resultadoSoltos = "";
     try {
       const r = await armazenamento.limparOrfaos(INICIO_DA_SESSAO);
-      resultadoSoltos = t("video.soltos_limpos", { n: r.n, espaco: formatarEspaco(r.bytes, i18n.idioma) });
-      if (r.n > 0) {
-        soltos = { ...r, quando: Date.now() };
-        salvarLimpezaDeOrfaos(soltos);
-      }
+      resultadoSoltos = t("video.soltos_limpos", soltosLimpos(r));
+      if (r.n > 0) lembrarLimpeza(r);
       await ler();
     } catch {
       erro = true;

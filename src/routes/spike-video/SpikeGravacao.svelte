@@ -18,6 +18,18 @@
   let total = $state(30);
   let pronto = $state<string | null>(null);
 
+  /** Grava no `modo`, com a câmera traseira, contando os estalos e o tempo na tela. */
+  const gravar = (modo: Modo, v: HTMLVideoElement) =>
+    executarGravacao({ modo, segundos, lado: "environment", previa: v, aoEstalo: (n) => (estalos = n), aoTempo: (s) => (tempo = s) });
+  const avisoDePronto = () => t("spike.p3.pronto", { n: estalos });
+
+  /** Anota a falha no relatório (com o modo) e mostra o erro. */
+  function anotarFalha(modo: Modo, e: unknown) {
+    const falha = registrarErro("gravacao", e);
+    erro = t("spike.erro", { ...falha });
+    anexar("gravacoes", { passo: "gravacao", modo, erro: falha });
+  }
+
   async function rodar(modo: Modo) {
     if (!previa) return;
     ocupado = true;
@@ -25,13 +37,11 @@
     pronto = null;
     [estalos, tempo, total] = [0, 0, segundos];
     try {
-      ultimo = await executarGravacao({ modo, segundos, lado: "environment", previa, aoEstalo: (n) => (estalos = n), aoTempo: (s) => (tempo = s) });
+      ultimo = await gravar(modo, previa);
       anexar("gravacoes", ultimo);
-      pronto = t("spike.p3.pronto", { n: estalos });
+      pronto = avisoDePronto();
     } catch (e) {
-      const falha = registrarErro("gravacao", e);
-      erro = t("spike.erro", { ...falha });
-      anexar("gravacoes", { passo: "gravacao", modo, erro: falha });
+      anotarFalha(modo, e);
     } finally {
       ocupado = false;
     }

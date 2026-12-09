@@ -60,11 +60,11 @@ describe("taxa do sensor de movimento", () => {
 
 describe("trilha preenchida", () => {
   it("porcentagem do valor entre min e max", () => {
-    expect(porcentagem(5, 0, 10)).toBe(50);
-    expect(porcentagem(1.5, 1, 2)).toBe(50);
-    expect(porcentagem(-3, 0, 10)).toBe(0);
-    expect(porcentagem(99, 0, 10)).toBe(100);
-    expect(porcentagem(1, 5, 5)).toBe(0);
-    expect(porcentagem(NaN, 0, 10)).toBe(0);
+    expect(porcentagem(5, { min: 0, max: 10 })).toBe(50);
+    expect(porcentagem(1.5, { min: 1, max: 2 })).toBe(50);
+    expect(porcentagem(-3, { min: 0, max: 10 })).toBe(0);
+    expect(porcentagem(99, { min: 0, max: 10 })).toBe(100);
+    expect(porcentagem(1, { min: 5, max: 5 })).toBe(0);
+    expect(porcentagem(NaN, { min: 0, max: 10 })).toBe(0);
   });
 });

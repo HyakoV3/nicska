@@ -9,13 +9,15 @@
   let ocupado = $state(false);
   let erro = $state<string | null>(null);
 
+  const erroDoPasso = (e: unknown) => t("spike.erro", { ...registrarErro("ambiente", e) });
+
   async function medir() {
     ocupado = true;
     erro = null;
     try {
       estado.ambiente = await coletarAmbiente();
     } catch (e) {
-      erro = t("spike.erro", { ...registrarErro("ambiente", e) });
+      erro = erroDoPasso(e);
     } finally {
       ocupado = false;
     }

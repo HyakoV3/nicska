@@ -6,11 +6,10 @@ const cache = new Map<string, Intl.NumberFormat>();
 /** O formatador do `idioma` com `minimo` a `maximo` casas decimais (o mesmo objeto nas próximas chamadas). */
 export function formatadorDeNumero(idioma: string, minimo: number, maximo: number = minimo): Intl.NumberFormat {
   const chave = `${idioma}|${minimo}|${maximo}`;
-  let f = cache.get(chave);
-  if (!f) {
-    f = new Intl.NumberFormat(idioma, { minimumFractionDigits: minimo, maximumFractionDigits: maximo });
-    cache.set(chave, f);
-  }
+  const pronto = cache.get(chave);
+  if (pronto) return pronto;
+  const f = new Intl.NumberFormat(idioma, { minimumFractionDigits: minimo, maximumFractionDigits: maximo });
+  cache.set(chave, f);
   return f;
 }
 
