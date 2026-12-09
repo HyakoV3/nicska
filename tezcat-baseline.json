@@ -1,0 +1,894 @@
+{
+  "src-tauri/gen/android/app/src/main/java/io/github/hyakov3/nicska/FolhaDeCompartilhar.kt::FolhaDeCompartilhar::Clean/Params::abrirFolha": {
+    "severity": "WARN",
+    "value": 4
+  },
+  "src-tauri/gen/android/app/src/main/java/io/github/hyakov3/nicska/PonteCompartilhar.kt::PonteCompartilhar::SRP::": {
+    "severity": "WARN",
+    "value": 10
+  },
+  "src-tauri/gen/android/app/src/main/java/io/github/hyakov3/nicska/ServicoAudio.kt::ServicoAudio::Clean/Params::onStartCommand": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src-tauri/gen/android/buildSrc/src/main/java/io/github/hyakov3/nicska/kotlin/BuildTask.kt::BuildTask::Clean/Método::assemble": {
+    "severity": "WARN",
+    "value": 28
+  },
+  "src-tauri/gen/android/buildSrc/src/main/java/io/github/hyakov3/nicska/kotlin/BuildTask.kt::BuildTask::Clean/Método::runTauriCli": {
+    "severity": "WARN",
+    "value": 21
+  },
+  "src-tauri/gen/android/buildSrc/src/main/java/io/github/hyakov3/nicska/kotlin/BuildTask.kt::BuildTask::Clean/Nesting::assemble": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src/lib/DesempenhoRelatorios.svelte::DesempenhoRelatorios::Clean/Nesting::compartilhar": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src/lib/DesempenhoRelatorios.svelte::DesempenhoRelatorios::Clean/Nesting::copiarResumo": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src/lib/EditorAvatar.svelte::EditorAvatar::Clean/Nesting::$effect@L39": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src/lib/EditorAvatar.svelte::EditorAvatar::Clean/Nesting::salvar": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src/lib/EnviarTentativa.svelte::EnviarTentativa::OCP::enviar": {
+    "severity": "WARN",
+    "value": 4
+  },
+  "src/lib/ExportarVideo.svelte::ExportarVideo::Clean/Método::exportar": {
+    "severity": "WARN",
+    "value": 20
+  },
+  "src/lib/Historico.svelte::Historico::SRP::": {
+    "severity": "WARN",
+    "value": 16
+  },
+  "src/lib/ListaTentativas.svelte::ListaTentativas::Clean/Nesting::exportarLegenda": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src/lib/ListaTentativas.svelte::ListaTentativas::SRP::": {
+    "severity": "WARN",
+    "value": 20
+  },
+  "src/lib/MeuPerfil.svelte::MeuPerfil::Clean/Nesting::remover": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src/lib/RetencaoDeVideo.svelte::RetencaoDeVideo::Clean/Nesting::apagarAgora": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src/lib/RetencaoDeVideo.svelte::RetencaoDeVideo::Clean/Nesting::limparSoltos": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src/lib/TelaCheia.svelte::TelaCheia::Clean/Método::$effect@L147": {
+    "severity": "WARN",
+    "value": 20
+  },
+  "src/lib/TelaCheia.svelte::TelaCheia::Clean/Nesting::$effect@L147": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src/lib/TelaCheia.svelte::TelaCheia::Clean/Tamanho::": {
+    "severity": "WARN",
+    "value": 181
+  },
+  "src/lib/TelaCheia.svelte::TelaCheia::SRP::": {
+    "severity": "WARN",
+    "value": 15
+  },
+  "src/lib/Timer.svelte::Timer::Clean/Tamanho::": {
+    "severity": "WARN",
+    "value": 162
+  },
+  "src/lib/Timer.svelte::Timer::SRP::": {
+    "severity": "WARN",
+    "value": 16
+  },
+  "src/lib/VideoNaLista.svelte::VideoNaLista::Clean/Nesting::apagar": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src/lib/apito.ts::Apito::SRP::": {
+    "severity": "WARN",
+    "value": 10
+  },
+  "src/lib/armazenamento/base.ts::base::OCP::criar": {
+    "severity": "WARN",
+    "value": 4
+  },
+  "src/lib/armazenamento/escritaDeTentativas.ts::ArmazenamentoDeEscritaDeTentativas::Clean/Nesting::trocarPercurso": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src/lib/armazenamento/tentativas.ts::ArmazenamentoDeTentativas::Clean/Params::tentativas": {
+    "severity": "WARN",
+    "value": 4
+  },
+  "src/lib/armazenamento/videos.ts::ArmazenamentoDeVideos::Clean/Params::limparOrfaos": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src/lib/armazenamento/videosGravacao.ts::ArmazenamentoDaGravacaoDeVideos::Clean/Params::gravarPedaco": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src/lib/armazenamento/videosGravacao.ts::ArmazenamentoDaGravacaoDeVideos::Clean/Params::iniciarVideo": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src/lib/armazenamento/videosGravacao.ts::ArmazenamentoDaGravacaoDeVideos::SRP::": {
+    "severity": "WARN",
+    "value": 8
+  },
+  "src/lib/avatarFiltros.ts::avatarFiltros::Clean/Params::porPixel": {
+    "severity": "WARN",
+    "value": 4
+  },
+  "src/lib/avatarImagem.ts::avatarImagem::Clean/Nesting::decodificar": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src/lib/banco.ts::banco::Clean/Params::comLimite": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src/lib/banco.ts::banco::Clean/Params::transacao": {
+    "severity": "WARN",
+    "value": 4
+  },
+  "src/lib/compartilhar.ts::compartilhar::Clean/Params::compartilharArquivo": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src/lib/compartilhar.ts::compartilhar::Clean/Params::compartilharVideo": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src/lib/compartilhar/video.ts::video::Clean/Params::nomeDoVideo": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src/lib/compartilhar/video.ts::video::Clean/Params::videoParaEnviar": {
+    "severity": "WARN",
+    "value": 4
+  },
+  "src/lib/dados.ts::dados::Clean/Params::entregarJson": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src/lib/detectorIncremental.ts::Detector::DIP::": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src/lib/documento/campos.ts::campos::Clean/Params::texto": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src/lib/documento/escrita.ts::escrita::Clean/Params::montarCompartilhado": {
+    "severity": "WARN",
+    "value": 4
+  },
+  "src/lib/documento/novidades.ts::novidades::Clean/Params::novidades": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src/lib/escuta.ts::Escuta::SRP::": {
+    "severity": "WARN",
+    "value": 11
+  },
+  "src/lib/escuta.worklet.ts::AudioWorkletProcessor::DIP::": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src/lib/escuta.worklet.ts::ProcessadorDeEscuta::DIP::": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src/lib/formatarNumero.ts::formatarNumero::Clean/Nesting::formatadorDeNumero": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src/lib/formatarNumero.ts::formatarNumero::Clean/Params::formatadorDeNumero": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src/lib/i18n/index.svelte.ts::index.svelte::Clean/Params::tn": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src/lib/lerArquivo.ts::lerArquivo::Clean/Params::lerArquivo": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src/lib/memoria.ts::memoria::Clean/Nesting::lerMemoria": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src/lib/memoria.ts::memoria::Clean/Nesting::ponte": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src/lib/nomesDePercurso.ts::nomesDePercurso::Clean/Params::sugerir": {
+    "severity": "WARN",
+    "value": 4
+  },
+  "src/lib/ouvirBatidas.ts::ouvirBatidas::OCP::aoMover": {
+    "severity": "WARN",
+    "value": 4
+  },
+  "src/lib/ranking.ts::ranking::Clean/Params::linhasDe": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src/lib/revisao.ts::revisao::Clean/Params::decimarEnvelope": {
+    "severity": "WARN",
+    "value": 4
+  },
+  "src/lib/revisao.ts::revisao::SRP::": {
+    "severity": "WARN",
+    "value": 16
+  },
+  "src/lib/spike/ambiente.ts::ambiente::Clean/Nesting::coletarAmbiente": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src/lib/spike/camera.ts::camera::Clean/Nesting::aguardarPrimeiroQuadro": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src/lib/spike/camera.ts::camera::Clean/Nesting::contarQuadros": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src/lib/spike/estatisticas.ts::estatisticas::Clean/Params::razaoDoEsperado": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src/lib/spike/estatisticas.ts::estatisticas::SRP::": {
+    "severity": "WARN",
+    "value": 18
+  },
+  "src/lib/spike/gravacaoAudio.ts::gravacaoAudio::Clean/Nesting::abrirAudio": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src/lib/spike/gravacaoVideo.ts::gravacaoVideo::Clean/Nesting::iniciarGravadorB": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src/lib/spike/relatorio.ts::relatorio::Clean/Params::nomeDoVideoDeTeste": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src/lib/timer.ts::Timer::Clean/Nesting::encerrar": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src/lib/timer.ts::Timer::SRP::": {
+    "severity": "WARN",
+    "value": 11
+  },
+  "src/lib/timerFase.ts::FaseDeEscuta::SRP::": {
+    "severity": "WARN",
+    "value": 8
+  },
+  "src/lib/trilha.ts::trilha::Clean/Nesting::trilha": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src/lib/trilha.ts::trilha::Clean/Params::porcentagem": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src/lib/video/aoVivo.ts::aoVivo::Clean/Params::tempoAoVivoS": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src/lib/video/capacidades.ts::capacidades::Clean/Nesting::gravadorDoMotorB": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src/lib/video/dadosDoOverlay.ts::dadosDoOverlay::Clean/Params::fonteDaTentativaSalva": {
+    "severity": "WARN",
+    "value": 4
+  },
+  "src/lib/video/desempenhoIntervalos.ts::desempenhoIntervalos::Clean/Params::percentil": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src/lib/video/desempenhoLista.ts::desempenhoLista::Clean/Params::acrescentarRelatorio": {
+    "severity": "WARN",
+    "value": 4
+  },
+  "src/lib/video/desempenhoLista.ts::desempenhoLista::Clean/Params::arquivoDeRelatorios": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src/lib/video/desempenhoTabela.ts::desempenhoTabela::Clean/Params::linhaDaTabela": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src/lib/video/exportacao.ts::EtapaFalhou::DIP::": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src/lib/video/exportacao.ts::MotorIndisponivel::DIP::": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src/lib/video/exportacao.ts::exportacao::Clean/Params::exportarEEntregar": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src/lib/video/exportarComTempos.ts::exportarComTempos::Clean/Método::prepararEntrada": {
+    "severity": "WARN",
+    "value": 22
+  },
+  "src/lib/video/exportarComTempos.ts::exportarComTempos::Clean/Nesting::textosDoOverlay": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src/lib/video/formato.ts::formato::Clean/Nesting::qualidadePadrao": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src/lib/video/formato.ts::formato::Clean/Nesting::restricoesDaCamera": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src/lib/video/gravadorDeVideo.ts::GravadorDeVideo::Clean/Params::confirmar": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src/lib/video/gravadorDeVideo.ts::GravadorDeVideo::SRP::": {
+    "severity": "WARN",
+    "value": 10
+  },
+  "src/lib/video/lacoAoVivo.ts::lacoAoVivo::Clean/Nesting::ligarLacoDoCronometro": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src/lib/video/limpezaDeOrfaos.ts::limpezaDeOrfaos::Clean/Nesting::limparOrfaosAoAbrir": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src/lib/video/motorTempoReal.ts::motorTempoReal::Clean/Nesting::exportar": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src/lib/video/motorTempoReal.ts::motorTempoReal::Clean/Nesting::pararGravador": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src/lib/video/motorTempoReal.ts::motorTempoReal::Clean/Params::exportar": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src/lib/video/motorWebCodecs.ts::motorWebCodecs::Clean/Params::configAvc": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src/lib/video/motorWebCodecs.ts::motorWebCodecs::Clean/Params::exportar": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src/lib/video/overlayPrimitivas.ts::overlayPrimitivas::Clean/Params::cortar": {
+    "severity": "WARN",
+    "value": 4
+  },
+  "src/lib/video/overlayPrimitivas.ts::overlayPrimitivas::Clean/Params::deslocar": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src/lib/video/politica.ts::politica::Clean/Params::aApagar": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src/lib/video/previa.ts::PreviaDaCamera::Clean/Método::ligar": {
+    "severity": "WARN",
+    "value": 20
+  },
+  "src/lib/video/quadroComOverlay.ts::quadroComOverlay::Clean/Nesting::criarDesenhista": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src/lib/video/quadroComOverlay.ts::quadroComOverlay::Clean/Params::criarTela": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src/lib/video/reproducao.ts::ReproducaoDoVideo::Clean/Nesting::abrir": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src/lib/video/reproducao.ts::reproducao::Clean/Params::metasDosVideos": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src/lib/video/sincronia.ts::sincronia::Clean/Params::acompanharVideo": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src/lib/video/tocadorDeQuadros.ts::Tocador::SRP::": {
+    "severity": "WARN",
+    "value": 8
+  },
+  "src/lib/video/videoEscondido.ts::videoEscondido::Clean/Params::abrirVideoEscondido": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src/lib/webm/duracao.ts::duracao::Clean/Nesting::comDuracao": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src/lib/webm/duracao.ts::duracao::Clean/Params::passo": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src/lib/webm/duracao.ts::duracao::OCP::passo": {
+    "severity": "WARN",
+    "value": 4
+  },
+  "src/routes/spike-video/SpikeAmbiente.svelte::SpikeAmbiente::Clean/Nesting::medir": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src/routes/spike-video/SpikeCamera.svelte::SpikeCamera::Clean/Método::medir": {
+    "severity": "WARN",
+    "value": 20
+  },
+  "src/routes/spike-video/SpikeCamera.svelte::SpikeCamera::Clean/Nesting::medir": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src/routes/spike-video/SpikeGravacao.svelte::SpikeGravacao::Clean/Nesting::rodar": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "tests/armazenamento.test.ts::armazenamento.test::Clean/Tamanho::": {
+    "severity": "WARN",
+    "value": 410
+  },
+  "tests/desempenho.test.ts::desempenho.test::Clean/Tamanho::": {
+    "severity": "WARN",
+    "value": 499
+  },
+  "tests/escuta.test.ts::escuta.test::Clean/Tamanho::": {
+    "severity": "WARN",
+    "value": 391
+  },
+  "tests/exportacao-caracterizacao.test.ts::exportacao-caracterizacao.test::Clean/Params::exportar": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tests/gravadorDeVideo.test.ts::gravadorDeVideo.test::Clean/Tamanho::": {
+    "severity": "WARN",
+    "value": 332
+  },
+  "tests/timer.test.ts::timer.test::Clean/Tamanho::": {
+    "severity": "WARN",
+    "value": 456
+  },
+  "tests/timerFalsos.ts::timerFalsos::Clean/Nesting::relogio": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/analisar-tentativas.py::Detector::Clean/Método::analisar": {
+    "severity": "FAIL",
+    "value": 72
+  },
+  "tools/analisar-tentativas.py::Detector::Clean/Nesting::analisar": {
+    "severity": "FAIL",
+    "value": 4
+  },
+  "tools/analisar-tentativas.py::Detector::Clean/Params::__init__": {
+    "severity": "FAIL",
+    "value": 5
+  },
+  "tools/analisar-tentativas.py::Detector::Clean/Params::_env": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/analisar-tentativas.py::Detector::Clean/Params::_inicio_do_som": {
+    "severity": "WARN",
+    "value": 4
+  },
+  "tools/analisar-tentativas.py::Detector::OCP::analisar": {
+    "severity": "FAIL",
+    "value": 13
+  },
+  "tools/analisar-tentativas.py::analisar-tentativas::Clean/Método::analisar_audio": {
+    "severity": "FAIL",
+    "value": 63
+  },
+  "tools/analisar-tentativas.py::analisar-tentativas::Clean/Método::ler_wav": {
+    "severity": "FAIL",
+    "value": 43
+  },
+  "tools/analisar-tentativas.py::analisar-tentativas::Clean/Método::medir_apito": {
+    "severity": "WARN",
+    "value": 27
+  },
+  "tools/analisar-tentativas.py::analisar-tentativas::Clean/Método::medir_disparos": {
+    "severity": "FAIL",
+    "value": 36
+  },
+  "tools/analisar-tentativas.py::analisar-tentativas::Clean/Método::principal": {
+    "severity": "FAIL",
+    "value": 60
+  },
+  "tools/analisar-tentativas.py::analisar-tentativas::Clean/Método::texto": {
+    "severity": "FAIL",
+    "value": 40
+  },
+  "tools/analisar-tentativas.py::analisar-tentativas::Clean/Nesting::casar": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "tools/analisar-tentativas.py::analisar-tentativas::Clean/Nesting::ler_audio": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "tools/analisar-tentativas.py::analisar-tentativas::Clean/Nesting::ler_gabarito": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/analisar-tentativas.py::analisar-tentativas::Clean/Nesting::ler_wav": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/analisar-tentativas.py::analisar-tentativas::Clean/Nesting::principal": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "tools/analisar-tentativas.py::analisar-tentativas::Clean/Params::_n": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/analisar-tentativas.py::analisar-tentativas::Clean/Params::analisar_audio": {
+    "severity": "FAIL",
+    "value": 8
+  },
+  "tools/analisar-tentativas.py::analisar-tentativas::Clean/Params::casar": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/analisar-tentativas.py::analisar-tentativas::Clean/Params::fracao_de_tom": {
+    "severity": "FAIL",
+    "value": 5
+  },
+  "tools/analisar-tentativas.py::analisar-tentativas::Clean/Params::goertzel": {
+    "severity": "FAIL",
+    "value": 5
+  },
+  "tools/analisar-tentativas.py::analisar-tentativas::Clean/Params::medir_apito": {
+    "severity": "FAIL",
+    "value": 5
+  },
+  "tools/analisar-tentativas.py::analisar-tentativas::Clean/Params::medir_disparos": {
+    "severity": "WARN",
+    "value": 4
+  },
+  "tools/analisar-tentativas.py::analisar-tentativas::Clean/Tamanho::": {
+    "severity": "FAIL",
+    "value": 563
+  },
+  "tools/analisar-tentativas.py::analisar-tentativas::OCP::analisar_audio": {
+    "severity": "FAIL",
+    "value": 26
+  },
+  "tools/analisar-tentativas.py::analisar-tentativas::OCP::casar": {
+    "severity": "FAIL",
+    "value": 9
+  },
+  "tools/analisar-tentativas.py::analisar-tentativas::OCP::fracao_de_tom": {
+    "severity": "WARN",
+    "value": 4
+  },
+  "tools/analisar-tentativas.py::analisar-tentativas::OCP::ler_wav": {
+    "severity": "FAIL",
+    "value": 18
+  },
+  "tools/analisar-tentativas.py::analisar-tentativas::OCP::medir_apito": {
+    "severity": "FAIL",
+    "value": 6
+  },
+  "tools/analisar-tentativas.py::analisar-tentativas::OCP::medir_disparos": {
+    "severity": "FAIL",
+    "value": 17
+  },
+  "tools/analisar-tentativas.py::analisar-tentativas::OCP::principal": {
+    "severity": "FAIL",
+    "value": 23
+  },
+  "tools/analisar-tentativas.py::analisar-tentativas::OCP::texto": {
+    "severity": "FAIL",
+    "value": 14
+  },
+  "tools/analisar-tentativas.py::analisar-tentativas::SRP::": {
+    "severity": "WARN",
+    "value": 18
+  },
+  "tools/comparar-com-timer.py::comparar-com-timer::Clean/Método::imprimir": {
+    "severity": "WARN",
+    "value": 20
+  },
+  "tools/comparar-com-timer.py::comparar-com-timer::Clean/Método::resumo": {
+    "severity": "WARN",
+    "value": 22
+  },
+  "tools/comparar-com-timer.py::comparar-com-timer::Clean/Nesting::comparar": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "tools/comparar-com-timer.py::comparar-com-timer::Clean/Nesting::imprimir": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "tools/comparar-com-timer.py::comparar-com-timer::Clean/Nesting::ler_csv": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/comparar-com-timer.py::comparar-com-timer::Clean/Nesting::resumo": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "tools/comparar-com-timer.py::comparar-com-timer::Clean/Nesting::tentativas_do_percurso": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "tools/comparar-com-timer.py::comparar-com-timer::Clean/Params::comparar": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/comparar-com-timer.py::comparar-com-timer::Clean/Params::imprimir": {
+    "severity": "WARN",
+    "value": 4
+  },
+  "tools/comparar-com-timer.py::comparar-com-timer::Clean/Params::resumo": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/comparar-com-timer.py::comparar-com-timer::OCP::comparar": {
+    "severity": "WARN",
+    "value": 5
+  },
+  "tools/comparar-com-timer.py::comparar-com-timer::OCP::imprimir": {
+    "severity": "FAIL",
+    "value": 11
+  },
+  "tools/comparar-com-timer.py::comparar-com-timer::OCP::resumo": {
+    "severity": "FAIL",
+    "value": 11
+  },
+  "tools/comparar-com-timer.py::comparar-com-timer::OCP::tentativas_do_percurso": {
+    "severity": "FAIL",
+    "value": 9
+  },
+  "tools/contraste.py::contraste::Clean/Método::ler_tokens": {
+    "severity": "FAIL",
+    "value": 36
+  },
+  "tools/contraste.py::contraste::Clean/Método::main": {
+    "severity": "FAIL",
+    "value": 86
+  },
+  "tools/contraste.py::contraste::Clean/Nesting::ler_tokens": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "tools/contraste.py::contraste::Clean/Nesting::main": {
+    "severity": "FAIL",
+    "value": 4
+  },
+  "tools/contraste.py::contraste::Clean/Tamanho::": {
+    "severity": "WARN",
+    "value": 202
+  },
+  "tools/contraste.py::contraste::OCP::ler_tokens": {
+    "severity": "FAIL",
+    "value": 7
+  },
+  "tools/contraste.py::contraste::OCP::main": {
+    "severity": "FAIL",
+    "value": 32
+  },
+  "tools/efeitos_voz.py::efeitos_voz::Clean/Params::aplicar": {
+    "severity": "WARN",
+    "value": 4
+  },
+  "tools/gerar-icone-do-app-png.py::gerar-icone-do-app-png::Clean/Método::main": {
+    "severity": "FAIL",
+    "value": 31
+  },
+  "tools/gerar-icone-do-app-png.py::gerar-icone-do-app-png::Clean/Params::simbolo_em": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/gerar-icone-do-app.py::gerar-icone-do-app::Clean/Método::gerar": {
+    "severity": "FAIL",
+    "value": 33
+  },
+  "tools/gerar-icone-do-app.py::gerar-icone-do-app::Clean/Método::principal": {
+    "severity": "WARN",
+    "value": 20
+  },
+  "tools/gerar-icone-do-app.py::gerar-icone-do-app::Clean/Método::separar_camadas": {
+    "severity": "WARN",
+    "value": 22
+  },
+  "tools/gerar-icone-do-app.py::gerar-icone-do-app::Clean/Nesting::gerar": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "tools/gerar-icone-do-app.py::gerar-icone-do-app::Clean/Nesting::principal": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "tools/gerar-icone-do-app.py::gerar-icone-do-app::Clean/Nesting::raio_maximo": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/gerar-icone-do-app.py::gerar-icone-do-app::Clean/Nesting::sem_alfa": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "tools/gerar-icone-do-app.py::gerar-icone-do-app::Clean/Params::desenhar": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/gerar-icone-do-app.py::gerar-icone-do-app::Clean/Params::gerar": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/gerar-icone-do-app.py::gerar-icone-do-app::Clean/Tamanho::": {
+    "severity": "WARN",
+    "value": 227
+  },
+  "tools/gerar-icone-do-app.py::gerar-icone-do-app::OCP::desenhar": {
+    "severity": "WARN",
+    "value": 4
+  },
+  "tools/gerar-icone-do-app.py::gerar-icone-do-app::OCP::principal": {
+    "severity": "FAIL",
+    "value": 6
+  },
+  "tools/gerar-icone-do-app.py::gerar-icone-do-app::OCP::separar_camadas": {
+    "severity": "FAIL",
+    "value": 6
+  },
+  "tools/gerar-site.py::gerar-site::Clean/Método::md_para_html": {
+    "severity": "WARN",
+    "value": 24
+  },
+  "tools/gerar-site.py::gerar-site::Clean/Nesting::md_para_html": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/gerar-site.py::gerar-site::Clean/Params::botao_loja": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/gerar-site.py::gerar-site::Clean/Params::head": {
+    "severity": "FAIL",
+    "value": 5
+  },
+  "tools/gerar-site.py::gerar-site::Clean/Tamanho::": {
+    "severity": "WARN",
+    "value": 241
+  },
+  "tools/gerar-site.py::gerar-site::OCP::md_para_html": {
+    "severity": "FAIL",
+    "value": 9
+  },
+  "tools/gerar-voz-standby.py::gerar-voz-standby::Clean/Método::principal": {
+    "severity": "WARN",
+    "value": 21
+  },
+  "tools/gerar-voz-standby.py::gerar-voz-standby::Clean/Nesting::principal": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "tools/gerar-voz-standby.py::gerar-voz-standby::Clean/Params::processar": {
+    "severity": "WARN",
+    "value": 4
+  },
+  "tools/gerar-voz-standby.py::gerar-voz-standby::Clean/Params::sintetizar": {
+    "severity": "FAIL",
+    "value": 5
+  },
+  "tools/gerar-voz-standby.py::gerar-voz-standby::OCP::principal": {
+    "severity": "WARN",
+    "value": 5
+  },
+  "tools/mudancas.py::mudancas::OCP::notas_do_release": {
+    "severity": "WARN",
+    "value": 5
+  },
+  "tools/recortar-voz.py::recortar-voz::Clean/Método::principal": {
+    "severity": "WARN",
+    "value": 22
+  },
+  "tools/recortar-voz.py::recortar-voz::Clean/Nesting::principal": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "tools/recortar-voz.py::recortar-voz::Clean/Params::aparar_cauda": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/recortar-voz.py::recortar-voz::Clean/Params::com_efeitos": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/recortar-voz.py::recortar-voz::Clean/Params::recortar": {
+    "severity": "WARN",
+    "value": 4
+  },
+  "tools/test_analisar_tentativas.py::test_analisar_tentativas::Clean/Nesting::sinal": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/test_analisar_tentativas.py::test_analisar_tentativas::Clean/Params::gravar_wav": {
+    "severity": "FAIL",
+    "value": 6
+  },
+  "tools/test_analisar_tentativas.py::test_analisar_tentativas::Clean/Params::sinal": {
+    "severity": "FAIL",
+    "value": 5
+  },
+  "tools/test_gerar_icone_do_app.py::Principal::Clean/Nesting::test_svg_que_nao_e_o_esperado_sai_com_codigo_2": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/verificar-movimento.py::verificar-movimento::Clean/Método::main": {
+    "severity": "FAIL",
+    "value": 30
+  },
+  "tools/verificar-movimento.py::verificar-movimento::Clean/Nesting::blocos": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "tools/verificar-movimento.py::verificar-movimento::Clean/Nesting::main": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "tools/verificar-movimento.py::verificar-movimento::Clean/Nesting::verificar_movimento_css": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/verificar-movimento.py::verificar-movimento::OCP::blocos": {
+    "severity": "WARN",
+    "value": 4
+  },
+  "tools/verificar-movimento.py::verificar-movimento::OCP::main": {
+    "severity": "FAIL",
+    "value": 10
+  },
+  "tools/verificar-movimento.py::verificar-movimento::OCP::verificar_movimento_css": {
+    "severity": "FAIL",
+    "value": 6
+  },
+  "tools/verificar-traducoes.py::verificar-traducoes::Clean/Método::main": {
+    "severity": "WARN",
+    "value": 29
+  },
+  "tools/verificar-traducoes.py::verificar-traducoes::Clean/Nesting::main": {
+    "severity": "FAIL",
+    "value": 4
+  },
+  "tools/verificar-traducoes.py::verificar-traducoes::OCP::main": {
+    "severity": "FAIL",
+    "value": 15
+  }
+}
