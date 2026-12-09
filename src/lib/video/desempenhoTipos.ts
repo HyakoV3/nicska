@@ -1,6 +1,7 @@
 // Os tipos do diagnóstico de desempenho (desempenho.ts): o relatório (o JSON guardado, `versao` 1), o contexto que o chamador dá, as dependências injetadas e o
 // ambiente do aparelho.
-import type { PrefsLaboratorio, PrefsOverlay } from "../preferencias";
+import type { PrefsLaboratorio } from "../preferenciasLaboratorio";
+import type { PrefsOverlay } from "../preferenciasVideo";
 import type { Energia, EstadoDeBateria } from "../energia";
 import type { LeituraDeMemoria, ResumoDeMemoria } from "../memoria";
 import type { Camera, Qualidade } from "./formato";
