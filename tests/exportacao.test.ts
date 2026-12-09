@@ -17,6 +17,7 @@ import {
 } from "../src/lib/video/exportacao";
 import { avisoDoFim, demoraOTamanho, escolhaInicial, escolhasDaJanela, motivoSemTempos, porcentagem } from "../src/lib/video/janelaDeExportacao";
 import { formatoDoGravador } from "../src/lib/video/motorTempoReal";
+import { LIMITE_DO_MOTOR_A, motoresNaOrdem } from "../src/lib/video/ordemDosMotores";
 import { CODECS_AVC, configAvc } from "../src/lib/video/motorWebCodecs";
 
 // Exportar o vídeo com os tempos (V3): a escolha do motor pelo que o aparelho tem, a janela (escolhas, a marcada, avisos), o roteiro da exportação com
@@ -194,6 +195,25 @@ describe("roteiro da exportação (motores falsos)", () => {
   it("a pessoa fechar a folha depois de pronto volta 'cancelado' (não é a exportação interrompida)", async () => {
     const { tudo } = passos({ entregar: async () => "cancelado" });
     expect(await exportarEEntregar(tudo, acompanhar().a, new AbortController().signal)).toBe("cancelado");
+  });
+});
+
+describe("vídeo grande demais para o motor A na memória (A5)", () => {
+  const mp4 = cap({ gravador: "video/mp4;codecs=avc1,mp4a.40.2" });
+  it("acima do limite, com o B gravando MP4, o tempo real vai na frente e o WebCodecs fica de recuo (e a janela avisa que demora)", () => {
+    expect(LIMITE_DO_MOTOR_A).toBe(256 * 1024 * 1024);
+    const ids = motoresNaOrdem(mp4, LIMITE_DO_MOTOR_A + 1);
+    expect(ids).toEqual(["tempo-real", "webcodecs"]);
+    expect(demoraOTamanho({ ids, temZero: true })).toBe(true);
+  });
+  it("no limite ou abaixo, a ordem do aparelho", () => {
+    expect(motoresNaOrdem(mp4, LIMITE_DO_MOTOR_A)).toEqual(["webcodecs", "tempo-real"]);
+    expect(motoresNaOrdem(mp4, 0)).toEqual(["webcodecs", "tempo-real"]);
+  });
+  it("com o B em WebM o A continua primeiro (o arquivo não deixa de ser MP4); sem o B o A ainda tenta", () => {
+    expect(motoresNaOrdem(cap({ gravador: "video/webm" }), LIMITE_DO_MOTOR_A * 2)).toEqual(["webcodecs", "tempo-real"]);
+    expect(motoresNaOrdem(cap({ gravador: null }), LIMITE_DO_MOTOR_A * 2)).toEqual(["webcodecs"]);
+    expect(motoresNaOrdem(cap({ avc: false, gravador: "video/mp4" }), LIMITE_DO_MOTOR_A * 2)).toEqual(["tempo-real"]);
   });
 });
 

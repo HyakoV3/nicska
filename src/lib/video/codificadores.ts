@@ -1,8 +1,8 @@
 // O que os dois codificadores do motor A (VideoEncoder e AudioEncoder, motorWebCodecs.ts e audioDaExportacao.ts) usam igual: escolher a primeira
-// configuração que o aparelho aceita, conter a fila (memória em vídeo longo) e fechar sempre.
-import type { ArrayBufferTarget, Muxer } from "mp4-muxer";
+// configuração que o aparelho aceita, conter a fila (memória em vídeo longo), fechar sempre e juntar o MP4 que o muxer entrega.
+import type { Muxer, StreamTarget } from "mp4-muxer";
 
-export type Mux = Muxer<ArrayBufferTarget>;
+export type Mux = Muxer<StreamTarget>;
 export type Codificador = VideoEncoder | AudioEncoder;
 /** Para onde vão os pedaços codificados, e o cancelar. */
 export type Saida = { mux: Mux; sinal: AbortSignal };
@@ -34,4 +34,29 @@ export async function usarEFechar(enc: Codificador, usar: () => Promise<void>): 
   } finally {
     if (enc.state !== "closed") enc.close();
   }
+}
+
+/** O que recebe o MP4 do muxer (o `onData` de um `StreamTarget`) e o arquivo montado com o que chegou. */
+export type ColetorDoMp4 = { onData: (dados: Uint8Array, posicao: number) => void; blob: (tipo: string) => Blob };
+
+/** Joga se o muxer escreveu em `posicao` em vez de logo depois do que já chegou (com `fastStart: "in-memory"` são só dois pedaços: somar a cada um não pesa). */
+function conferirOrdem(posicao: number, antes: readonly Uint8Array[]): void {
+  const fim = antes.reduce((n, p) => n + p.byteLength, 0);
+  if (posicao !== fim) throw new Error(`o muxer escreveu fora de ordem (${posicao} ≠ ${fim})`);
+}
+
+/**
+ * Junta o MP4 que o muxer entrega (A5): no lugar do `ArrayBufferTarget` (que cresce dobrando, copia tudo com `slice` no fim e ainda é copiado de novo pelo
+ * `new Blob`), o arquivo vira Blob direto dos pedaços que chegaram. Com `fastStart: "in-memory"` o muxer escreve em ordem, uma vez cada byte: o `ftyp` ao ser
+ * criado e o resto (`moov` + `mdat`) no `finalize`. Uma escrita fora de ordem (ex.: com `fastStart: false`, que volta para corrigir o tamanho do `mdat`)
+ * quebraria o arquivo, então joga (o motor falha e o próximo tenta). `blob` monta o arquivo e solta os pedaços (o coletor recomeça do byte 0).
+ */
+export function coletorDoMp4(): ColetorDoMp4 {
+  const pedacos: Uint8Array[] = [];
+  const onData = (dados: Uint8Array, posicao: number) => {
+    conferirOrdem(posicao, pedacos);
+    pedacos.push(dados);
+  };
+  const blob = (tipo: string) => new Blob(pedacos.splice(0) as BlobPart[], { type: tipo });
+  return { onData, blob };
 }

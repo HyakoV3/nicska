@@ -50,12 +50,15 @@ vi.mock("../src/lib/video/quadroComOverlay", () => ({
 }));
 
 vi.mock("mp4-muxer", () => ({
-  ArrayBufferTarget: class {
-    buffer = new Uint8Array([1, 2, 3]).buffer;
+  // O MP4 sai pelo `onData` do StreamTarget (A5); o falso entrega os mesmos 3 bytes do antigo ArrayBufferTarget no `finalize`.
+  StreamTarget: class {
+    constructor(readonly options: { onData: (d: Uint8Array, p: number) => void }) {}
   },
   Muxer: class {
+    alvo: { options: { onData: (d: Uint8Array, p: number) => void } };
     constructor(o: Record<string, unknown>) {
       anota("Muxer", { ...o, target: typeof o.target });
+      this.alvo = o.target as never;
     }
     addVideoChunk(q: unknown, m: unknown) {
       anota("mux.video", q, m);
@@ -65,6 +68,7 @@ vi.mock("mp4-muxer", () => ({
     }
     finalize() {
       anota("mux.finalize");
+      this.alvo.options.onData(new Uint8Array([1, 2, 3]), 0);
     }
   },
 }));

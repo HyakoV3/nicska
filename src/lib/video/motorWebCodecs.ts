@@ -3,9 +3,8 @@
 // pelo WebAudio e recodificado em AAC pelo `AudioEncoder` (Opus no MP4 se o aparelho não tiver AAC). MP4 + H.264 + AAC é o que o WhatsApp e os outros apps
 // tocam sem conversão. O vídeo toca 1× (o decodificador é o do <video>): não é mais rápido que o tempo real, mas o arquivo é MP4 de verdade.
 // Só roda se o codificador aceita H.264 NA RESOLUÇÃO DO VÍDEO; senão joga `MotorIndisponivel` e o motor B tenta. Encoder, decoder, <video> e URL sempre se soltam.
-import type { ArrayBufferTarget } from "mp4-muxer";
 import { codificarAudio, prepararAudio, TAXA_DO_AUDIO, type AudioDoVideo } from "./audioDaExportacao";
-import { esvaziarSeEncheu, primeiraAceita, usarEFechar, type Mux, type Saida } from "./codificadores";
+import { coletorDoMp4, esvaziarSeEncheu, primeiraAceita, usarEFechar, type ColetorDoMp4, type Mux, type Saida } from "./codificadores";
 import { MotorIndisponivel, bitrateDaExportacao, conferirSinal, tamanhoDaExportacao, type AoProgresso, type EntradaDaExportacao, type MotorDeExportacao } from "./exportacao";
 import { criarDesenhista, criarTela, type Tela } from "./quadroComOverlay";
 import { abrirVideoEscondido, tocarAteOFim, type VideoEscondido } from "./videoEscondido";
@@ -92,28 +91,38 @@ async function configDoVideo(v: VideoEscondido, video: Blob): Promise<VideoEncod
   return config;
 }
 
-/** O muxer do MP4 (H.264 + o áudio escolhido), montado na memória. */
-async function criarMux(config: VideoEncoderConfig, audio: AudioDoVideo): Promise<{ mux: Mux; alvo: ArrayBufferTarget }> {
-  const { Muxer, ArrayBufferTarget } = await import("mp4-muxer");
-  const alvo = new ArrayBufferTarget();
+/** O muxer do MP4 (H.264 + o áudio escolhido), com o `moov` no começo (montado na memória no fim) e o arquivo juntado em pedaços (`coletorDoMp4`). */
+async function criarMux(config: VideoEncoderConfig, audio: AudioDoVideo): Promise<{ mux: Mux; mp4: ColetorDoMp4 }> {
+  const { Muxer, StreamTarget } = await import("mp4-muxer");
+  const mp4 = coletorDoMp4();
   const audioDoMux = { codec: audio.codec, numberOfChannels: audio.config.numberOfChannels, sampleRate: TAXA_DO_AUDIO };
-  const mux = new Muxer({ target: alvo, video: { codec: "avc", width: config.width, height: config.height }, audio: audioDoMux, fastStart: "in-memory", firstTimestampBehavior: "cross-track-offset" });
-  return { mux, alvo };
+  const target = new StreamTarget({ onData: mp4.onData });
+  const mux = new Muxer({ target, video: { codec: "avc", width: config.width, height: config.height }, audio: audioDoMux, fastStart: "in-memory", firstTimestampBehavior: "cross-track-offset" });
+  return { mux, mp4 };
 }
 
 type PedidoDeExportacao = Omit<Codificacao, "mux">;
 
+/**
+ * O som decodificado, o muxer e o som já codificado nele. O som decodificado (~38 MB por canal em 200 s) só existe aqui dentro: ao voltar ele se solta,
+ * antes da imagem (A5), em vez de ficar preso até o fim da exportação.
+ */
+async function muxComSom(config: VideoEncoderConfig, c: PedidoDeExportacao): Promise<{ mux: Mux; mp4: ColetorDoMp4 }> {
+  const audio = await prepararAudio(c.entrada.video);
+  conferirSinal(c.sinal);
+  const saida = await criarMux(config, audio);
+  await codificarAudio(audio, { mux: saida.mux, sinal: c.sinal });
+  return saida;
+}
+
 /** Monta o MP4: a configuração do vídeo, o som, o muxer, o som codificado e depois a imagem quadro a quadro. */
 async function montarMp4(v: VideoEscondido, c: PedidoDeExportacao): Promise<Blob> {
   const config = await configDoVideo(v, c.entrada.video);
-  const audio = await prepararAudio(c.entrada.video);
-  conferirSinal(c.sinal);
-  const { mux, alvo } = await criarMux(config, audio);
-  await codificarAudio(audio, { mux, sinal: c.sinal });
+  const { mux, mp4 } = await muxComSom(config, c);
   await codificarVideo({ ...c, v, config, mux });
   mux.finalize();
   c.aoProgresso(1);
-  return new Blob([alvo.buffer], { type: "video/mp4" });
+  return mp4.blob("video/mp4");
 }
 
 async function exportar(entrada: EntradaDaExportacao, aoProgresso: AoProgresso, sinal: AbortSignal): Promise<Blob> {
