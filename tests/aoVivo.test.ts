@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { centesimosDe, deveAtualizar } from "../src/lib/video/aoVivo";
+import { centesimosDe, deveAtualizar, opcoesAoVivo, opcoesEssenciais } from "../src/lib/video/aoVivo";
 
 describe("centesimosDe", () => {
   it("é o valor que o cronômetro mostra (2 casas) e -1 no STAND BY", () => {
@@ -34,5 +34,14 @@ describe("deveAtualizar: só se o centésimo mudou E passou o intervalo da taxa"
   it("taxa inválida vale sem limite de taxa", () => {
     expect(deveAtualizar(1, 2, 1000, 1000, 0)).toBe(true);
     expect(deveAtualizar(1, 1, 1000, 2000, 0)).toBe(false);
+  });
+});
+
+describe("opcoesEssenciais (modo leve)", () => {
+  it("só o STAND BY e o cronômetro: nada de avatar, nome, cabeçalho, splits nem marca", () => {
+    expect(opcoesEssenciais()).toEqual({ ligado: true, avatar: false, nome: false, cabecalho: false, splits: false, marca: false });
+  });
+  it("é o mesmo que opcoesAoVivo devolve com o overlay desligado em Ajustes", () => {
+    expect(opcoesAoVivo({ ligado: false, avatar: true, nome: true, cabecalho: true, splits: true, marca: true })).toEqual(opcoesEssenciais());
   });
 });

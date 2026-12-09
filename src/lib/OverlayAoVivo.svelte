@@ -4,9 +4,10 @@
   import type { Percurso } from "./documento";
   import { i18n } from "./i18n/index.svelte";
   import { lerLaboratorio, lerOverlay } from "./preferencias";
+  import { modoLeveLigado, taxaEfetiva } from "./modoLeve";
   import { lerAtirador } from "./registro";
   import type { Instantaneo } from "./timer";
-  import { centesimosDe, dadosAoVivo, deveAtualizar, opcoesAoVivo, tempoAoVivoS } from "./video/aoVivo";
+  import { centesimosDe, dadosAoVivo, deveAtualizar, opcoesAoVivo, opcoesEssenciais, tempoAoVivoS } from "./video/aoVivo";
 
   // O overlay AO VIVO da tela cheia (V2b): o mesmo OverlayDoVideo da Revisão, por cima da câmera, com STAND BY antes do apito e depois o cronômetro, os
   // splits e os disparos do Timer na hora. Só visual: o vídeo é gravado cru e o overlay da Revisão é redesenhado com os disparos revisados. O cronômetro
@@ -20,13 +21,15 @@
     percursoId: string | null;
   } = $props();
 
-  const opcoes = opcoesAoVivo(lerOverlay());
+  // Modo leve (L-01): só o essencial na tela e o cronômetro a no máximo 10 Hz; o vídeo e o overlay da Revisão não mudam.
+  const leve = modoLeveLigado();
+  const opcoes = leve ? opcoesEssenciais() : opcoesAoVivo(lerOverlay());
   const atirador = lerAtirador(i18n.t("atirador.padrao"));
   /** A data do cabeçalho: hoje (a tentativa começa agora). */
   const data = new Date().toISOString();
   let percurso = $state<Percurso | null>(null);
   let tempoS = $state(-1);
-  const taxaHz = lerLaboratorio().taxaHz;
+  const taxaHz = taxaEfetiva(lerLaboratorio().taxaHz, leve);
   // Só o que o cronômetro usa, como valores simples: o laço não recomeça a cada disparo (o `snap` é um objeto novo a cada um).
   const estado = $derived(snap.estado);
   const zeroS = $derived(snap.zeroS);
