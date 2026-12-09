@@ -104,7 +104,7 @@ const tique = () => new Promise((r) => setTimeout(r, 0));
 const blob = new Blob(["v"]);
 
 async function aberto(): Promise<VideoEscondido> {
-  const p = abrirVideoEscondido(blob, true, new AbortController().signal);
+  const p = abrirVideoEscondido(blob, { mudo: true, sinal: new AbortController().signal });
   Object.assign(el, { videoWidth: 640, videoHeight: 360, duration: 12.5 });
   el.disparar("loadedmetadata");
   const v = await p;
@@ -114,7 +114,7 @@ async function aberto(): Promise<VideoEscondido> {
 
 describe("abrirVideoEscondido", () => {
   it("espera os metadados e devolve medidas e duração; soltar libera elemento e URL", async () => {
-    const p = abrirVideoEscondido(blob, false, new AbortController().signal);
+    const p = abrirVideoEscondido(blob, { mudo: false, sinal: new AbortController().signal });
     Object.assign(el, { videoWidth: 1280, videoHeight: 720, duration: 30 });
     el.disparar("loadedmetadata");
     const v = await p;
@@ -124,21 +124,21 @@ describe("abrirVideoEscondido", () => {
   });
 
   it("duração infinita (WebM sem índice) vira nula", async () => {
-    const p = abrirVideoEscondido(blob, true, new AbortController().signal);
+    const p = abrirVideoEscondido(blob, { mudo: true, sinal: new AbortController().signal });
     Object.assign(el, { videoWidth: 2, videoHeight: 2, duration: Number.POSITIVE_INFINITY });
     el.disparar("loadedmetadata");
     expect((await p).duracaoS).toBeNull();
   });
 
   it("sem imagem: rejeita e solta", async () => {
-    const p = abrirVideoEscondido(blob, true, new AbortController().signal);
+    const p = abrirVideoEscondido(blob, { mudo: true, sinal: new AbortController().signal });
     el.disparar("loadedmetadata");
     await expect(p).rejects.toThrow("exportar: vídeo sem imagem");
     expect(log).toMatchSnapshot();
   });
 
   it("erro do elemento: rejeita com o código e solta", async () => {
-    const p = abrirVideoEscondido(blob, true, new AbortController().signal);
+    const p = abrirVideoEscondido(blob, { mudo: true, sinal: new AbortController().signal });
     el.error = { code: 4 };
     el.disparar("error");
     await expect(p).rejects.toThrow("exportar: o vídeo não abriu (4)");
@@ -147,7 +147,7 @@ describe("abrirVideoEscondido", () => {
 
   it("cancelar: AbortError e solta", async () => {
     const c = new AbortController();
-    const p = abrirVideoEscondido(blob, true, c.signal);
+    const p = abrirVideoEscondido(blob, { mudo: true, sinal: c.signal });
     c.abort();
     await expect(p).rejects.toMatchObject({ name: "AbortError", message: "exportação cancelada" });
     expect(log).toMatchSnapshot();

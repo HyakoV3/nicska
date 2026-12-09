@@ -117,14 +117,14 @@ describe("segure para parar", () => {
 
 describe("overlay ao vivo", () => {
   it("antes da escuta, sem zero ou sem relógio: STAND BY (-1)", () => {
-    expect(tempoAoVivoS("atraso", 10, 11)).toBe(-1);
-    expect(tempoAoVivoS("escutando", null, 11)).toBe(-1);
-    expect(tempoAoVivoS("escutando", 10, null)).toBe(-1);
-    expect(tempoAoVivoS("escutando", 10, Number.NaN)).toBe(-1);
+    expect(tempoAoVivoS("atraso", { zeroS: 10, agoraS: 11 })).toBe(-1);
+    expect(tempoAoVivoS("escutando", { zeroS: null, agoraS: 11 })).toBe(-1);
+    expect(tempoAoVivoS("escutando", { zeroS: 10, agoraS: null })).toBe(-1);
+    expect(tempoAoVivoS("escutando", { zeroS: 10, agoraS: Number.NaN })).toBe(-1);
   });
   it("correndo: segundos desde o apito no relógio do áudio, nunca negativo", () => {
-    expect(tempoAoVivoS("escutando", 10, 12.5)).toBeCloseTo(2.5, 6);
-    expect(tempoAoVivoS("escutando", 10, 9.99)).toBe(0);
+    expect(tempoAoVivoS("escutando", { zeroS: 10, agoraS: 12.5 })).toBeCloseTo(2.5, 6);
+    expect(tempoAoVivoS("escutando", { zeroS: 10, agoraS: 9.99 })).toBe(0);
   });
   it("o último disparo não encerra: o cronômetro segue, todos os disparos contam e não há clarão nem resultado", () => {
     const dados = dadosAoVivo({ disparosMs: [800, 1100] }, { percurso: "El Presidente" });

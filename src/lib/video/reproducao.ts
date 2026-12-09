@@ -53,8 +53,11 @@ export function encaixeDoVideo(meta: MetaDoVideo, zeroNoAudioS?: number | null):
   return zero === null ? null : { zeroNoAudioS: zero, inicioDoVideoMs: meta.inicioDoVideoMs ?? 0 };
 }
 
+/** O que `metasDosVideos` lê do armazenamento. */
+export type LojaDeMetas = Pick<ArmazenamentoDeVideos, "metaDoVideo">;
+
 /** As metas dos vídeos das tentativas `ids` que têm vídeo (a lista do Histórico mostra "com vídeo" sem abrir nenhum). */
-export async function metasDosVideos(loja: Pick<ArmazenamentoDeVideos, "metaDoVideo">, ids: string[]): Promise<Record<string, MetaDoVideo>> {
+export async function metasDosVideos(loja: LojaDeMetas, ids: string[]): Promise<Record<string, MetaDoVideo>> {
   const metas = await Promise.all(ids.map((id) => loja.metaDoVideo(id)));
   return Object.fromEntries(ids.flatMap((id, i) => (metas[i] ? [[id, metas[i]]] : [])));
 }

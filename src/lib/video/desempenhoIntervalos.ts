@@ -20,8 +20,9 @@ export type ResumoDeIntervalos = {
 export const arredondar = (v: number): number => Math.round(v * 100) / 100;
 export const arredondar1 = (v: number): number => Math.round(v * 10) / 10;
 
-/** O percentil `p` (0 a 100) pelo método do posto mais próximo, de `n` amostras já em ordem crescente. Sem amostras, 0. */
-export function percentil(ordenadas: ArrayLike<number>, n: number, p: number): number {
+/** O percentil `p` (0 a 100) pelo método do posto mais próximo, das amostras já em ordem crescente. Sem amostras, 0. */
+export function percentil(ordenadas: ArrayLike<number>, p: number): number {
+  const n = ordenadas.length;
   if (n <= 0) return 0;
   const i = Math.min(n - 1, Math.max(0, Math.ceil((p / 100) * n) - 1));
   return ordenadas[i];
@@ -53,13 +54,12 @@ export class AcumuladorDeIntervalos {
 
   resumo(): ResumoDeIntervalos {
     const ordenadas = this.amostras ? this.amostras.slice(0, this.guardadas).sort() : new Float32Array(0);
-    const m = ordenadas.length;
     return {
       n: this.n,
       mediaMs: this.n ? arredondar(this.soma / this.n) : 0,
-      p50Ms: arredondar(percentil(ordenadas, m, 50)),
-      p95Ms: arredondar(percentil(ordenadas, m, 95)),
-      p99Ms: arredondar(percentil(ordenadas, m, 99)),
+      p50Ms: arredondar(percentil(ordenadas, 50)),
+      p95Ms: arredondar(percentil(ordenadas, 95)),
+      p99Ms: arredondar(percentil(ordenadas, 99)),
       maxMs: arredondar(this.max),
       acima: Object.fromEntries(this.limiares.map((l, i) => [String(l), this.acima[i]])),
     };

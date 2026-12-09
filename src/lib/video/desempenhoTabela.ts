@@ -57,12 +57,15 @@ const dataDaLinha = (quando: string): string => (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}
 /** Uma célula da tabela em Markdown: barras invertidas e verticais escapadas, quebras de linha viram espaço. */
 const celula = (c: string): string => c.replace(/\\/g, "\\\\").replace(/\|/g, "\\|").replace(/\s*\n\s*/g, " ");
 
+/** O que a linha leva pronto de quem chama (já traduzido): o cenário e as observações. */
+export type TextosDaLinha = { cenario: string; observacoes: string };
+
 /**
  * Uma linha da tabela de resultados (seção 5 de docs/medicoes-desempenho.md), em Markdown: data (UTC), aparelho / RAM / WebView, APK, cenário, energia
  * (início → fim), fps entregue na corrida, p95 do rAF na corrida, descartados e a chave do relatório no JSON (`quando`) com as observações. `cenario` e
  * `observacoes` vêm prontos de quem chama (já traduzidos). Barras invertidas e verticais no texto são escapadas.
  */
-export function linhaDaTabela(r: RelatorioDeDesempenho, cenario: string, observacoes: string): string {
+export function linhaDaTabela(r: RelatorioDeDesempenho, { cenario, observacoes }: TextosDaLinha): string {
   const fps = fpsRealDaFase(r, "correndo");
   const celulas = [
     dataDaLinha(r.quando),

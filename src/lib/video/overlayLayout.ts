@@ -69,7 +69,7 @@ function layoutDoAlto(c: Composicao, dados: DadosDoOverlay): Primitiva[] {
   }
   const texto = [dados.percurso, dados.divisao, o.textos.data(dados.data)].filter(Boolean).join(" · ");
   const fonte: Fonte = { px: u * 3.6, peso: 600 };
-  const cabe = o.prefs.cabecalho && texto ? cortar(p, texto, fonte, livre - 2 * pad[0]) : "";
+  const cabe = o.prefs.cabecalho && texto ? cortar(p, { texto, fonte, max: livre - 2 * pad[0] }) : "";
   if (cabe) pecas.push(...textoEmCaixa(p, { parte: "cabecalho", texto: cabe, fonte, cor: "texto", pad }, { x: 3 * u, y: 3 * u }).pecas);
   return pecas;
 }

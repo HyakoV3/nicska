@@ -2,7 +2,7 @@
 // tocar de ponta a ponta não depende dele) e o `requestVideoFrameCallback` entrega cada quadro com o `mediaTime` (o tempo DO QUADRO no vídeo, o mesmo
 // encaixe que o player usa em sincronia.ts). Com o app escondido não chegam quadros: o vídeo pausa e retoma ao voltar (a janela pede para ficar aberto).
 // O laço de quadros fica em tocadorDeQuadros.ts. Tudo que se abre aqui (URL de objeto, elemento) se solta em `soltar`, inclusive se a exportação foi cancelada ou falhou.
-import { exportacaoCancelada } from "./exportacao";
+import { exportacaoCancelada } from "./cancelamento";
 import { ouvir } from "./ouvintes";
 
 export { tocarAteOFim, type AoPausar, type AoQuadro } from "./tocadorDeQuadros";
@@ -33,8 +33,11 @@ function comMedidas(v: Pick<VideoEscondido, "el" | "soltar">): VideoEscondido {
   return { el, largura: el.videoWidth, altura: el.videoHeight, duracaoS, soltar: v.soltar };
 }
 
-/** Abre o vídeo num <video> fora da tela, mudo ou não (o motor B precisa do som pelo WebAudio), e espera os metadados. */
-export async function abrirVideoEscondido(blob: Blob, mudo: boolean, sinal: AbortSignal): Promise<VideoEscondido> {
+/** Como abrir: mudo ou não (o motor B precisa do som pelo WebAudio) e o cancelar da exportação. */
+export type AberturaDoVideo = { mudo: boolean; sinal: AbortSignal };
+
+/** Abre o vídeo num <video> fora da tela, mudo ou não, e espera os metadados. */
+export async function abrirVideoEscondido(blob: Blob, { mudo, sinal }: AberturaDoVideo): Promise<VideoEscondido> {
   const video = criarVideo(blob, mudo);
   try {
     await esperarMetadados(video.el, sinal);

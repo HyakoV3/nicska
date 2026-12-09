@@ -1,6 +1,7 @@
 // O som do motor A da exportação (motorWebCodecs.ts): sai do próprio arquivo, decodificado pelo WebAudio (48 kHz) e recodificado em AAC pelo `AudioEncoder`
 // (Opus no MP4 se o aparelho não tiver AAC). Sem som decodificável ou sem codificador, o motor não serve (`MotorIndisponivel`) e o motor B tenta.
-import { MotorIndisponivel, conferirSinal } from "./exportacao";
+import { conferirSinal } from "./cancelamento";
+import { MotorIndisponivel } from "./exportacao";
 import { codificarEFechar, esvaziarSeEncheu, primeiraAceita, usarEFechar, type Saida } from "./codificadores";
 
 export const TAXA_DO_AUDIO = 48_000;

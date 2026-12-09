@@ -4,6 +4,7 @@
 // Um motor que descobre no meio que não serve ao vídeo (resolução que o codificador recusa, áudio que não decodifica) joga `MotorIndisponivel` e o próximo
 // tenta; qualquer outra falha é erro. Cancelar aborta o `sinal`: o motor solta decoder, encoder, <video> e URLs e joga `AbortError`.
 import type { TelaAcesa } from "../telaAcesa";
+import { conferirSinal, ehAbortado } from "./cancelamento";
 import type { DesenhoDoOverlay } from "./quadroComOverlay";
 
 export type IdDoMotor = "webcodecs" | "tempo-real";
@@ -27,18 +28,13 @@ export function motoresPossiveis(c: Capacidades): IdDoMotor[] {
 export type EntradaDaExportacao = { video: Blob; desenho: DesenhoDoOverlay; soltar?: () => void };
 /** A fração feita (0 a 1), ou nulo quando não se sabe a duração. */
 export type AoProgresso = (fracao: number | null) => void;
-export type MotorDeExportacao = { id: IdDoMotor; exportar(entrada: EntradaDaExportacao, aoProgresso: AoProgresso, sinal: AbortSignal): Promise<Blob> };
+/** O que um motor recebe: a entrada, a quem contar o progresso e o cancelar. */
+export type PedidoAoMotor = { entrada: EntradaDaExportacao; aoProgresso: AoProgresso; sinal: AbortSignal };
+export type MotorDeExportacao = { id: IdDoMotor; exportar(pedido: PedidoAoMotor): Promise<Blob> };
 
 /** O motor não serve a ESTE vídeo (não é falha da exportação): o próximo motor tenta. (Qualquer outra falha do motor também passa ao próximo; esta só dá a mensagem certa.) */
 export class MotorIndisponivel extends Error {
   override name = "MotorIndisponivel";
-}
-
-export const ehAbortado = (e: unknown): boolean => e instanceof DOMException && e.name === "AbortError";
-export const exportacaoCancelada = (): DOMException => new DOMException("exportação cancelada", "AbortError");
-/** Joga `AbortError` se já cancelaram (os motores chamam entre um passo e outro). */
-export function conferirSinal(sinal: AbortSignal): void {
-  if (sinal.aborted) throw exportacaoCancelada();
 }
 
 /** O bitrate do H.264 exportado: o do vídeo gravado (bytes ÷ duração) com 25% a mais (o overlay tem bordas finas), entre 1 e 8 Mbps; 2 Mbps se não se sabe. */
@@ -98,8 +94,9 @@ async function tentarMotor(m: MotorDeExportacao, r: Rodada & { entrada: EntradaD
   conferirSinal(r.sinal);
   r.a.aoMotor(m.id);
   r.a.aoProgresso(0);
+  const pedido: PedidoAoMotor = { entrada: r.entrada, aoProgresso: r.a.aoProgresso, sinal: r.sinal };
   try {
-    return { blob: await m.exportar(r.entrada, r.a.aoProgresso, r.sinal) };
+    return { blob: await m.exportar(pedido) };
   } catch (e) {
     // Cancelar sai na hora. Qualquer outra falha (o motor não serve, ou quebrou no meio) passa ao próximo motor: melhor um recuo mais lento do que nenhum vídeo.
     if (ehAbortado(e) || r.sinal.aborted) throw e;

@@ -5,7 +5,8 @@
 // Só roda se o codificador aceita H.264 NA RESOLUÇÃO DO VÍDEO; senão joga `MotorIndisponivel` e o motor B tenta. Encoder, decoder, <video> e URL sempre se soltam.
 import { codificarAudio, prepararAudio, TAXA_DO_AUDIO, type AudioDoVideo } from "./audioDaExportacao";
 import { codificarEFechar, coletorDoMp4, esvaziarSeEncheu, primeiraAceita, usarEFechar, type ColetorDoMp4, type Mux, type Saida } from "./codificadores";
-import { MotorIndisponivel, bitrateDaExportacao, conferirSinal, tamanhoDaExportacao, type AoProgresso, type EntradaDaExportacao, type MotorDeExportacao } from "./exportacao";
+import { conferirSinal } from "./cancelamento";
+import { MotorIndisponivel, bitrateDaExportacao, tamanhoDaExportacao, type AoProgresso, type EntradaDaExportacao, type MotorDeExportacao, type PedidoAoMotor } from "./exportacao";
 import { criarDesenhista, criarTela, type Tela } from "./quadroComOverlay";
 import { abrirVideoEscondido, tocarAteOFim, type VideoEscondido } from "./videoEscondido";
 
@@ -18,7 +19,7 @@ type TamanhoEBitrate = { width: number; height: number; bitrate: number };
 const configH264 = (codec: string, t: TamanhoEBitrate): VideoEncoderConfig => ({ codec, ...t, framerate: 30, latencyMode: "quality", avc: { format: "avc" } });
 
 /** A configuração H.264 que o aparelho aceita para `largura` × `altura`, ou nula. */
-export async function configAvc(largura: number, altura: number, bitrate: number): Promise<VideoEncoderConfig | null> {
+export async function configAvc({ largura, altura }: { largura: number; altura: number }, bitrate: number): Promise<VideoEncoderConfig | null> {
   if (typeof VideoEncoder === "undefined") return null;
   const t = { width: largura, height: altura, bitrate };
   return primeiraAceita(CODECS_AVC.map((codec) => configH264(codec, t)), (config) => VideoEncoder.isConfigSupported(config));
@@ -74,7 +75,7 @@ async function codificarVideo(c: Codificacao & { v: VideoEscondido; config: Vide
   const cv = codificadorDeVideo(c.mux);
   await usarEFechar(cv.enc, async () => {
     cv.enc.configure(c.config);
-    const tela = criarTela(c.config.width, c.config.height, true);
+    const tela = criarTela({ largura: c.config.width, altura: c.config.height }, true);
     const cada = aCadaQuadro(c.v, cv.enc, { ...c, tela, falhou: cv.erro });
     await tocarAteOFim(c.v, comSonda(cada, cv), c.sinal);
     await cv.enc.flush();
@@ -84,8 +85,7 @@ async function codificarVideo(c: Codificacao & { v: VideoEscondido; config: Vide
 
 /** A configuração H.264 na resolução do arquivo exportado; se o aparelho não aceita, o motor não serve. */
 async function configDoVideo(v: VideoEscondido, video: Blob): Promise<VideoEncoderConfig> {
-  const { largura, altura } = tamanhoDaExportacao(v.largura, v.altura);
-  const config = await configAvc(largura, altura, bitrateDaExportacao(video.size, v.duracaoS ?? Number.NaN));
+  const config = await configAvc(tamanhoDaExportacao(v.largura, v.altura), bitrateDaExportacao(video.size, v.duracaoS ?? Number.NaN));
   if (!config) throw new MotorIndisponivel(`H.264 não aceita ${v.largura}×${v.altura}`);
   return config;
 }
@@ -124,9 +124,9 @@ async function montarMp4(v: VideoEscondido, c: PedidoDeExportacao): Promise<Blob
   return mp4.blob("video/mp4");
 }
 
-async function exportar(entrada: EntradaDaExportacao, aoProgresso: AoProgresso, sinal: AbortSignal): Promise<Blob> {
+async function exportar({ entrada, aoProgresso, sinal }: PedidoAoMotor): Promise<Blob> {
   const c = { entrada, aoProgresso, sinal };
-  const v = await abrirVideoEscondido(entrada.video, true, sinal);
+  const v = await abrirVideoEscondido(entrada.video, { mudo: true, sinal });
   try {
     return await montarMp4(v, c);
   } finally {

@@ -48,10 +48,11 @@
   $effect(() => {
     const e = estado;
     const z = zeroS;
-    const inicial = tempoAoVivoS(e, z, agoraDaEscutaS());
+    const ler = () => tempoAoVivoS(e, { zeroS: z, agoraS: agoraDaEscutaS() });
+    const inicial = ler();
     tempoS = inicial;
     // Nunca ler `tempoS` aqui dentro: o efeito o escreve, e lê-lo o tornaria dependência (cada atualização reiniciaria o laço e anularia o limite de taxa).
-    if (e === "escutando") return ligarLacoDoCronometro({ ler: () => tempoAoVivoS(e, z, agoraDaEscutaS()), mostrar: (s) => (tempoS = s), inicialS: inicial, taxaHz });
+    if (e === "escutando") return ligarLacoDoCronometro({ ler, mostrar: (s) => (tempoS = s), inicialS: inicial, taxaHz });
   });
 </script>
 
