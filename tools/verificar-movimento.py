@@ -12,8 +12,9 @@ Regras (veja src/lib/movimento.css):
      lista PERMITIDOS, e só se o próprio arquivo tiver uma regra prefers-reduced-motion.
 """
 import re
-import sys
 from pathlib import Path
+
+from relatorio import encerrar
 
 RAIZ = Path(__file__).resolve().parent.parent
 SRC = RAIZ / "src"
@@ -30,72 +31,99 @@ def sem_comentarios(texto):
     return COMENTARIO.sub(lambda m: re.sub(r"[^\n]", " ", m.group(0)), texto)
 
 
+class _Leitor:
+    """Percorre o CSS guardando os blocos abertos; `ultimo` marca onde começa o cabeçalho do próximo bloco."""
+
+    def __init__(self, css):
+        self.css, self.pilha, self.res, self.ultimo = css, [], [], 0
+
+    def abre(self, i):
+        cab = self.css[self.ultimo:i].split("}")[-1].split(";")[-1].strip()
+        self.pilha.append((i, cab))
+
+    def fecha(self, i):
+        ini, cab = self.pilha.pop()
+        self.res.append((ini, i, cab))
+
+    def declaracao(self, _i):
+        pass
+
+
 def blocos(css):
     """Lista de (inicio, fim, cabecalho) de cada bloco { ... }."""
-    pilha, res, ultimo = [], [], 0
-    for i, c in enumerate(css):
-        if c == "{":
-            cab = css[ultimo:i].split("}")[-1].split(";")[-1].strip()
-            pilha.append((i, cab))
-            ultimo = i + 1
-        elif c == "}":
-            ini, cab = pilha.pop()
-            res.append((ini, i, cab))
-            ultimo = i + 1
-        elif c == ";":
-            ultimo = i + 1
-    return res
+    leitor = _Leitor(css)
+    acoes = {"{": leitor.abre, "}": leitor.fecha, ";": leitor.declaracao}
+    for m in re.finditer(r"[{};]", css):
+        acoes[m.group(0)](m.start())
+        leitor.ultimo = m.end()
+    return leitor.res
 
 
 def dentro_de_sem_reduzir(pos, lista):
     return any(ini < pos < fim and "prefers-reduced-motion: no-preference" in cab for ini, fim, cab in lista)
 
 
+def numero_da_linha(texto, pos):
+    return texto.count("\n", 0, pos) + 1
+
+
+def transition_com_duracao(css, pos):
+    valor = re.match(r"transition\s*:([^;]*);", css[pos:], re.S)
+    return bool(valor) and "var(--duracao)" in valor.group(1)
+
+
+class MovimentoCss:
+    """O movimento.css (sem comentários) e os seus blocos, para julgar cada achado de PADRAO."""
+
+    def __init__(self, css):
+        self.css, self.lista = css, blocos(css)
+
+    def problema(self, m):
+        """A mensagem do achado `m`, ou None se ele está certo (no bloco no-preference, ou transition com a duração)."""
+        if dentro_de_sem_reduzir(m.start(), self.lista):
+            return None
+        linha = numero_da_linha(self.css, m.start())
+        if SE_MOVE.match(m.group(0)):
+            return f"movimento.css:{linha}: '{m.group(0).strip()}' fora de @media (prefers-reduced-motion: no-preference)"
+        return self.problema_de_transition(m, linha)
+
+    def problema_de_transition(self, m, linha):
+        if transition_com_duracao(self.css, m.start()):
+            return None
+        return f"movimento.css:{linha}: transition sem var(--duracao) e fora do bloco no-preference"
+
+
 def verificar_movimento_css(css):
-    problemas = []
-    lista = blocos(css)
-    for m in PADRAO.finditer(css):
-        linha = css.count("\n", 0, m.start()) + 1
-        protegido = dentro_de_sem_reduzir(m.start(), lista)
-        trecho = m.group(0).strip()
-        if SE_MOVE.match(m.group(0)) and not protegido:
-            problemas.append(f"movimento.css:{linha}: '{trecho}' fora de @media (prefers-reduced-motion: no-preference)")
-        elif trecho.startswith("transition") and not protegido:
-            valor = re.match(r"transition\s*:([^;]*);", css[m.start():], re.S)
-            if not valor or "var(--duracao)" not in valor.group(1):
-                problemas.append(f"movimento.css:{linha}: transition sem var(--duracao) e fora do bloco no-preference")
-    return problemas
+    movimento = MovimentoCss(css)
+    problemas = map(movimento.problema, PADRAO.finditer(css))
+    return [p for p in problemas if p]
+
+
+def problemas_de_movimento_css():
+    if not MOVIMENTO.exists():
+        return ["falta src/lib/movimento.css"]
+    return verificar_movimento_css(sem_comentarios(MOVIMENTO.read_text(encoding="utf-8")))
+
+
+def problemas_fora_de_movimento_css(arq):
+    """Movimento num arquivo fora de movimento.css (os PERMITIDOS passam se tiverem a sua regra prefers-reduced-motion)."""
+    texto = sem_comentarios(arq.read_text(encoding="utf-8"))
+    if arq in PERMITIDOS and "prefers-reduced-motion" in texto:
+        return []
+    rel = arq.relative_to(RAIZ)
+    return [f"{rel}:{numero_da_linha(texto, m.start())}: '{m.group(0).strip()}' fora de movimento.css" for m in PADRAO.finditer(texto)]
+
+
+def arquivos_do_app():
+    todos = sorted(list(SRC.rglob("*.svelte")) + list(SRC.rglob("*.css")) + list(SRC.rglob("*.ts")))
+    return [arq for arq in todos if arq != MOVIMENTO]
 
 
 def main():
-    problemas = []
-    if not MOVIMENTO.exists():
-        problemas.append("falta src/lib/movimento.css")
-    else:
-        problemas += verificar_movimento_css(sem_comentarios(MOVIMENTO.read_text(encoding="utf-8")))
-
-    for arq in sorted(list(SRC.rglob("*.svelte")) + list(SRC.rglob("*.css")) + list(SRC.rglob("*.ts"))):
-        if arq == MOVIMENTO:
-            continue
-        texto = sem_comentarios(arq.read_text(encoding="utf-8"))
-        achados = [m for m in PADRAO.finditer(texto)]
-        if not achados:
-            continue
-        rel = arq.relative_to(RAIZ)
-        if arq in PERMITIDOS and "prefers-reduced-motion" in texto:
-            continue
-        for m in achados:
-            linha = texto.count("\n", 0, m.start()) + 1
-            problemas.append(f"{rel}:{linha}: '{m.group(0).strip()}' fora de movimento.css")
-
-    print(f"verificados: movimento.css + {len(list(SRC.rglob('*.svelte')))} componentes (permitidos: "
-          f"{', '.join(str(p.relative_to(RAIZ)) for p in PERMITIDOS)})")
-    if problemas:
-        print(f"\n{len(problemas)} problema(s):")
-        for p in problemas:
-            print("  -", p)
-        sys.exit(1)
-    print("Movimento consistente: tudo que se move respeita 'reduzir movimento'.")
+    problemas = problemas_de_movimento_css() + [p for arq in arquivos_do_app() for p in problemas_fora_de_movimento_css(arq)]
+    permitidos = ", ".join(str(p.relative_to(RAIZ)) for p in PERMITIDOS)
+    print(f"verificados: movimento.css + {len(list(SRC.rglob('*.svelte')))} componentes (permitidos: {permitidos})")
+    encerrar(problemas, "Movimento consistente: tudo que se move respeita 'reduzir movimento'.")
 
 
 if __name__ == "__main__":

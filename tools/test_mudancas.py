@@ -29,6 +29,12 @@ class TesteMudancas(unittest.TestCase):
             self.assertIn(trecho, texto)
         self.assertEqual("", mudancas.notas_do_release([]))
 
+    def test_notas_do_release_texto_exato(self):
+        texto = mudancas.notas_do_release(["fix: b (#2)", "solto (#3)", "feat: a (#1)"])
+        self.assertEqual(texto, "## Português\n\n#### Novidades\n\n* a (#1)\n\n#### Correções\n\n* b (#2)\n\n#### Outras mudanças\n\n* solto (#3)\n\n"
+                                "## English\n\n#### New\n\n* a (#1)\n\n#### Fixes\n\n* b (#2)\n\n#### Other changes\n\n* solto (#3)\n\n"
+                                "## Español\n\n#### Novedades\n\n* a (#1)\n\n#### Correcciones\n\n* b (#2)\n\n#### Otros cambios\n\n* solto (#3)\n")
+
     def test_sem_commits_nao_ha_bloco(self):
         self.assertEqual(mudancas.lista([]), "")
 

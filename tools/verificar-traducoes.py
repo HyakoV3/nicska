@@ -10,12 +10,21 @@ Verifica, tendo o português (pt.ts) como referência:
 O TypeScript já acusa chave faltando; este script cobre também parâmetros e plurais.
 """
 import re
-import sys
 from pathlib import Path
+from typing import NamedTuple
+
+from relatorio import encerrar
 
 PASTA = Path(__file__).resolve().parent.parent / "src" / "lib" / "i18n"
 REFERENCIA = "pt"
 SUFIXOS_PLURAL = ("zero", "um", "dois", "poucos", "muitos", "outros")
+# Só arquivos cujo nome é um código de idioma (pt, es, en, pt-BR...); ignora index.svelte.ts etc.
+CODIGO = re.compile(r"[a-z]{2,3}(-[A-Za-z0-9]+)?")
+
+
+class Idioma(NamedTuple):
+    codigo: str
+    textos: dict
 
 
 def ler(codigo):
@@ -27,34 +36,56 @@ def parametros(texto):
     return sorted(re.findall(r"\{(\w+)\}", texto))
 
 
+def chaves_diferentes(idioma, ref):
+    """As chaves que faltam no idioma e as que ele tem a mais, em relação ao português."""
+    c, d = idioma
+    faltando = [f"{c}: falta a chave {k!r}" for k in sorted(set(ref) - set(d))]
+    return faltando + [f"{c}: chave {k!r} não existe em {REFERENCIA}" for k in sorted(set(d) - set(ref))]
+
+
+def parametros_diferentes(idioma, ref):
+    """Os textos do idioma cujos parâmetros {entre chaves} não são os do português."""
+    c, d = idioma
+    return [f"{c}: {k!r} tem parâmetros {parametros(d[k])}, esperado {parametros(v)}" for k, v in ref.items() if parametros(v) != parametros(d.get(k, v))]
+
+
+def plural(chave):
+    """A base de uma chave de plural ("plural.tiro.um" dá "plural.tiro"), ou None se ela não é de plural."""
+    base, _, sufixo = chave.rpartition(".")
+    return base if chave.startswith("plural.") and sufixo in SUFIXOS_PLURAL else None
+
+
+def bases_de_plural(chaves):
+    return sorted(set(filter(None, map(plural, chaves))))
+
+
+def plurais_sem_outros(idioma):
+    """As chaves de plural do idioma que não têm a forma ".outros"."""
+    c, d = idioma
+    return [f"{c}: a chave de plural {b!r} não tem a forma '.outros'" for b in bases_de_plural(d) if f"{b}.outros" not in d]
+
+
+def problemas_do_idioma(idioma, ref):
+    """Os problemas de um idioma: chaves e parâmetros (só nos que não são a referência) e plurais."""
+    if idioma.codigo == REFERENCIA:
+        return plurais_sem_outros(idioma)
+    return chaves_diferentes(idioma, ref) + parametros_diferentes(idioma, ref) + plurais_sem_outros(idioma)
+
+
+def idiomas():
+    codigos = sorted(p.stem for p in PASTA.glob("*.ts") if CODIGO.fullmatch(p.stem))
+    return [Idioma(c, ler(c)) for c in codigos]
+
+
+def resumo(todos, ref):
+    return f"idiomas: {', '.join(i.codigo for i in todos)} | chaves em {REFERENCIA}: {len(ref)}"
+
+
 def main():
-    # Só arquivos cujo nome é um código de idioma (pt, es, en, pt-BR...); ignora index.svelte.ts etc.
-    codigos = sorted(p.stem for p in PASTA.glob("*.ts") if re.fullmatch(r"[a-z]{2,3}(-[A-Za-z0-9]+)?", p.stem))
-    dicts = {c: ler(c) for c in codigos}
-    ref = dicts[REFERENCIA]
-    problemas = []
-
-    for c, d in dicts.items():
-        if c != REFERENCIA:
-            for k in sorted(set(ref) - set(d)):
-                problemas.append(f"{c}: falta a chave {k!r}")
-            for k in sorted(set(d) - set(ref)):
-                problemas.append(f"{c}: chave {k!r} não existe em {REFERENCIA}")
-            for k, v in ref.items():
-                if k in d and parametros(v) != parametros(d[k]):
-                    problemas.append(f"{c}: {k!r} tem parâmetros {parametros(d[k])}, esperado {parametros(v)}")
-        bases = {k.rsplit(".", 1)[0] for k in d if k.startswith("plural.") and k.rsplit(".", 1)[1] in SUFIXOS_PLURAL}
-        for b in sorted(bases):
-            if f"{b}.outros" not in d:
-                problemas.append(f"{c}: a chave de plural {b!r} não tem a forma '.outros'")
-
-    print(f"idiomas: {', '.join(codigos)} | chaves em {REFERENCIA}: {len(ref)}")
-    if problemas:
-        print(f"\n{len(problemas)} problema(s):")
-        for p in problemas:
-            print("  -", p)
-        sys.exit(1)
-    print("Traduções consistentes.")
+    todos = idiomas()
+    ref = {i.codigo: i.textos for i in todos}[REFERENCIA]
+    print(resumo(todos, ref))
+    encerrar([p for idioma in todos for p in problemas_do_idioma(idioma, ref)], "Traduções consistentes.")
 
 
 if __name__ == "__main__":
