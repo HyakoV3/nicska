@@ -1,20 +1,34 @@
 // SPIKE S1 (EXPERIMENTAL, descartável): pequenos auxiliares do navegador usados por mais de um passo.
 
 /** Espera o evento `nome` em `alvo`; verdadeiro se veio, falso se passou `limiteMs` (ou veio `erro`). */
-export function esperarEvento(alvo: EventTarget, nome: string, limiteMs: number): Promise<boolean> {
-  return new Promise((ok) => {
-    const fim = (veio: boolean) => {
-      clearTimeout(timer);
-      alvo.removeEventListener(nome, aoVir);
-      alvo.removeEventListener("error", aoErro);
-      ok(veio);
-    };
-    const aoVir = () => fim(true);
-    const aoErro = () => fim(false);
-    const timer = setTimeout(() => fim(false), limiteMs);
-    alvo.addEventListener(nome, aoVir, { once: true });
-    alvo.addEventListener("error", aoErro, { once: true });
-  });
+export function esperarEvento({ alvo, nome }: { alvo: EventTarget; nome: string }, limiteMs: number): Promise<boolean> {
+  let entregar: (veio: boolean) => void = () => {};
+  const espera = new Promise<boolean>((ok) => (entregar = ok));
+  const aoVir = () => fim(true);
+  const aoErro = () => fim(false);
+  const timer = setTimeout(() => fim(false), limiteMs);
+  function fim(veio: boolean): void {
+    clearTimeout(timer);
+    alvo.removeEventListener(nome, aoVir);
+    alvo.removeEventListener("error", aoErro);
+    entregar(veio);
+  }
+  alvo.addEventListener(nome, aoVir, { once: true });
+  alvo.addEventListener("error", aoErro, { once: true });
+  return espera;
+}
+
+/** Chama `aoSegundo(s)` a cada segundo (s = 1, 2, ...); depois da chamada de número `vezes` para e resolve. */
+export function porSegundos(vezes: number, aoSegundo: (s: number) => void): Promise<void> {
+  let s = 0;
+  let terminar: () => void = () => {};
+  const id = setInterval(() => {
+    aoSegundo(++s);
+    if (s < vezes) return;
+    clearInterval(id);
+    terminar();
+  }, 1000);
+  return new Promise((ok) => (terminar = ok));
 }
 
 export const dormir = (ms: number): Promise<void> => new Promise((ok) => setTimeout(ok, ms));
@@ -29,16 +43,20 @@ export const memoriaJs = (): number | null => (performance as unknown as ComMemo
 
 export type Bateria = { nivel: number; carregando: boolean } | null;
 
+type LeituraDaBateria = { level: number; charging: boolean };
+type ComBateria = { getBattery?: () => Promise<LeituraDaBateria> };
+
 /** O nível da bateria (0 a 1) se `navigator.getBattery` existe. A temperatura não tem API no navegador. */
 export async function lerBateria(): Promise<Bateria> {
-  const nav = navigator as unknown as { getBattery?: () => Promise<{ level: number; charging: boolean }> };
+  const nav = navigator as unknown as ComBateria;
   if (!nav.getBattery) return null;
+  let b: LeituraDaBateria;
   try {
-    const b = await nav.getBattery();
-    return { nivel: b.level, carregando: b.charging };
+    b = await nav.getBattery();
   } catch {
     return null;
   }
+  return { nivel: b.level, carregando: b.charging };
 }
 
 /** Mede quanto tempo (ms) leva `f` e devolve com o resultado. */

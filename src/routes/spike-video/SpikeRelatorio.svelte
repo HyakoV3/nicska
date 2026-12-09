@@ -18,7 +18,7 @@
   }
 
   async function compartilhar() {
-    const r = await compartilharVideoDeTeste(new Blob([texto], { type: "application/json" }), nomeDoRelatorio(new Date()), "Nicska spike");
+    const r = await compartilharVideoDeTeste(new Blob([texto], { type: "application/json" }), { nome: nomeDoRelatorio(new Date()), titulo: "Nicska spike" });
     aviso = r.resultado === "ok" || r.resultado === "cancelado" ? null : t("spike.p7.falhou");
   }
 </script>

@@ -12,9 +12,9 @@ type Forma = { nome: string; escrever: (db: IDBDatabase, a: Alvo) => Promise<voi
 const comoBlob = async (v: Blob | ArrayBuffer | undefined, tipo: string): Promise<Blob> => (v instanceof Blob ? v : new Blob(v ? [v] : [], { type: tipo }));
 
 const FORMAS: Forma[] = [
-  { nome: "bloco-ArrayBuffer", escrever: async (db, a) => gravarBloco(db, `${a.id}-buf`, await a.blob.arrayBuffer()), ler: async (db, a) => comoBlob(await lerBloco(db, `${a.id}-buf`), a.blob.type) },
-  { nome: "bloco-Blob", escrever: (db, a) => gravarBloco(db, `${a.id}-blob`, a.blob), ler: async (db, a) => comoBlob(await lerBloco(db, `${a.id}-blob`), a.blob.type) },
-  { nome: "pedacos", escrever: (db, a) => gravarPedacos(db, a.id, a.pedacos), ler: async (db, a) => new Blob(await lerPedacos(db, a.id), { type: a.blob.type }) },
+  { nome: "bloco-ArrayBuffer", escrever: async (db, a) => gravarBloco(db, { id: `${a.id}-buf`, valor: await a.blob.arrayBuffer() }), ler: async (db, a) => comoBlob(await lerBloco(db, `${a.id}-buf`), a.blob.type) },
+  { nome: "bloco-Blob", escrever: (db, a) => gravarBloco(db, { id: `${a.id}-blob`, valor: a.blob }), ler: async (db, a) => comoBlob(await lerBloco(db, `${a.id}-blob`), a.blob.type) },
+  { nome: "pedacos", escrever: (db, a) => gravarPedacos(db, a), ler: async (db, a) => new Blob(await lerPedacos(db, a.id), { type: a.blob.type }) },
 ];
 
 type Remontado = { bytes: number; carregado: Carregado | null };
@@ -28,25 +28,35 @@ async function remontar(blob: Blob): Promise<Remontado> {
   return { bytes: blob.size, carregado };
 }
 
-async function ensaiarForma(db: IDBDatabase, forma: Forma, alvo: Alvo): Promise<Entrada> {
+type Ensaio = { db: IDBDatabase; alvo: Alvo; forma: Forma };
+
+/** Escreve, lê de volta e remonta, com o tempo de cada parte e a memória antes e depois. */
+async function medirForma({ db, alvo, forma }: Ensaio, heapAntes: number | null): Promise<Entrada> {
+  const escrita = await cronometrar(() => forma.escrever(db, alvo));
+  const heapDepoisDaEscrita = memoriaJs();
+  const leitura = await cronometrar(async () => remontar(await forma.ler(db, alvo)));
+  return { forma: forma.nome, escritaMs: escrita.ms, leituraMs: leitura.ms, remontou: leitura.valor, heapAntes, heapDepoisDaEscrita, heapDepoisDaLeitura: memoriaJs() };
+}
+
+const erroSimples = (e: unknown) => ({ nome: (e as Error).name, mensagem: (e as Error).message });
+
+async function ensaiarForma(ensaio: Ensaio): Promise<Entrada> {
   const heapAntes = memoriaJs();
-  try {
-    const escrita = await cronometrar(() => forma.escrever(db, alvo));
-    const heapDepoisDaEscrita = memoriaJs();
-    const leitura = await cronometrar(async () => remontar(await forma.ler(db, alvo)));
-    return { forma: forma.nome, escritaMs: escrita.ms, leituraMs: leitura.ms, remontou: leitura.valor, heapAntes, heapDepoisDaEscrita, heapDepoisDaLeitura: memoriaJs() };
-  } catch (e) {
-    return { forma: forma.nome, erro: { nome: (e as Error).name, mensagem: (e as Error).message }, heapAntes, heapDepoisDoErro: memoriaJs() };
-  }
+  return medirForma(ensaio, heapAntes).catch((e): Entrada => ({ forma: ensaio.forma.nome, erro: erroSimples(e), heapAntes, heapDepoisDoErro: memoriaJs() }));
+}
+
+/** As três formas, uma depois da outra, no banco aberto. */
+async function ensaiarFormas(db: IDBDatabase, alvo: Alvo): Promise<Entrada> {
+  const formas: Entrada[] = [];
+  for (const forma of FORMAS) formas.push(await ensaiarForma({ db, alvo, forma }));
+  return { passo: "armazenamento", id: alvo.id, bytes: alvo.blob.size, pedacos: alvo.pedacos.length, blobType: alvo.blob.type, formas };
 }
 
 /** Roda as três formas com o mesmo conteúdo. */
 export async function ensaiarArmazenamento(alvo: Alvo): Promise<Entrada> {
   const db = await abrirBanco();
   try {
-    const formas: Entrada[] = [];
-    for (const f of FORMAS) formas.push(await ensaiarForma(db, f, alvo));
-    return { passo: "armazenamento", id: alvo.id, bytes: alvo.blob.size, pedacos: alvo.pedacos.length, blobType: alvo.blob.type, formas };
+    return await ensaiarFormas(db, alvo);
   } finally {
     db.close();
   }

@@ -8,10 +8,13 @@ export type Entrada = Record<string, unknown>;
 export type PassosDoRelatorio = { camera: Entrada[]; gravacoes: Entrada[]; armazenamento: Entrada[]; compartilhar: Entrada[]; cicloDeVida: Entrada[] };
 export type EntradaDeMontagem = { quando: Date; ambiente: Entrada | null; passos: PassosDoRelatorio; erros: Erro[] };
 
+/** Algo lançado que não é `Error` mas tem nome (e talvez mensagem). */
+type ComNome = { name: unknown; message?: unknown };
+
 /** Nome e mensagem legíveis de qualquer coisa que tenha sido lançada. */
 export function descreverErro(passo: string, e: unknown): Erro {
   if (e instanceof Error) return { passo, nome: e.name, mensagem: e.message };
-  if (typeof e === "object" && e !== null && "name" in e) return { passo, nome: String((e as { name: unknown }).name), mensagem: String((e as { message?: unknown }).message ?? "") };
+  if (typeof e === "object" && e !== null && "name" in e) return { passo, nome: String((e as ComNome).name), mensagem: String((e as ComNome).message ?? "") };
   return { passo, nome: "Error", mensagem: String(e) };
 }
 
