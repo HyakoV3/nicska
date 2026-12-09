@@ -53,6 +53,18 @@ export class GravadorDeVideo {
   /** Abre a câmera e começa a gravar. Devolve nulo se gravando, ou o motivo de seguir só com áudio (nunca lança). Descarta um vídeo anterior não salvo. */
   async iniciar(p: PedidoDeVideo): Promise<MotivoSemVideo | null> {
     void this.cancelar();
+    this.guarda.faxina.ocupar(p.id); // a faxina do banco (A6) espera este vídeo até ele acabar ou desistir de abrir
+    const motivo = await this.abrir(p);
+    if (motivo) this.guarda.faxina.liberar(p.id, false); // não vai começar (sem formato, a câmera falhou): a faxina deixa de esperar por ele
+    return motivo;
+  }
+
+  /** O vídeo `id` vai começar (o Standby, antes do microfone): a faxina do banco espera por ele desde já, não só a partir do `iniciar` (A6). */
+  preparar(id: string): void {
+    this.guarda.faxina.ocupar(id);
+  }
+
+  private async abrir(p: PedidoDeVideo): Promise<MotivoSemVideo | null> {
     const vigente = this.geracoes.nova();
     const tipo = this.fabricas.formato();
     if (!tipo) return "sem_formato";
