@@ -44,6 +44,16 @@
   const lab = lerLaboratorio();
   /** Modo leve (L-01): lido ao abrir, como o Laboratório; vale nesta gravação. */
   const leve = modoLeveLigado();
+  // Bloqueios de toque (Laboratório, §8b): desligados, a tela cheia volta ao jeito do 0.1.2 (sem `touch-action: none` nem `user-select: none`, menu de toque longo
+  // liberado) e o `touch-action: pan-x pan-y` do <html> (+layout.svelte) fica livre enquanto ela está aberta. O viewport (`user-scalable=no` em app.html) NÃO muda:
+  // trocá-lo em tempo de execução pode deixar a página ampliada ao sair, e o efeito no WebView não foi testado.
+  const bloqueios = lab.bloqueiosDeToque;
+  $effect(() => {
+    if (bloqueios) return;
+    const raiz = document.documentElement;
+    raiz.dataset.semBloqueiosDeToque = "";
+    return () => void delete raiz.dataset.semBloqueiosDeToque;
+  });
   const enquadrar = $derived(fase === "enquadrar");
   const botao = $derived(acaoDoBotao(fase));
   let caixa = $state<HTMLDialogElement | null>(null);
@@ -141,7 +151,7 @@
     if (!medidor || enquadrar) return;
     untrack(() => {
       try {
-        medidor.iniciar({ app: versaoDoApp(), ambiente: ambienteDoNavegador(), qualidadePedida: lerQualidade(), cameraPedida: camera, overlay: lerOverlay(), laboratorio: lab, modoLeve: leve, previaSemImagem: lab.previaSemImagem });
+        medidor.iniciar({ app: versaoDoApp(), ambiente: ambienteDoNavegador(), qualidadePedida: lerQualidade(), cameraPedida: camera, overlay: lerOverlay(), laboratorio: lab, modoLeve: leve, previaSemImagem: lab.previaSemImagem, bloqueiosDeToque: lab.bloqueiosDeToque });
       } catch {
         /* sem medição */
       }
@@ -173,7 +183,7 @@
   };
 </script>
 
-<dialog bind:this={caixa} class="tela-cheia" aria-label={t("tela_video.aria")} oncancel={cancelarEvento} onclose={aoFechar} oncontextmenu={(e) => e.preventDefault()}>
+<dialog bind:this={caixa} class="tela-cheia" class:bloqueios aria-label={t("tela_video.aria")} oncancel={cancelarEvento} onclose={aoFechar} oncontextmenu={(e) => bloqueios && e.preventDefault()}>
   <Previa {camera} ocupado={!enquadrar} semImagem={lab.previaSemImagem && fase === "correndo"} bind:fluxo />
   <p class="so-leitor" role="status">{anuncio}</p>
   {#if energiaFraca}<p class="aviso-energia" role="status" onpointerdown={() => (energiaFraca = false)}>{t("tela_video.aviso_energia")}{#if !leve} {t("tela_video.aviso_energia_leve")}{/if}</p>{/if}
@@ -204,10 +214,13 @@
   .tela-cheia {
     position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0;
     background: black; color: white; overflow: hidden; box-sizing: border-box;
+  }
+  /* Os bloqueios de toque (padrão; o Laboratório pode desligá-los para comparar com o 0.1.2). */
+  .tela-cheia.bloqueios {
     touch-action: none; /* sem zoom de pinça nem rolagem: o enquadramento e o overlay não mudam de escala durante a tentativa */
   }
   /* Nada aqui é para selecionar: o dedo segurando o botão (ou o vídeo) não pode abrir a seleção azul, o menu de toque longo nem o realce de toque do Android. */
-  .tela-cheia, .tela-cheia :global(*) {
+  .tela-cheia.bloqueios, .tela-cheia.bloqueios :global(*) {
     user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
   }
   .tela-cheia::backdrop { background: black; }

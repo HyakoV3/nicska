@@ -313,6 +313,18 @@ describe("relatórios antigos e novos", () => {
     b.m.iniciar(contexto());
     expect(b.m.parar()!.memoria).toBeNull();
   });
+  it("registra os bloqueios de toque no relatório; sem eles no contexto, o campo não existe (relatórios antigos)", () => {
+    const a = montar();
+    a.m.iniciar({ ...contexto(), bloqueiosDeToque: false });
+    const r = a.m.parar()!;
+    expect(r.bloqueiosDeToque).toBe(false);
+    expect(r.versao).toBe(1);
+    const b = montar();
+    b.m.iniciar(contexto());
+    expect(b.m.parar()!.bloqueiosDeToque).toBeUndefined();
+    const [lido] = relatoriosDoTexto(JSON.stringify([r]));
+    expect(lido.bloqueiosDeToque).toBe(false);
+  });
   it("registra a prévia sem imagem no relatório", () => {
     const a = montar();
     a.m.iniciar({ ...contexto(), previaSemImagem: true });

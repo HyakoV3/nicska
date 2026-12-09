@@ -45,7 +45,7 @@ O pacote é `io.github.hyakov3.nicska`. Fora da tomada, ou com adb por Wi-Fi.
 |---|---|---|
 | V1 | 720p30, bateria acima de 80% sem economia **×** 15% ou menos com economia ligada | o caso do problema original (motorola edge 30 pro) |
 | V2 | 1080p30 e 720p60, carregado e sem economia | reavaliação pedida no §8b |
-| V3 | Laboratório A/B no mesmo APK: overlay ao vivo sim/não; taxa 60/30/10 Hz; gravar vídeo sim/não | quanto cada chave custa |
+| V3 | Laboratório A/B no mesmo APK: overlay ao vivo sim/não; taxa 60/30/10 Hz; gravar vídeo sim/não; bloqueios de toque sim/não (0.1.3 × 0.1.2, §8b; o viewport não muda) | quanto cada chave custa |
 | V4 | Modo leve ligado **×** desligado, mesmo APK e mesma bateria (depois do L-01) | o ganho do modo leve |
 | V5 | 5 minutos gravando | calor e queda de fps ao longo do tempo |
 
