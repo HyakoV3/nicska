@@ -1,0 +1,3675 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`caracterização do motor WebCodecs > H.264 não aceita a resolução 1`] = `
+{
+  "fim": [
+    "jogou",
+    "MotorIndisponivel: H.264 não aceita 1920×1080",
+  ],
+  "log": [
+    [
+      "abrirVideo",
+      250000,
+      true,
+      true,
+    ],
+    [
+      "video.suporta?",
+      {
+        "avc": {
+          "format": "avc",
+        },
+        "bitrate": 2500000,
+        "codec": "avc1.4d0028",
+        "framerate": 30,
+        "height": 1080,
+        "latencyMode": "quality",
+        "width": 1920,
+      },
+    ],
+    [
+      "video.suporta?",
+      {
+        "avc": {
+          "format": "avc",
+        },
+        "bitrate": 2500000,
+        "codec": "avc1.640028",
+        "framerate": 30,
+        "height": 1080,
+        "latencyMode": "quality",
+        "width": 1920,
+      },
+    ],
+    [
+      "video.suporta?",
+      {
+        "avc": {
+          "format": "avc",
+        },
+        "bitrate": 2500000,
+        "codec": "avc1.42e028",
+        "framerate": 30,
+        "height": 1080,
+        "latencyMode": "quality",
+        "width": 1920,
+      },
+    ],
+    [
+      "video.suporta?",
+      {
+        "avc": {
+          "format": "avc",
+        },
+        "bitrate": 2500000,
+        "codec": "avc1.42001f",
+        "framerate": 30,
+        "height": 1080,
+        "latencyMode": "quality",
+        "width": 1920,
+      },
+    ],
+    [
+      "video.soltar",
+    ],
+  ],
+}
+`;
+
+exports[`caracterização do motor WebCodecs > cancelado no vídeo 1`] = `
+{
+  "fim": [
+    "jogou",
+    "AbortError: parou",
+  ],
+  "log": [
+    [
+      "abrirVideo",
+      250000,
+      true,
+      true,
+    ],
+    [
+      "video.suporta?",
+      {
+        "avc": {
+          "format": "avc",
+        },
+        "bitrate": 2500000,
+        "codec": "avc1.4d0028",
+        "framerate": 30,
+        "height": 1080,
+        "latencyMode": "quality",
+        "width": 1920,
+      },
+    ],
+    [
+      "OfflineAudioContext",
+      1,
+      1,
+      48000,
+    ],
+    [
+      "decodeAudioData",
+      250000,
+    ],
+    [
+      "audio.suporta?",
+      {
+        "bitrate": 128000,
+        "codec": "mp4a.40.2",
+        "numberOfChannels": 1,
+        "sampleRate": 48000,
+      },
+    ],
+    [
+      "Muxer",
+      {
+        "audio": {
+          "codec": "aac",
+          "numberOfChannels": 1,
+          "sampleRate": 48000,
+        },
+        "fastStart": "in-memory",
+        "firstTimestampBehavior": "cross-track-offset",
+        "target": "object",
+        "video": {
+          "codec": "avc",
+          "height": 1080,
+          "width": 1920,
+        },
+      },
+    ],
+    [
+      "audio.novo",
+    ],
+    [
+      "audio.configure",
+      {
+        "bitrate": 128000,
+        "codec": "mp4a.40.2",
+        "numberOfChannels": 1,
+        "sampleRate": 48000,
+      },
+    ],
+    [
+      "AudioData",
+      {
+        "data": [
+          48000,
+          [
+            0,
+            1,
+            2,
+          ],
+          [
+            998,
+            999,
+          ],
+        ],
+        "format": "f32-planar",
+        "numberOfChannels": 1,
+        "numberOfFrames": 48000,
+        "sampleRate": 48000,
+        "timestamp": 0,
+      },
+    ],
+    [
+      "audio.encode",
+      {
+        "data": [
+          48000,
+          [
+            0,
+            1,
+            2,
+          ],
+          [
+            998,
+            999,
+          ],
+        ],
+        "format": "f32-planar",
+        "numberOfChannels": 1,
+        "numberOfFrames": 48000,
+        "sampleRate": 48000,
+        "timestamp": 0,
+      },
+      undefined,
+    ],
+    [
+      "AudioData.close",
+    ],
+    [
+      "AudioData",
+      {
+        "data": [
+          24000,
+          [
+            0,
+            1,
+            2,
+          ],
+          [
+            998,
+            999,
+          ],
+        ],
+        "format": "f32-planar",
+        "numberOfChannels": 1,
+        "numberOfFrames": 24000,
+        "sampleRate": 48000,
+        "timestamp": 1000000,
+      },
+    ],
+    [
+      "audio.encode",
+      {
+        "data": [
+          24000,
+          [
+            0,
+            1,
+            2,
+          ],
+          [
+            998,
+            999,
+          ],
+        ],
+        "format": "f32-planar",
+        "numberOfChannels": 1,
+        "numberOfFrames": 24000,
+        "sampleRate": 48000,
+        "timestamp": 1000000,
+      },
+      undefined,
+    ],
+    [
+      "AudioData.close",
+    ],
+    [
+      "audio.flush",
+      2,
+    ],
+    [
+      "mux.audio",
+      "audio#0",
+      undefined,
+    ],
+    [
+      "mux.audio",
+      "audio#0",
+      undefined,
+    ],
+    [
+      "mux.audio",
+      "audio#1",
+      undefined,
+    ],
+    [
+      "audio.flush.fim",
+    ],
+    [
+      "audio.close",
+    ],
+    [
+      "video.novo",
+    ],
+    [
+      "video.configure",
+      {
+        "avc": {
+          "format": "avc",
+        },
+        "bitrate": 2500000,
+        "codec": "avc1.4d0028",
+        "framerate": 30,
+        "height": 1080,
+        "latencyMode": "quality",
+        "width": 1920,
+      },
+    ],
+    [
+      "criarTela",
+      1920,
+      1080,
+      true,
+    ],
+    [
+      "criarDesenhista",
+      "canvas",
+      true,
+    ],
+    [
+      "tocar",
+      true,
+    ],
+    [
+      "desenhar",
+      "el",
+      0,
+    ],
+    [
+      "VideoFrame",
+      "canvas",
+      {
+        "timestamp": 0,
+      },
+    ],
+    [
+      "video.encode",
+      [
+        "canvas",
+        0,
+      ],
+      {
+        "keyFrame": true,
+      },
+    ],
+    [
+      "VideoFrame.close",
+    ],
+    [
+      "progresso",
+      0,
+    ],
+    [
+      "quadro.devolveu",
+      "undefined",
+    ],
+    [
+      "desenhar",
+      "el",
+      0.25,
+    ],
+    [
+      "VideoFrame",
+      "canvas",
+      {
+        "timestamp": 250000,
+      },
+    ],
+    [
+      "video.encode",
+      [
+        "canvas",
+        250000,
+      ],
+      {
+        "keyFrame": false,
+      },
+    ],
+    [
+      "VideoFrame.close",
+    ],
+    [
+      "progresso",
+      0.25,
+    ],
+    [
+      "quadro.devolveu",
+      "undefined",
+    ],
+    [
+      "desenhar",
+      "el",
+      0.5,
+    ],
+    [
+      "VideoFrame",
+      "canvas",
+      {
+        "timestamp": 500000,
+      },
+    ],
+    [
+      "video.encode",
+      [
+        "canvas",
+        500000,
+      ],
+      {
+        "keyFrame": false,
+      },
+    ],
+    [
+      "VideoFrame.close",
+    ],
+    [
+      "progresso",
+      0.5,
+    ],
+    [
+      "quadro.devolveu",
+      "undefined",
+    ],
+    [
+      "video.close",
+    ],
+    [
+      "video.soltar",
+    ],
+  ],
+}
+`;
+
+exports[`caracterização do motor WebCodecs > cancelado no áudio 1`] = `
+{
+  "fim": [
+    "jogou",
+    "AbortError: exportação cancelada",
+  ],
+  "log": [
+    [
+      "abrirVideo",
+      250000,
+      true,
+      true,
+    ],
+    [
+      "video.suporta?",
+      {
+        "avc": {
+          "format": "avc",
+        },
+        "bitrate": 2500000,
+        "codec": "avc1.4d0028",
+        "framerate": 30,
+        "height": 1080,
+        "latencyMode": "quality",
+        "width": 1920,
+      },
+    ],
+    [
+      "OfflineAudioContext",
+      1,
+      1,
+      48000,
+    ],
+    [
+      "decodeAudioData",
+      250000,
+    ],
+    [
+      "audio.suporta?",
+      {
+        "bitrate": 128000,
+        "codec": "mp4a.40.2",
+        "numberOfChannels": 1,
+        "sampleRate": 48000,
+      },
+    ],
+    [
+      "Muxer",
+      {
+        "audio": {
+          "codec": "aac",
+          "numberOfChannels": 1,
+          "sampleRate": 48000,
+        },
+        "fastStart": "in-memory",
+        "firstTimestampBehavior": "cross-track-offset",
+        "target": "object",
+        "video": {
+          "codec": "avc",
+          "height": 1080,
+          "width": 1920,
+        },
+      },
+    ],
+    [
+      "audio.novo",
+    ],
+    [
+      "audio.configure",
+      {
+        "bitrate": 128000,
+        "codec": "mp4a.40.2",
+        "numberOfChannels": 1,
+        "sampleRate": 48000,
+      },
+    ],
+    [
+      "AudioData",
+      {
+        "data": [
+          48000,
+          [
+            0,
+            1,
+            2,
+          ],
+          [
+            998,
+            999,
+          ],
+        ],
+        "format": "f32-planar",
+        "numberOfChannels": 1,
+        "numberOfFrames": 48000,
+        "sampleRate": 48000,
+        "timestamp": 0,
+      },
+    ],
+    [
+      "audio.encode",
+      {
+        "data": [
+          48000,
+          [
+            0,
+            1,
+            2,
+          ],
+          [
+            998,
+            999,
+          ],
+        ],
+        "format": "f32-planar",
+        "numberOfChannels": 1,
+        "numberOfFrames": 48000,
+        "sampleRate": 48000,
+        "timestamp": 0,
+      },
+      undefined,
+    ],
+    [
+      "AudioData.close",
+    ],
+    [
+      "audio.close",
+    ],
+    [
+      "video.soltar",
+    ],
+  ],
+}
+`;
+
+exports[`caracterização do motor WebCodecs > codificador sem configuração do vídeo 1`] = `
+{
+  "fim": [
+    "jogou",
+    "MotorIndisponivel: o codificador H.264 do aparelho não entregou a configuração do vídeo (5 quadros)",
+  ],
+  "log": [
+    [
+      "abrirVideo",
+      250000,
+      true,
+      true,
+    ],
+    [
+      "video.suporta?",
+      {
+        "avc": {
+          "format": "avc",
+        },
+        "bitrate": 2500000,
+        "codec": "avc1.4d0028",
+        "framerate": 30,
+        "height": 1080,
+        "latencyMode": "quality",
+        "width": 1920,
+      },
+    ],
+    [
+      "OfflineAudioContext",
+      1,
+      1,
+      48000,
+    ],
+    [
+      "decodeAudioData",
+      250000,
+    ],
+    [
+      "audio.suporta?",
+      {
+        "bitrate": 128000,
+        "codec": "mp4a.40.2",
+        "numberOfChannels": 1,
+        "sampleRate": 48000,
+      },
+    ],
+    [
+      "Muxer",
+      {
+        "audio": {
+          "codec": "aac",
+          "numberOfChannels": 1,
+          "sampleRate": 48000,
+        },
+        "fastStart": "in-memory",
+        "firstTimestampBehavior": "cross-track-offset",
+        "target": "object",
+        "video": {
+          "codec": "avc",
+          "height": 1080,
+          "width": 1920,
+        },
+      },
+    ],
+    [
+      "audio.novo",
+    ],
+    [
+      "audio.configure",
+      {
+        "bitrate": 128000,
+        "codec": "mp4a.40.2",
+        "numberOfChannels": 1,
+        "sampleRate": 48000,
+      },
+    ],
+    [
+      "AudioData",
+      {
+        "data": [
+          48000,
+          [
+            0,
+            1,
+            2,
+          ],
+          [
+            998,
+            999,
+          ],
+        ],
+        "format": "f32-planar",
+        "numberOfChannels": 1,
+        "numberOfFrames": 48000,
+        "sampleRate": 48000,
+        "timestamp": 0,
+      },
+    ],
+    [
+      "audio.encode",
+      {
+        "data": [
+          48000,
+          [
+            0,
+            1,
+            2,
+          ],
+          [
+            998,
+            999,
+          ],
+        ],
+        "format": "f32-planar",
+        "numberOfChannels": 1,
+        "numberOfFrames": 48000,
+        "sampleRate": 48000,
+        "timestamp": 0,
+      },
+      undefined,
+    ],
+    [
+      "AudioData.close",
+    ],
+    [
+      "AudioData",
+      {
+        "data": [
+          24000,
+          [
+            0,
+            1,
+            2,
+          ],
+          [
+            998,
+            999,
+          ],
+        ],
+        "format": "f32-planar",
+        "numberOfChannels": 1,
+        "numberOfFrames": 24000,
+        "sampleRate": 48000,
+        "timestamp": 1000000,
+      },
+    ],
+    [
+      "audio.encode",
+      {
+        "data": [
+          24000,
+          [
+            0,
+            1,
+            2,
+          ],
+          [
+            998,
+            999,
+          ],
+        ],
+        "format": "f32-planar",
+        "numberOfChannels": 1,
+        "numberOfFrames": 24000,
+        "sampleRate": 48000,
+        "timestamp": 1000000,
+      },
+      undefined,
+    ],
+    [
+      "AudioData.close",
+    ],
+    [
+      "audio.flush",
+      2,
+    ],
+    [
+      "mux.audio",
+      "audio#0",
+      undefined,
+    ],
+    [
+      "mux.audio",
+      "audio#1",
+      undefined,
+    ],
+    [
+      "audio.flush.fim",
+    ],
+    [
+      "audio.close",
+    ],
+    [
+      "video.novo",
+    ],
+    [
+      "video.configure",
+      {
+        "avc": {
+          "format": "avc",
+        },
+        "bitrate": 2500000,
+        "codec": "avc1.4d0028",
+        "framerate": 30,
+        "height": 1080,
+        "latencyMode": "quality",
+        "width": 1920,
+      },
+    ],
+    [
+      "criarTela",
+      1920,
+      1080,
+      true,
+    ],
+    [
+      "criarDesenhista",
+      "canvas",
+      true,
+    ],
+    [
+      "tocar",
+      true,
+    ],
+    [
+      "desenhar",
+      "el",
+      0,
+    ],
+    [
+      "VideoFrame",
+      "canvas",
+      {
+        "timestamp": 0,
+      },
+    ],
+    [
+      "video.encode",
+      [
+        "canvas",
+        0,
+      ],
+      {
+        "keyFrame": true,
+      },
+    ],
+    [
+      "VideoFrame.close",
+    ],
+    [
+      "progresso",
+      0,
+    ],
+    [
+      "quadro.devolveu",
+      "undefined",
+    ],
+    [
+      "desenhar",
+      "el",
+      0.25,
+    ],
+    [
+      "VideoFrame",
+      "canvas",
+      {
+        "timestamp": 250000,
+      },
+    ],
+    [
+      "video.encode",
+      [
+        "canvas",
+        250000,
+      ],
+      {
+        "keyFrame": false,
+      },
+    ],
+    [
+      "VideoFrame.close",
+    ],
+    [
+      "progresso",
+      0.25,
+    ],
+    [
+      "quadro.devolveu",
+      "undefined",
+    ],
+    [
+      "desenhar",
+      "el",
+      0.5,
+    ],
+    [
+      "VideoFrame",
+      "canvas",
+      {
+        "timestamp": 500000,
+      },
+    ],
+    [
+      "video.encode",
+      [
+        "canvas",
+        500000,
+      ],
+      {
+        "keyFrame": false,
+      },
+    ],
+    [
+      "VideoFrame.close",
+    ],
+    [
+      "progresso",
+      0.5,
+    ],
+    [
+      "quadro.devolveu",
+      "undefined",
+    ],
+    [
+      "desenhar",
+      "el",
+      0.75,
+    ],
+    [
+      "VideoFrame",
+      "canvas",
+      {
+        "timestamp": 750000,
+      },
+    ],
+    [
+      "video.encode",
+      [
+        "canvas",
+        750000,
+      ],
+      {
+        "keyFrame": false,
+      },
+    ],
+    [
+      "VideoFrame.close",
+    ],
+    [
+      "progresso",
+      0.75,
+    ],
+    [
+      "quadro.devolveu",
+      "undefined",
+    ],
+    [
+      "desenhar",
+      "el",
+      1,
+    ],
+    [
+      "VideoFrame",
+      "canvas",
+      {
+        "timestamp": 1000000,
+      },
+    ],
+    [
+      "video.encode",
+      [
+        "canvas",
+        1000000,
+      ],
+      {
+        "keyFrame": false,
+      },
+    ],
+    [
+      "VideoFrame.close",
+    ],
+    [
+      "progresso",
+      1,
+    ],
+    [
+      "quadro.devolveu",
+      "promessa",
+    ],
+    [
+      "mux.video",
+      "video#0",
+      undefined,
+    ],
+    [
+      "mux.video",
+      "video#1",
+      undefined,
+    ],
+    [
+      "mux.video",
+      "video#2",
+      undefined,
+    ],
+    [
+      "mux.video",
+      "video#3",
+      undefined,
+    ],
+    [
+      "mux.video",
+      "video#4",
+      undefined,
+    ],
+    [
+      "video.flush",
+      0,
+    ],
+    [
+      "video.flush.fim",
+    ],
+    [
+      "video.close",
+    ],
+    [
+      "video.soltar",
+    ],
+  ],
+}
+`;
+
+exports[`caracterização do motor WebCodecs > erro do codificador de vídeo 1`] = `
+{
+  "fim": [
+    "jogou",
+    "EncodingError: video caiu",
+  ],
+  "log": [
+    [
+      "abrirVideo",
+      250000,
+      true,
+      true,
+    ],
+    [
+      "video.suporta?",
+      {
+        "avc": {
+          "format": "avc",
+        },
+        "bitrate": 2500000,
+        "codec": "avc1.4d0028",
+        "framerate": 30,
+        "height": 1080,
+        "latencyMode": "quality",
+        "width": 1920,
+      },
+    ],
+    [
+      "OfflineAudioContext",
+      1,
+      1,
+      48000,
+    ],
+    [
+      "decodeAudioData",
+      250000,
+    ],
+    [
+      "audio.suporta?",
+      {
+        "bitrate": 128000,
+        "codec": "mp4a.40.2",
+        "numberOfChannels": 1,
+        "sampleRate": 48000,
+      },
+    ],
+    [
+      "Muxer",
+      {
+        "audio": {
+          "codec": "aac",
+          "numberOfChannels": 1,
+          "sampleRate": 48000,
+        },
+        "fastStart": "in-memory",
+        "firstTimestampBehavior": "cross-track-offset",
+        "target": "object",
+        "video": {
+          "codec": "avc",
+          "height": 1080,
+          "width": 1920,
+        },
+      },
+    ],
+    [
+      "audio.novo",
+    ],
+    [
+      "audio.configure",
+      {
+        "bitrate": 128000,
+        "codec": "mp4a.40.2",
+        "numberOfChannels": 1,
+        "sampleRate": 48000,
+      },
+    ],
+    [
+      "AudioData",
+      {
+        "data": [
+          48000,
+          [
+            0,
+            1,
+            2,
+          ],
+          [
+            998,
+            999,
+          ],
+        ],
+        "format": "f32-planar",
+        "numberOfChannels": 1,
+        "numberOfFrames": 48000,
+        "sampleRate": 48000,
+        "timestamp": 0,
+      },
+    ],
+    [
+      "audio.encode",
+      {
+        "data": [
+          48000,
+          [
+            0,
+            1,
+            2,
+          ],
+          [
+            998,
+            999,
+          ],
+        ],
+        "format": "f32-planar",
+        "numberOfChannels": 1,
+        "numberOfFrames": 48000,
+        "sampleRate": 48000,
+        "timestamp": 0,
+      },
+      undefined,
+    ],
+    [
+      "AudioData.close",
+    ],
+    [
+      "AudioData",
+      {
+        "data": [
+          24000,
+          [
+            0,
+            1,
+            2,
+          ],
+          [
+            998,
+            999,
+          ],
+        ],
+        "format": "f32-planar",
+        "numberOfChannels": 1,
+        "numberOfFrames": 24000,
+        "sampleRate": 48000,
+        "timestamp": 1000000,
+      },
+    ],
+    [
+      "audio.encode",
+      {
+        "data": [
+          24000,
+          [
+            0,
+            1,
+            2,
+          ],
+          [
+            998,
+            999,
+          ],
+        ],
+        "format": "f32-planar",
+        "numberOfChannels": 1,
+        "numberOfFrames": 24000,
+        "sampleRate": 48000,
+        "timestamp": 1000000,
+      },
+      undefined,
+    ],
+    [
+      "AudioData.close",
+    ],
+    [
+      "audio.flush",
+      2,
+    ],
+    [
+      "mux.audio",
+      "audio#0",
+      undefined,
+    ],
+    [
+      "mux.audio",
+      "audio#1",
+      undefined,
+    ],
+    [
+      "audio.flush.fim",
+    ],
+    [
+      "audio.close",
+    ],
+    [
+      "video.novo",
+    ],
+    [
+      "video.configure",
+      {
+        "avc": {
+          "format": "avc",
+        },
+        "bitrate": 2500000,
+        "codec": "avc1.4d0028",
+        "framerate": 30,
+        "height": 1080,
+        "latencyMode": "quality",
+        "width": 1920,
+      },
+    ],
+    [
+      "criarTela",
+      1920,
+      1080,
+      true,
+    ],
+    [
+      "criarDesenhista",
+      "canvas",
+      true,
+    ],
+    [
+      "tocar",
+      true,
+    ],
+    [
+      "desenhar",
+      "el",
+      0,
+    ],
+    [
+      "VideoFrame",
+      "canvas",
+      {
+        "timestamp": 0,
+      },
+    ],
+    [
+      "video.encode",
+      [
+        "canvas",
+        0,
+      ],
+      {
+        "keyFrame": true,
+      },
+    ],
+    [
+      "VideoFrame.close",
+    ],
+    [
+      "progresso",
+      0,
+    ],
+    [
+      "quadro.devolveu",
+      "undefined",
+    ],
+    [
+      "desenhar",
+      "el",
+      0.25,
+    ],
+    [
+      "VideoFrame",
+      "canvas",
+      {
+        "timestamp": 250000,
+      },
+    ],
+    [
+      "video.encode",
+      [
+        "canvas",
+        250000,
+      ],
+      {
+        "keyFrame": false,
+      },
+    ],
+    [
+      "VideoFrame.close",
+    ],
+    [
+      "progresso",
+      0.25,
+    ],
+    [
+      "quadro.devolveu",
+      "undefined",
+    ],
+    [
+      "desenhar",
+      "el",
+      0.5,
+    ],
+    [
+      "VideoFrame",
+      "canvas",
+      {
+        "timestamp": 500000,
+      },
+    ],
+    [
+      "video.encode",
+      [
+        "canvas",
+        500000,
+      ],
+      {
+        "keyFrame": false,
+      },
+    ],
+    [
+      "VideoFrame.close",
+    ],
+    [
+      "progresso",
+      0.5,
+    ],
+    [
+      "quadro.devolveu",
+      "undefined",
+    ],
+    [
+      "desenhar",
+      "el",
+      0.75,
+    ],
+    [
+      "VideoFrame",
+      "canvas",
+      {
+        "timestamp": 750000,
+      },
+    ],
+    [
+      "video.encode",
+      [
+        "canvas",
+        750000,
+      ],
+      {
+        "keyFrame": false,
+      },
+    ],
+    [
+      "VideoFrame.close",
+    ],
+    [
+      "progresso",
+      0.75,
+    ],
+    [
+      "quadro.devolveu",
+      "undefined",
+    ],
+    [
+      "desenhar",
+      "el",
+      1,
+    ],
+    [
+      "VideoFrame",
+      "canvas",
+      {
+        "timestamp": 1000000,
+      },
+    ],
+    [
+      "video.encode",
+      [
+        "canvas",
+        1000000,
+      ],
+      {
+        "keyFrame": false,
+      },
+    ],
+    [
+      "VideoFrame.close",
+    ],
+    [
+      "progresso",
+      1,
+    ],
+    [
+      "quadro.devolveu",
+      "promessa",
+    ],
+    [
+      "mux.video",
+      "video#0",
+      {
+        "decoderConfig": {
+          "codec": "avc",
+        },
+      },
+    ],
+    [
+      "mux.video",
+      "video#2",
+      undefined,
+    ],
+    [
+      "mux.video",
+      "video#3",
+      undefined,
+    ],
+    [
+      "mux.video",
+      "video#4",
+      undefined,
+    ],
+    [
+      "video.flush",
+      0,
+    ],
+    [
+      "video.flush.fim",
+    ],
+    [
+      "video.close",
+    ],
+    [
+      "video.soltar",
+    ],
+  ],
+}
+`;
+
+exports[`caracterização do motor WebCodecs > erro do codificador de áudio 1`] = `
+{
+  "fim": [
+    "jogou",
+    "EncodingError: audio caiu",
+  ],
+  "log": [
+    [
+      "abrirVideo",
+      250000,
+      true,
+      true,
+    ],
+    [
+      "video.suporta?",
+      {
+        "avc": {
+          "format": "avc",
+        },
+        "bitrate": 2500000,
+        "codec": "avc1.4d0028",
+        "framerate": 30,
+        "height": 1080,
+        "latencyMode": "quality",
+        "width": 1920,
+      },
+    ],
+    [
+      "OfflineAudioContext",
+      1,
+      1,
+      48000,
+    ],
+    [
+      "decodeAudioData",
+      250000,
+    ],
+    [
+      "audio.suporta?",
+      {
+        "bitrate": 128000,
+        "codec": "mp4a.40.2",
+        "numberOfChannels": 1,
+        "sampleRate": 48000,
+      },
+    ],
+    [
+      "Muxer",
+      {
+        "audio": {
+          "codec": "aac",
+          "numberOfChannels": 1,
+          "sampleRate": 48000,
+        },
+        "fastStart": "in-memory",
+        "firstTimestampBehavior": "cross-track-offset",
+        "target": "object",
+        "video": {
+          "codec": "avc",
+          "height": 1080,
+          "width": 1920,
+        },
+      },
+    ],
+    [
+      "audio.novo",
+    ],
+    [
+      "audio.configure",
+      {
+        "bitrate": 128000,
+        "codec": "mp4a.40.2",
+        "numberOfChannels": 1,
+        "sampleRate": 48000,
+      },
+    ],
+    [
+      "AudioData",
+      {
+        "data": [
+          48000,
+          [
+            0,
+            1,
+            2,
+          ],
+          [
+            998,
+            999,
+          ],
+        ],
+        "format": "f32-planar",
+        "numberOfChannels": 1,
+        "numberOfFrames": 48000,
+        "sampleRate": 48000,
+        "timestamp": 0,
+      },
+    ],
+    [
+      "audio.encode",
+      {
+        "data": [
+          48000,
+          [
+            0,
+            1,
+            2,
+          ],
+          [
+            998,
+            999,
+          ],
+        ],
+        "format": "f32-planar",
+        "numberOfChannels": 1,
+        "numberOfFrames": 48000,
+        "sampleRate": 48000,
+        "timestamp": 0,
+      },
+      undefined,
+    ],
+    [
+      "AudioData.close",
+    ],
+    [
+      "AudioData",
+      {
+        "data": [
+          48000,
+          [
+            0,
+            1,
+            2,
+          ],
+          [
+            998,
+            999,
+          ],
+        ],
+        "format": "f32-planar",
+        "numberOfChannels": 1,
+        "numberOfFrames": 48000,
+        "sampleRate": 48000,
+        "timestamp": 1000000,
+      },
+    ],
+    [
+      "audio.encode",
+      {
+        "data": [
+          48000,
+          [
+            0,
+            1,
+            2,
+          ],
+          [
+            998,
+            999,
+          ],
+        ],
+        "format": "f32-planar",
+        "numberOfChannels": 1,
+        "numberOfFrames": 48000,
+        "sampleRate": 48000,
+        "timestamp": 1000000,
+      },
+      undefined,
+    ],
+    [
+      "AudioData.close",
+    ],
+    [
+      "AudioData",
+      {
+        "data": [
+          48000,
+          [
+            0,
+            1,
+            2,
+          ],
+          [
+            998,
+            999,
+          ],
+        ],
+        "format": "f32-planar",
+        "numberOfChannels": 1,
+        "numberOfFrames": 48000,
+        "sampleRate": 48000,
+        "timestamp": 2000000,
+      },
+    ],
+    [
+      "audio.encode",
+      {
+        "data": [
+          48000,
+          [
+            0,
+            1,
+            2,
+          ],
+          [
+            998,
+            999,
+          ],
+        ],
+        "format": "f32-planar",
+        "numberOfChannels": 1,
+        "numberOfFrames": 48000,
+        "sampleRate": 48000,
+        "timestamp": 2000000,
+      },
+      undefined,
+    ],
+    [
+      "AudioData.close",
+    ],
+    [
+      "AudioData",
+      {
+        "data": [
+          48000,
+          [
+            0,
+            1,
+            2,
+          ],
+          [
+            998,
+            999,
+          ],
+        ],
+        "format": "f32-planar",
+        "numberOfChannels": 1,
+        "numberOfFrames": 48000,
+        "sampleRate": 48000,
+        "timestamp": 3000000,
+      },
+    ],
+    [
+      "audio.encode",
+      {
+        "data": [
+          48000,
+          [
+            0,
+            1,
+            2,
+          ],
+          [
+            998,
+            999,
+          ],
+        ],
+        "format": "f32-planar",
+        "numberOfChannels": 1,
+        "numberOfFrames": 48000,
+        "sampleRate": 48000,
+        "timestamp": 3000000,
+      },
+      undefined,
+    ],
+    [
+      "AudioData.close",
+    ],
+    [
+      "AudioData",
+      {
+        "data": [
+          8000,
+          [
+            0,
+            1,
+            2,
+          ],
+          [
+            998,
+            999,
+          ],
+        ],
+        "format": "f32-planar",
+        "numberOfChannels": 1,
+        "numberOfFrames": 8000,
+        "sampleRate": 48000,
+        "timestamp": 4000000,
+      },
+    ],
+    [
+      "audio.encode",
+      {
+        "data": [
+          8000,
+          [
+            0,
+            1,
+            2,
+          ],
+          [
+            998,
+            999,
+          ],
+        ],
+        "format": "f32-planar",
+        "numberOfChannels": 1,
+        "numberOfFrames": 8000,
+        "sampleRate": 48000,
+        "timestamp": 4000000,
+      },
+      undefined,
+    ],
+    [
+      "AudioData.close",
+    ],
+    [
+      "mux.audio",
+      "audio#0",
+      undefined,
+    ],
+    [
+      "mux.audio",
+      "audio#2",
+      undefined,
+    ],
+    [
+      "mux.audio",
+      "audio#3",
+      undefined,
+    ],
+    [
+      "mux.audio",
+      "audio#4",
+      undefined,
+    ],
+    [
+      "audio.flush",
+      0,
+    ],
+    [
+      "audio.flush.fim",
+    ],
+    [
+      "audio.close",
+    ],
+    [
+      "video.soltar",
+    ],
+  ],
+}
+`;
+
+exports[`caracterização do motor WebCodecs > estéreo, Opus, fila cheia no áudio e no vídeo 1`] = `
+{
+  "fim": [
+    "blob",
+    "video/mp4",
+    3,
+  ],
+  "log": [
+    [
+      "abrirVideo",
+      250000,
+      true,
+      true,
+    ],
+    [
+      "video.suporta?",
+      {
+        "avc": {
+          "format": "avc",
+        },
+        "bitrate": 1000000,
+        "codec": "avc1.4d0028",
+        "framerate": 30,
+        "height": 1080,
+        "latencyMode": "quality",
+        "width": 1920,
+      },
+    ],
+    [
+      "OfflineAudioContext",
+      1,
+      1,
+      48000,
+    ],
+    [
+      "decodeAudioData",
+      250000,
+    ],
+    [
+      "audio.suporta?",
+      {
+        "bitrate": 128000,
+        "codec": "mp4a.40.2",
+        "numberOfChannels": 2,
+        "sampleRate": 48000,
+      },
+    ],
+    [
+      "audio.suporta?",
+      {
+        "bitrate": 128000,
+        "codec": "opus",
+        "numberOfChannels": 2,
+        "sampleRate": 48000,
+      },
+    ],
+    [
+      "Muxer",
+      {
+        "audio": {
+          "codec": "opus",
+          "numberOfChannels": 2,
+          "sampleRate": 48000,
+        },
+        "fastStart": "in-memory",
+        "firstTimestampBehavior": "cross-track-offset",
+        "target": "object",
+        "video": {
+          "codec": "avc",
+          "height": 1080,
+          "width": 1920,
+        },
+      },
+    ],
+    [
+      "audio.novo",
+    ],
+    [
+      "audio.configure",
+      {
+        "bitrate": 128000,
+        "codec": "opus",
+        "numberOfChannels": 2,
+        "sampleRate": 48000,
+      },
+    ],
+    [
+      "AudioData",
+      {
+        "data": [
+          96000,
+          [
+            0,
+            1,
+            2,
+          ],
+          [
+            1998,
+            1999,
+          ],
+        ],
+        "format": "f32-planar",
+        "numberOfChannels": 2,
+        "numberOfFrames": 48000,
+        "sampleRate": 48000,
+        "timestamp": 0,
+      },
+    ],
+    [
+      "audio.encode",
+      {
+        "data": [
+          96000,
+          [
+            0,
+            1,
+            2,
+          ],
+          [
+            1998,
+            1999,
+          ],
+        ],
+        "format": "f32-planar",
+        "numberOfChannels": 2,
+        "numberOfFrames": 48000,
+        "sampleRate": 48000,
+        "timestamp": 0,
+      },
+      undefined,
+    ],
+    [
+      "AudioData.close",
+    ],
+    [
+      "AudioData",
+      {
+        "data": [
+          96000,
+          [
+            0,
+            1,
+            2,
+          ],
+          [
+            1998,
+            1999,
+          ],
+        ],
+        "format": "f32-planar",
+        "numberOfChannels": 2,
+        "numberOfFrames": 48000,
+        "sampleRate": 48000,
+        "timestamp": 1000000,
+      },
+    ],
+    [
+      "audio.encode",
+      {
+        "data": [
+          96000,
+          [
+            0,
+            1,
+            2,
+          ],
+          [
+            1998,
+            1999,
+          ],
+        ],
+        "format": "f32-planar",
+        "numberOfChannels": 2,
+        "numberOfFrames": 48000,
+        "sampleRate": 48000,
+        "timestamp": 1000000,
+      },
+      undefined,
+    ],
+    [
+      "AudioData.close",
+    ],
+    [
+      "AudioData",
+      {
+        "data": [
+          96000,
+          [
+            0,
+            1,
+            2,
+          ],
+          [
+            1998,
+            1999,
+          ],
+        ],
+        "format": "f32-planar",
+        "numberOfChannels": 2,
+        "numberOfFrames": 48000,
+        "sampleRate": 48000,
+        "timestamp": 2000000,
+      },
+    ],
+    [
+      "audio.encode",
+      {
+        "data": [
+          96000,
+          [
+            0,
+            1,
+            2,
+          ],
+          [
+            1998,
+            1999,
+          ],
+        ],
+        "format": "f32-planar",
+        "numberOfChannels": 2,
+        "numberOfFrames": 48000,
+        "sampleRate": 48000,
+        "timestamp": 2000000,
+      },
+      undefined,
+    ],
+    [
+      "AudioData.close",
+    ],
+    [
+      "AudioData",
+      {
+        "data": [
+          96000,
+          [
+            0,
+            1,
+            2,
+          ],
+          [
+            1998,
+            1999,
+          ],
+        ],
+        "format": "f32-planar",
+        "numberOfChannels": 2,
+        "numberOfFrames": 48000,
+        "sampleRate": 48000,
+        "timestamp": 3000000,
+      },
+    ],
+    [
+      "audio.encode",
+      {
+        "data": [
+          96000,
+          [
+            0,
+            1,
+            2,
+          ],
+          [
+            1998,
+            1999,
+          ],
+        ],
+        "format": "f32-planar",
+        "numberOfChannels": 2,
+        "numberOfFrames": 48000,
+        "sampleRate": 48000,
+        "timestamp": 3000000,
+      },
+      undefined,
+    ],
+    [
+      "AudioData.close",
+    ],
+    [
+      "AudioData",
+      {
+        "data": [
+          96000,
+          [
+            0,
+            1,
+            2,
+          ],
+          [
+            1998,
+            1999,
+          ],
+        ],
+        "format": "f32-planar",
+        "numberOfChannels": 2,
+        "numberOfFrames": 48000,
+        "sampleRate": 48000,
+        "timestamp": 4000000,
+      },
+    ],
+    [
+      "audio.encode",
+      {
+        "data": [
+          96000,
+          [
+            0,
+            1,
+            2,
+          ],
+          [
+            1998,
+            1999,
+          ],
+        ],
+        "format": "f32-planar",
+        "numberOfChannels": 2,
+        "numberOfFrames": 48000,
+        "sampleRate": 48000,
+        "timestamp": 4000000,
+      },
+      undefined,
+    ],
+    [
+      "AudioData.close",
+    ],
+    [
+      "mux.audio",
+      "audio#0",
+      undefined,
+    ],
+    [
+      "mux.audio",
+      "audio#1",
+      undefined,
+    ],
+    [
+      "mux.audio",
+      "audio#2",
+      undefined,
+    ],
+    [
+      "mux.audio",
+      "audio#3",
+      undefined,
+    ],
+    [
+      "mux.audio",
+      "audio#4",
+      undefined,
+    ],
+    [
+      "AudioData",
+      {
+        "data": [
+          96000,
+          [
+            0,
+            1,
+            2,
+          ],
+          [
+            1998,
+            1999,
+          ],
+        ],
+        "format": "f32-planar",
+        "numberOfChannels": 2,
+        "numberOfFrames": 48000,
+        "sampleRate": 48000,
+        "timestamp": 5000000,
+      },
+    ],
+    [
+      "audio.encode",
+      {
+        "data": [
+          96000,
+          [
+            0,
+            1,
+            2,
+          ],
+          [
+            1998,
+            1999,
+          ],
+        ],
+        "format": "f32-planar",
+        "numberOfChannels": 2,
+        "numberOfFrames": 48000,
+        "sampleRate": 48000,
+        "timestamp": 5000000,
+      },
+      undefined,
+    ],
+    [
+      "AudioData.close",
+    ],
+    [
+      "AudioData",
+      {
+        "data": [
+          24000,
+          [
+            0,
+            1,
+            2,
+          ],
+          [
+            1998,
+            1999,
+          ],
+        ],
+        "format": "f32-planar",
+        "numberOfChannels": 2,
+        "numberOfFrames": 12000,
+        "sampleRate": 48000,
+        "timestamp": 6000000,
+      },
+    ],
+    [
+      "audio.encode",
+      {
+        "data": [
+          24000,
+          [
+            0,
+            1,
+            2,
+          ],
+          [
+            1998,
+            1999,
+          ],
+        ],
+        "format": "f32-planar",
+        "numberOfChannels": 2,
+        "numberOfFrames": 12000,
+        "sampleRate": 48000,
+        "timestamp": 6000000,
+      },
+      undefined,
+    ],
+    [
+      "AudioData.close",
+    ],
+    [
+      "audio.flush",
+      2,
+    ],
+    [
+      "mux.audio",
+      "audio#5",
+      undefined,
+    ],
+    [
+      "mux.audio",
+      "audio#6",
+      undefined,
+    ],
+    [
+      "audio.flush.fim",
+    ],
+    [
+      "audio.close",
+    ],
+    [
+      "video.novo",
+    ],
+    [
+      "video.configure",
+      {
+        "avc": {
+          "format": "avc",
+        },
+        "bitrate": 1000000,
+        "codec": "avc1.4d0028",
+        "framerate": 30,
+        "height": 1080,
+        "latencyMode": "quality",
+        "width": 1920,
+      },
+    ],
+    [
+      "criarTela",
+      1920,
+      1080,
+      true,
+    ],
+    [
+      "criarDesenhista",
+      "canvas",
+      true,
+    ],
+    [
+      "tocar",
+      true,
+    ],
+    [
+      "desenhar",
+      "el",
+      0,
+    ],
+    [
+      "VideoFrame",
+      "canvas",
+      {
+        "timestamp": 0,
+      },
+    ],
+    [
+      "video.encode",
+      [
+        "canvas",
+        0,
+      ],
+      {
+        "keyFrame": true,
+      },
+    ],
+    [
+      "VideoFrame.close",
+    ],
+    [
+      "progresso",
+      0,
+    ],
+    [
+      "quadro.devolveu",
+      "undefined",
+    ],
+    [
+      "desenhar",
+      "el",
+      0.3,
+    ],
+    [
+      "VideoFrame",
+      "canvas",
+      {
+        "timestamp": 300000,
+      },
+    ],
+    [
+      "video.encode",
+      [
+        "canvas",
+        300000,
+      ],
+      {
+        "keyFrame": false,
+      },
+    ],
+    [
+      "VideoFrame.close",
+    ],
+    [
+      "progresso",
+      0.09999999999999999,
+    ],
+    [
+      "quadro.devolveu",
+      "undefined",
+    ],
+    [
+      "desenhar",
+      "el",
+      0.6,
+    ],
+    [
+      "VideoFrame",
+      "canvas",
+      {
+        "timestamp": 600000,
+      },
+    ],
+    [
+      "video.encode",
+      [
+        "canvas",
+        600000,
+      ],
+      {
+        "keyFrame": false,
+      },
+    ],
+    [
+      "VideoFrame.close",
+    ],
+    [
+      "progresso",
+      0.19999999999999998,
+    ],
+    [
+      "quadro.devolveu",
+      "undefined",
+    ],
+    [
+      "desenhar",
+      "el",
+      0.8999999999999999,
+    ],
+    [
+      "VideoFrame",
+      "canvas",
+      {
+        "timestamp": 900000,
+      },
+    ],
+    [
+      "video.encode",
+      [
+        "canvas",
+        900000,
+      ],
+      {
+        "keyFrame": false,
+      },
+    ],
+    [
+      "VideoFrame.close",
+    ],
+    [
+      "progresso",
+      0.3,
+    ],
+    [
+      "quadro.devolveu",
+      "undefined",
+    ],
+    [
+      "desenhar",
+      "el",
+      1.2,
+    ],
+    [
+      "VideoFrame",
+      "canvas",
+      {
+        "timestamp": 1200000,
+      },
+    ],
+    [
+      "video.encode",
+      [
+        "canvas",
+        1200000,
+      ],
+      {
+        "keyFrame": false,
+      },
+    ],
+    [
+      "VideoFrame.close",
+    ],
+    [
+      "progresso",
+      0.39999999999999997,
+    ],
+    [
+      "quadro.devolveu",
+      "promessa",
+    ],
+    [
+      "mux.video",
+      "video#0",
+      {
+        "decoderConfig": {
+          "codec": "avc",
+        },
+      },
+    ],
+    [
+      "mux.video",
+      "video#1",
+      undefined,
+    ],
+    [
+      "mux.video",
+      "video#2",
+      undefined,
+    ],
+    [
+      "mux.video",
+      "video#3",
+      undefined,
+    ],
+    [
+      "mux.video",
+      "video#4",
+      undefined,
+    ],
+    [
+      "video.flush",
+      0,
+    ],
+    [
+      "video.flush.fim",
+    ],
+    [
+      "desenhar",
+      "el",
+      1.5,
+    ],
+    [
+      "VideoFrame",
+      "canvas",
+      {
+        "timestamp": 1500000,
+      },
+    ],
+    [
+      "video.encode",
+      [
+        "canvas",
+        1500000,
+      ],
+      {
+        "keyFrame": false,
+      },
+    ],
+    [
+      "VideoFrame.close",
+    ],
+    [
+      "progresso",
+      0.5,
+    ],
+    [
+      "quadro.devolveu",
+      "undefined",
+    ],
+    [
+      "desenhar",
+      "el",
+      1.7999999999999998,
+    ],
+    [
+      "VideoFrame",
+      "canvas",
+      {
+        "timestamp": 1800000,
+      },
+    ],
+    [
+      "video.encode",
+      [
+        "canvas",
+        1800000,
+      ],
+      {
+        "keyFrame": false,
+      },
+    ],
+    [
+      "VideoFrame.close",
+    ],
+    [
+      "progresso",
+      0.6,
+    ],
+    [
+      "quadro.devolveu",
+      "undefined",
+    ],
+    [
+      "desenhar",
+      "el",
+      2.1,
+    ],
+    [
+      "VideoFrame",
+      "canvas",
+      {
+        "timestamp": 2100000,
+      },
+    ],
+    [
+      "video.encode",
+      [
+        "canvas",
+        2100000,
+      ],
+      {
+        "keyFrame": true,
+      },
+    ],
+    [
+      "VideoFrame.close",
+    ],
+    [
+      "progresso",
+      0.7000000000000001,
+    ],
+    [
+      "quadro.devolveu",
+      "undefined",
+    ],
+    [
+      "desenhar",
+      "el",
+      2.4,
+    ],
+    [
+      "VideoFrame",
+      "canvas",
+      {
+        "timestamp": 2400000,
+      },
+    ],
+    [
+      "video.encode",
+      [
+        "canvas",
+        2400000,
+      ],
+      {
+        "keyFrame": false,
+      },
+    ],
+    [
+      "VideoFrame.close",
+    ],
+    [
+      "progresso",
+      0.7999999999999999,
+    ],
+    [
+      "quadro.devolveu",
+      "undefined",
+    ],
+    [
+      "desenhar",
+      "el",
+      2.6999999999999997,
+    ],
+    [
+      "VideoFrame",
+      "canvas",
+      {
+        "timestamp": 2700000,
+      },
+    ],
+    [
+      "video.encode",
+      [
+        "canvas",
+        2700000,
+      ],
+      {
+        "keyFrame": false,
+      },
+    ],
+    [
+      "VideoFrame.close",
+    ],
+    [
+      "progresso",
+      0.8999999999999999,
+    ],
+    [
+      "quadro.devolveu",
+      "promessa",
+    ],
+    [
+      "mux.video",
+      "video#5",
+      undefined,
+    ],
+    [
+      "mux.video",
+      "video#6",
+      undefined,
+    ],
+    [
+      "mux.video",
+      "video#7",
+      undefined,
+    ],
+    [
+      "mux.video",
+      "video#8",
+      undefined,
+    ],
+    [
+      "mux.video",
+      "video#9",
+      undefined,
+    ],
+    [
+      "desenhar",
+      "el",
+      3,
+    ],
+    [
+      "VideoFrame",
+      "canvas",
+      {
+        "timestamp": 3000000,
+      },
+    ],
+    [
+      "video.encode",
+      [
+        "canvas",
+        3000000,
+      ],
+      {
+        "keyFrame": false,
+      },
+    ],
+    [
+      "VideoFrame.close",
+    ],
+    [
+      "progresso",
+      1,
+    ],
+    [
+      "quadro.devolveu",
+      "undefined",
+    ],
+    [
+      "desenhar",
+      "el",
+      3.3,
+    ],
+    [
+      "VideoFrame",
+      "canvas",
+      {
+        "timestamp": 3300000,
+      },
+    ],
+    [
+      "video.encode",
+      [
+        "canvas",
+        3300000,
+      ],
+      {
+        "keyFrame": false,
+      },
+    ],
+    [
+      "VideoFrame.close",
+    ],
+    [
+      "progresso",
+      1,
+    ],
+    [
+      "quadro.devolveu",
+      "undefined",
+    ],
+    [
+      "tocar.fim",
+    ],
+    [
+      "video.flush",
+      2,
+    ],
+    [
+      "mux.video",
+      "video#10",
+      undefined,
+    ],
+    [
+      "mux.video",
+      "video#11",
+      undefined,
+    ],
+    [
+      "video.flush.fim",
+    ],
+    [
+      "video.close",
+    ],
+    [
+      "mux.finalize",
+    ],
+    [
+      "progresso",
+      1,
+    ],
+    [
+      "video.soltar",
+    ],
+  ],
+}
+`;
+
+exports[`caracterização do motor WebCodecs > menos quadros que a sonda, sem duração, 4K reduzido 1`] = `
+{
+  "fim": [
+    "blob",
+    "video/mp4",
+    3,
+  ],
+  "log": [
+    [
+      "abrirVideo",
+      250000,
+      true,
+      true,
+    ],
+    [
+      "video.suporta?",
+      {
+        "avc": {
+          "format": "avc",
+        },
+        "bitrate": 2000000,
+        "codec": "avc1.4d0028",
+        "framerate": 30,
+        "height": 1080,
+        "latencyMode": "quality",
+        "width": 1920,
+      },
+    ],
+    [
+      "video.suporta?",
+      {
+        "avc": {
+          "format": "avc",
+        },
+        "bitrate": 2000000,
+        "codec": "avc1.640028",
+        "framerate": 30,
+        "height": 1080,
+        "latencyMode": "quality",
+        "width": 1920,
+      },
+    ],
+    [
+      "video.suporta?",
+      {
+        "avc": {
+          "format": "avc",
+        },
+        "bitrate": 2000000,
+        "codec": "avc1.42e028",
+        "framerate": 30,
+        "height": 1080,
+        "latencyMode": "quality",
+        "width": 1920,
+      },
+    ],
+    [
+      "OfflineAudioContext",
+      1,
+      1,
+      48000,
+    ],
+    [
+      "decodeAudioData",
+      250000,
+    ],
+    [
+      "audio.suporta?",
+      {
+        "bitrate": 128000,
+        "codec": "mp4a.40.2",
+        "numberOfChannels": 1,
+        "sampleRate": 48000,
+      },
+    ],
+    [
+      "Muxer",
+      {
+        "audio": {
+          "codec": "aac",
+          "numberOfChannels": 1,
+          "sampleRate": 48000,
+        },
+        "fastStart": "in-memory",
+        "firstTimestampBehavior": "cross-track-offset",
+        "target": "object",
+        "video": {
+          "codec": "avc",
+          "height": 1080,
+          "width": 1920,
+        },
+      },
+    ],
+    [
+      "audio.novo",
+    ],
+    [
+      "audio.configure",
+      {
+        "bitrate": 128000,
+        "codec": "mp4a.40.2",
+        "numberOfChannels": 1,
+        "sampleRate": 48000,
+      },
+    ],
+    [
+      "AudioData",
+      {
+        "data": [
+          48000,
+          [
+            0,
+            1,
+            2,
+          ],
+          [
+            998,
+            999,
+          ],
+        ],
+        "format": "f32-planar",
+        "numberOfChannels": 1,
+        "numberOfFrames": 48000,
+        "sampleRate": 48000,
+        "timestamp": 0,
+      },
+    ],
+    [
+      "audio.encode",
+      {
+        "data": [
+          48000,
+          [
+            0,
+            1,
+            2,
+          ],
+          [
+            998,
+            999,
+          ],
+        ],
+        "format": "f32-planar",
+        "numberOfChannels": 1,
+        "numberOfFrames": 48000,
+        "sampleRate": 48000,
+        "timestamp": 0,
+      },
+      undefined,
+    ],
+    [
+      "AudioData.close",
+    ],
+    [
+      "AudioData",
+      {
+        "data": [
+          24000,
+          [
+            0,
+            1,
+            2,
+          ],
+          [
+            998,
+            999,
+          ],
+        ],
+        "format": "f32-planar",
+        "numberOfChannels": 1,
+        "numberOfFrames": 24000,
+        "sampleRate": 48000,
+        "timestamp": 1000000,
+      },
+    ],
+    [
+      "audio.encode",
+      {
+        "data": [
+          24000,
+          [
+            0,
+            1,
+            2,
+          ],
+          [
+            998,
+            999,
+          ],
+        ],
+        "format": "f32-planar",
+        "numberOfChannels": 1,
+        "numberOfFrames": 24000,
+        "sampleRate": 48000,
+        "timestamp": 1000000,
+      },
+      undefined,
+    ],
+    [
+      "AudioData.close",
+    ],
+    [
+      "audio.flush",
+      2,
+    ],
+    [
+      "mux.audio",
+      "audio#0",
+      undefined,
+    ],
+    [
+      "mux.audio",
+      "audio#1",
+      undefined,
+    ],
+    [
+      "audio.flush.fim",
+    ],
+    [
+      "audio.close",
+    ],
+    [
+      "video.novo",
+    ],
+    [
+      "video.configure",
+      {
+        "avc": {
+          "format": "avc",
+        },
+        "bitrate": 2000000,
+        "codec": "avc1.42e028",
+        "framerate": 30,
+        "height": 1080,
+        "latencyMode": "quality",
+        "width": 1920,
+      },
+    ],
+    [
+      "criarTela",
+      1920,
+      1080,
+      true,
+    ],
+    [
+      "criarDesenhista",
+      "canvas",
+      true,
+    ],
+    [
+      "tocar",
+      true,
+    ],
+    [
+      "desenhar",
+      "el",
+      0,
+    ],
+    [
+      "VideoFrame",
+      "canvas",
+      {
+        "timestamp": 0,
+      },
+    ],
+    [
+      "video.encode",
+      [
+        "canvas",
+        0,
+      ],
+      {
+        "keyFrame": true,
+      },
+    ],
+    [
+      "VideoFrame.close",
+    ],
+    [
+      "progresso",
+      null,
+    ],
+    [
+      "quadro.devolveu",
+      "undefined",
+    ],
+    [
+      "desenhar",
+      "el",
+      2.5,
+    ],
+    [
+      "VideoFrame",
+      "canvas",
+      {
+        "timestamp": 2500000,
+      },
+    ],
+    [
+      "video.encode",
+      [
+        "canvas",
+        2500000,
+      ],
+      {
+        "keyFrame": true,
+      },
+    ],
+    [
+      "VideoFrame.close",
+    ],
+    [
+      "progresso",
+      null,
+    ],
+    [
+      "quadro.devolveu",
+      "undefined",
+    ],
+    [
+      "tocar.fim",
+    ],
+    [
+      "video.flush",
+      2,
+    ],
+    [
+      "mux.video",
+      "video#0",
+      {
+        "decoderConfig": {
+          "codec": "avc",
+        },
+      },
+    ],
+    [
+      "mux.video",
+      "video#1",
+      undefined,
+    ],
+    [
+      "video.flush.fim",
+    ],
+    [
+      "video.close",
+    ],
+    [
+      "mux.finalize",
+    ],
+    [
+      "progresso",
+      1,
+    ],
+    [
+      "video.soltar",
+    ],
+  ],
+}
+`;
+
+exports[`caracterização do motor WebCodecs > sem codificador de áudio 1`] = `
+{
+  "fim": [
+    "jogou",
+    "MotorIndisponivel: sem codificador de áudio para MP4",
+  ],
+  "log": [
+    [
+      "abrirVideo",
+      250000,
+      true,
+      true,
+    ],
+    [
+      "video.suporta?",
+      {
+        "avc": {
+          "format": "avc",
+        },
+        "bitrate": 2500000,
+        "codec": "avc1.4d0028",
+        "framerate": 30,
+        "height": 1080,
+        "latencyMode": "quality",
+        "width": 1920,
+      },
+    ],
+    [
+      "OfflineAudioContext",
+      1,
+      1,
+      48000,
+    ],
+    [
+      "decodeAudioData",
+      250000,
+    ],
+    [
+      "audio.suporta?",
+      {
+        "bitrate": 128000,
+        "codec": "mp4a.40.2",
+        "numberOfChannels": 1,
+        "sampleRate": 48000,
+      },
+    ],
+    [
+      "audio.suporta?",
+      {
+        "bitrate": 128000,
+        "codec": "opus",
+        "numberOfChannels": 1,
+        "sampleRate": 48000,
+      },
+    ],
+    [
+      "video.soltar",
+    ],
+  ],
+}
+`;
+
+exports[`caracterização do motor WebCodecs > som não decodifica 1`] = `
+{
+  "fim": [
+    "jogou",
+    "MotorIndisponivel: o som do vídeo não decodificou",
+  ],
+  "log": [
+    [
+      "abrirVideo",
+      250000,
+      true,
+      true,
+    ],
+    [
+      "video.suporta?",
+      {
+        "avc": {
+          "format": "avc",
+        },
+        "bitrate": 2500000,
+        "codec": "avc1.4d0028",
+        "framerate": 30,
+        "height": 1080,
+        "latencyMode": "quality",
+        "width": 1920,
+      },
+    ],
+    [
+      "OfflineAudioContext",
+      1,
+      1,
+      48000,
+    ],
+    [
+      "decodeAudioData",
+      250000,
+    ],
+    [
+      "video.soltar",
+    ],
+  ],
+}
+`;
+
+exports[`caracterização do motor WebCodecs > vídeo curto, AAC mono, sonda no 5º quadro 1`] = `
+{
+  "fim": [
+    "blob",
+    "video/mp4",
+    3,
+  ],
+  "log": [
+    [
+      "abrirVideo",
+      250000,
+      true,
+      true,
+    ],
+    [
+      "video.suporta?",
+      {
+        "avc": {
+          "format": "avc",
+        },
+        "bitrate": 2500000,
+        "codec": "avc1.4d0028",
+        "framerate": 30,
+        "height": 1080,
+        "latencyMode": "quality",
+        "width": 1920,
+      },
+    ],
+    [
+      "OfflineAudioContext",
+      1,
+      1,
+      48000,
+    ],
+    [
+      "decodeAudioData",
+      250000,
+    ],
+    [
+      "audio.suporta?",
+      {
+        "bitrate": 128000,
+        "codec": "mp4a.40.2",
+        "numberOfChannels": 1,
+        "sampleRate": 48000,
+      },
+    ],
+    [
+      "Muxer",
+      {
+        "audio": {
+          "codec": "aac",
+          "numberOfChannels": 1,
+          "sampleRate": 48000,
+        },
+        "fastStart": "in-memory",
+        "firstTimestampBehavior": "cross-track-offset",
+        "target": "object",
+        "video": {
+          "codec": "avc",
+          "height": 1080,
+          "width": 1920,
+        },
+      },
+    ],
+    [
+      "audio.novo",
+    ],
+    [
+      "audio.configure",
+      {
+        "bitrate": 128000,
+        "codec": "mp4a.40.2",
+        "numberOfChannels": 1,
+        "sampleRate": 48000,
+      },
+    ],
+    [
+      "AudioData",
+      {
+        "data": [
+          48000,
+          [
+            0,
+            1,
+            2,
+          ],
+          [
+            998,
+            999,
+          ],
+        ],
+        "format": "f32-planar",
+        "numberOfChannels": 1,
+        "numberOfFrames": 48000,
+        "sampleRate": 48000,
+        "timestamp": 0,
+      },
+    ],
+    [
+      "audio.encode",
+      {
+        "data": [
+          48000,
+          [
+            0,
+            1,
+            2,
+          ],
+          [
+            998,
+            999,
+          ],
+        ],
+        "format": "f32-planar",
+        "numberOfChannels": 1,
+        "numberOfFrames": 48000,
+        "sampleRate": 48000,
+        "timestamp": 0,
+      },
+      undefined,
+    ],
+    [
+      "AudioData.close",
+    ],
+    [
+      "AudioData",
+      {
+        "data": [
+          24000,
+          [
+            0,
+            1,
+            2,
+          ],
+          [
+            998,
+            999,
+          ],
+        ],
+        "format": "f32-planar",
+        "numberOfChannels": 1,
+        "numberOfFrames": 24000,
+        "sampleRate": 48000,
+        "timestamp": 1000000,
+      },
+    ],
+    [
+      "audio.encode",
+      {
+        "data": [
+          24000,
+          [
+            0,
+            1,
+            2,
+          ],
+          [
+            998,
+            999,
+          ],
+        ],
+        "format": "f32-planar",
+        "numberOfChannels": 1,
+        "numberOfFrames": 24000,
+        "sampleRate": 48000,
+        "timestamp": 1000000,
+      },
+      undefined,
+    ],
+    [
+      "AudioData.close",
+    ],
+    [
+      "audio.flush",
+      2,
+    ],
+    [
+      "mux.audio",
+      "audio#0",
+      undefined,
+    ],
+    [
+      "mux.audio",
+      "audio#1",
+      undefined,
+    ],
+    [
+      "audio.flush.fim",
+    ],
+    [
+      "audio.close",
+    ],
+    [
+      "video.novo",
+    ],
+    [
+      "video.configure",
+      {
+        "avc": {
+          "format": "avc",
+        },
+        "bitrate": 2500000,
+        "codec": "avc1.4d0028",
+        "framerate": 30,
+        "height": 1080,
+        "latencyMode": "quality",
+        "width": 1920,
+      },
+    ],
+    [
+      "criarTela",
+      1920,
+      1080,
+      true,
+    ],
+    [
+      "criarDesenhista",
+      "canvas",
+      true,
+    ],
+    [
+      "tocar",
+      true,
+    ],
+    [
+      "desenhar",
+      "el",
+      0,
+    ],
+    [
+      "VideoFrame",
+      "canvas",
+      {
+        "timestamp": 0,
+      },
+    ],
+    [
+      "video.encode",
+      [
+        "canvas",
+        0,
+      ],
+      {
+        "keyFrame": true,
+      },
+    ],
+    [
+      "VideoFrame.close",
+    ],
+    [
+      "progresso",
+      0,
+    ],
+    [
+      "quadro.devolveu",
+      "undefined",
+    ],
+    [
+      "desenhar",
+      "el",
+      0.25,
+    ],
+    [
+      "VideoFrame",
+      "canvas",
+      {
+        "timestamp": 250000,
+      },
+    ],
+    [
+      "video.encode",
+      [
+        "canvas",
+        250000,
+      ],
+      {
+        "keyFrame": false,
+      },
+    ],
+    [
+      "VideoFrame.close",
+    ],
+    [
+      "progresso",
+      0.25,
+    ],
+    [
+      "quadro.devolveu",
+      "undefined",
+    ],
+    [
+      "desenhar",
+      "el",
+      0.5,
+    ],
+    [
+      "VideoFrame",
+      "canvas",
+      {
+        "timestamp": 500000,
+      },
+    ],
+    [
+      "video.encode",
+      [
+        "canvas",
+        500000,
+      ],
+      {
+        "keyFrame": false,
+      },
+    ],
+    [
+      "VideoFrame.close",
+    ],
+    [
+      "progresso",
+      0.5,
+    ],
+    [
+      "quadro.devolveu",
+      "undefined",
+    ],
+    [
+      "desenhar",
+      "el",
+      0.75,
+    ],
+    [
+      "VideoFrame",
+      "canvas",
+      {
+        "timestamp": 750000,
+      },
+    ],
+    [
+      "video.encode",
+      [
+        "canvas",
+        750000,
+      ],
+      {
+        "keyFrame": false,
+      },
+    ],
+    [
+      "VideoFrame.close",
+    ],
+    [
+      "progresso",
+      0.75,
+    ],
+    [
+      "quadro.devolveu",
+      "undefined",
+    ],
+    [
+      "desenhar",
+      "el",
+      1,
+    ],
+    [
+      "VideoFrame",
+      "canvas",
+      {
+        "timestamp": 1000000,
+      },
+    ],
+    [
+      "video.encode",
+      [
+        "canvas",
+        1000000,
+      ],
+      {
+        "keyFrame": false,
+      },
+    ],
+    [
+      "VideoFrame.close",
+    ],
+    [
+      "progresso",
+      1,
+    ],
+    [
+      "quadro.devolveu",
+      "promessa",
+    ],
+    [
+      "mux.video",
+      "video#0",
+      {
+        "decoderConfig": {
+          "codec": "avc",
+        },
+      },
+    ],
+    [
+      "mux.video",
+      "video#1",
+      undefined,
+    ],
+    [
+      "mux.video",
+      "video#2",
+      undefined,
+    ],
+    [
+      "mux.video",
+      "video#3",
+      undefined,
+    ],
+    [
+      "mux.video",
+      "video#4",
+      undefined,
+    ],
+    [
+      "video.flush",
+      0,
+    ],
+    [
+      "video.flush.fim",
+    ],
+    [
+      "tocar.fim",
+    ],
+    [
+      "video.flush",
+      0,
+    ],
+    [
+      "video.flush.fim",
+    ],
+    [
+      "video.close",
+    ],
+    [
+      "mux.finalize",
+    ],
+    [
+      "progresso",
+      1,
+    ],
+    [
+      "video.soltar",
+    ],
+  ],
+}
+`;
