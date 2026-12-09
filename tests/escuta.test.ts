@@ -1,137 +1,12 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { Escuta } from "../src/lib/escuta";
+import {
+  Contexto, Gravador, No, aguardar, contextos, fluxos, getUserMedia, gravadores, instalarNavegadorFalso, modulo, nos, novoFluxo, pedido,
+  trocarModulo, trocarPedido,
+} from "./escutaFalsos";
 
-// A escuta com o navegador falso: AudioContext, getUserMedia, AudioWorkletNode e MediaRecorder são fakes controláveis. O áudio real fica no e2e.
-
-function adiavel<T>() {
-  let ok!: (v: T) => void;
-  let falha!: (e: unknown) => void;
-  const promessa = new Promise<T>((a, b) => ((ok = a), (falha = b)));
-  return { promessa, ok, falha };
-}
-
-class Trilha {
-  parada = false;
-  ouvintes: Record<string, (() => void)[]> = {};
-  settings: Record<string, unknown> = { echoCancellation: false, noiseSuppression: false, autoGainControl: false };
-  getSettings() {
-    return this.settings;
-  }
-  addEventListener(n: string, f: () => void) {
-    (this.ouvintes[n] ??= []).push(f);
-  }
-  emitir(n: string) {
-    this.ouvintes[n]?.forEach((f) => f());
-  }
-  stop() {
-    this.parada = true;
-  }
-}
-class Fluxo {
-  trilha = new Trilha();
-  getAudioTracks() {
-    return [this.trilha];
-  }
-  getTracks() {
-    return [this.trilha];
-  }
-}
-
-const contextos: Contexto[] = [];
-let modulo = adiavel<void>();
-class Contexto {
-  state = "suspended";
-  sampleRate = 48000;
-  currentTime = 1.5;
-  onstatechange: (() => void) | null = null;
-  destination = {};
-  fechado = false;
-  audioWorklet = { addModule: vi.fn(() => modulo.promessa) };
-  constructor() {
-    contextos.push(this);
-  }
-  resume() {
-    if (this.fechado) return Promise.reject(new Error("fechado"));
-    this.state = "running";
-    return Promise.resolve();
-  }
-  close() {
-    this.fechado = true;
-    this.state = "closed";
-    return Promise.resolve();
-  }
-  createGain() {
-    return { gain: { value: 1 }, connect: (x: unknown) => x };
-  }
-  createMediaStreamSource() {
-    return { connect: (no: { connect: (x: unknown) => unknown }) => no };
-  }
-}
-
-const nos: No[] = [];
-class No {
-  mensagens: unknown[] = [];
-  desconectado = false;
-  port = { onmessage: null as ((e: { data: unknown }) => void) | null, postMessage: (m: unknown) => this.mensagens.push(m) };
-  constructor() {
-    nos.push(this);
-  }
-  connect(x: unknown) {
-    return { connect: () => x };
-  }
-  disconnect() {
-    this.desconectado = true;
-  }
-}
-
-const gravadores: Gravador[] = [];
-class Gravador {
-  static isTypeSupported = () => true;
-  state = "inactive";
-  mimeType = "audio/webm";
-  ondataavailable: ((e: { data: Blob }) => void) | null = null;
-  onerror: (() => void) | null = null;
-  onstop: (() => void) | null = null;
-  travar = false;
-  constructor() {
-    gravadores.push(this);
-  }
-  start() {
-    this.state = "recording";
-    this.ondataavailable?.({ data: new Blob(["abc"]) });
-  }
-  stop() {
-    this.state = "inactive";
-    if (!this.travar) queueMicrotask(() => this.onstop?.());
-  }
-}
-
-let fluxos: Fluxo[] = [];
-let pedido = adiavel<Fluxo>();
-const getUserMedia = vi.fn(() => pedido.promessa);
-
-beforeEach(() => {
-  contextos.length = 0;
-  nos.length = 0;
-  gravadores.length = 0;
-  fluxos = [];
-  modulo = adiavel<void>();
-  modulo.ok();
-  pedido = adiavel<Fluxo>();
-  getUserMedia.mockClear();
-  vi.stubGlobal("AudioContext", Contexto);
-  vi.stubGlobal("AudioWorkletNode", No);
-  vi.stubGlobal("MediaRecorder", Gravador);
-  vi.stubGlobal("navigator", { mediaDevices: { getUserMedia } });
-});
-afterEach(() => vi.unstubAllGlobals());
-
-const novoFluxo = () => {
-  const f = new Fluxo();
-  fluxos.push(f);
-  return f;
-};
-const aguardar = () => new Promise((r) => setTimeout(r, 0));
+// A escuta com o navegador falso (tests/escutaFalsos.ts): AudioContext, getUserMedia, AudioWorkletNode e MediaRecorder são fakes controláveis. O áudio real fica no e2e.
+instalarNavegadorFalso();
 
 describe("iniciar", () => {
   it("abre o microfone cru, liga o detector e a gravação", async () => {
@@ -155,7 +30,7 @@ describe("iniciar", () => {
     await e.iniciar();
     expect(e.filtrosDesligados).toBe(false);
     e.soltar();
-    pedido = adiavel<Fluxo>();
+    trocarPedido();
     const g = novoFluxo();
     g.trilha.settings = {};
     pedido.ok(g);
@@ -232,8 +107,29 @@ describe("erro de permissão", () => {
     expect(contextos[0].fechado).toBe(true);
   });
 
+  it("falha do gravador no último passo: propaga o erro e solta nó, microfone e contexto", async () => {
+    vi.spyOn(Gravador.prototype, "start").mockImplementation(() => {
+      throw new Error("gravador quebrou");
+    });
+    const e = new Escuta();
+    const p = e.iniciar();
+    const f = novoFluxo();
+    pedido.ok(f);
+    await expect(p).rejects.toThrow("gravador quebrou");
+    expect(e.ativa).toBe(false);
+    expect(e.contexto).toBeNull();
+    expect(e.inicioDaGravacaoMs).toBeNull();
+    expect(e.fluxoDoMicrofone).toBeNull();
+    expect(nos[0].desconectado).toBe(true);
+    expect(nos[0].mensagens).toContainEqual({ t: "parar" });
+    expect(f.trilha.parada).toBe(true);
+    expect(contextos[0].fechado).toBe(true);
+    expect(e.filtrosDesligados).toBe(true); // o que se soube dos filtros fica
+    vi.restoreAllMocks();
+  });
+
   it("falha ao carregar o worklet também solta o contexto", async () => {
-    modulo = adiavel<void>();
+    trocarModulo();
     const e = new Escuta();
     const p = e.iniciar();
     modulo.falha(new Error("sem módulo"));
@@ -293,6 +189,24 @@ describe("parar", () => {
 });
 
 describe("cancelar (soltar) e interrupção", () => {
+  it("estado público durante e depois da escuta: tempos de início, fluxo e taxa", async () => {
+    const e = new Escuta();
+    expect(e.inicioDaGravacaoMs).toBeNull();
+    expect(e.fluxoDoMicrofone).toBeNull();
+    expect(e.taxa).toBe(0);
+    const p = e.iniciar();
+    const f = novoFluxo();
+    pedido.ok(f);
+    await p;
+    expect(e.fluxoDoMicrofone).toBe(f);
+    expect(typeof e.inicioDaGravacaoMs).toBe("number");
+    expect(e.taxa).toBe(48000);
+    e.soltar();
+    expect(e.inicioDaGravacaoMs).toBeNull();
+    expect(e.fluxoDoMicrofone).toBeNull();
+    expect(e.taxa).toBe(0);
+  });
+
   it("soltar depois de iniciar libera tudo e é idempotente", async () => {
     const e = new Escuta();
     pedido.ok(novoFluxo());
@@ -311,7 +225,7 @@ describe("cancelar (soltar) e interrupção", () => {
     pedido.ok(novoFluxo());
     await e.iniciar();
     e.soltar();
-    pedido = adiavel<Fluxo>();
+    trocarPedido();
     pedido.ok(novoFluxo());
     await e.iniciar();
     expect(e.ativa).toBe(true);
@@ -377,7 +291,7 @@ describe("corrida cancelar durante iniciar", () => {
     await aguardar();
     e.soltar();
     const pedido1 = pedido;
-    pedido = adiavel<Fluxo>();
+    trocarPedido();
     const p2 = e.iniciar();
     await aguardar();
     const f1 = novoFluxo();
@@ -403,7 +317,7 @@ describe("corrida cancelar durante iniciar", () => {
   });
 
   it("cancelar enquanto o módulo do worklet ainda carrega: o iniciar antigo desiste sem pedir o microfone", async () => {
-    modulo = adiavel<void>();
+    trocarModulo();
     const e = new Escuta();
     const p = e.iniciar();
     p.catch(() => {});
@@ -421,7 +335,7 @@ describe("corrida cancelar durante iniciar", () => {
     p1.catch(() => {});
     await aguardar();
     const pedido1 = pedido;
-    pedido = adiavel<Fluxo>();
+    trocarPedido();
     const p2 = e.iniciar();
     await aguardar();
     const f1 = novoFluxo();
