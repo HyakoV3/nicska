@@ -17,6 +17,7 @@ exports[`GravadorDeVideo, caracterização: ordem das chamadas > a faixa cai no 
   "rec1.ondataavailable=null",
   "rec1.onerror=null",
   "rec1.onstop=null",
+  "cam1.removeEventListener(ended)",
   "cam1.stop",
   "loja.gravarPedaco(t1,0,a)",
   "loja.gravarPedaco(t1,1,fim)",
@@ -33,7 +34,7 @@ exports[`GravadorDeVideo, caracterização: ordem das chamadas > cancelada enqua
 ]
 `;
 
-exports[`GravadorDeVideo, caracterização: ordem das chamadas > confirmar: o zero e a limpeza vão à fila; o vídeo confirmado não é apagado depois 1`] = `
+exports[`GravadorDeVideo, caracterização: ordem das chamadas > confirmar: o zero vai à fila já, a limpeza pela faxina; o vídeo confirmado não é apagado depois 1`] = `
 [
   "formato",
   "temCamera",
@@ -50,6 +51,7 @@ exports[`GravadorDeVideo, caracterização: ordem das chamadas > confirmar: o ze
   "rec1.ondataavailable=null",
   "rec1.onerror=null",
   "rec1.onstop=null",
+  "cam1.removeEventListener(ended)",
   "cam1.stop",
   "loja.gravarPedaco(t1,0,fim)",
   "loja.finalizarVideo(t1,false)",
@@ -76,6 +78,7 @@ exports[`GravadorDeVideo, caracterização: ordem das chamadas > câmera própri
   "rec1.ondataavailable=null",
   "rec1.onerror=null",
   "rec1.onstop=null",
+  "cam1.removeEventListener(ended)",
   "cam1.stop",
   "loja.gravarPedaco(t1,0,a)",
   "loja.gravarPedaco(t1,1,b)",
@@ -121,6 +124,7 @@ exports[`GravadorDeVideo, caracterização: ordem das chamadas > escrita de peda
   "rec1.ondataavailable=null",
   "rec1.onerror=null",
   "rec1.onstop=null",
+  "cam1.removeEventListener(ended)",
   "cam1.stop",
   "loja.gravarPedaco(t1,1,fim)",
   "loja.finalizarVideo(t1,true)",
@@ -161,6 +165,7 @@ exports[`GravadorDeVideo, caracterização: ordem das chamadas > iniciarVideo qu
   "rec1.ondataavailable=null",
   "rec1.onerror=null",
   "rec1.onstop=null",
+  "cam1.removeEventListener(ended)",
   "cam1.stop",
   "loja.gravarPedaco(t1,0,fim)",
   "loja.finalizarVideo(t1,true)",
@@ -184,6 +189,7 @@ exports[`GravadorDeVideo, caracterização: ordem das chamadas > o gravador acus
   "rec1.ondataavailable=null",
   "rec1.onerror=null",
   "rec1.onstop=null",
+  "cam1.removeEventListener(ended)",
   "cam1.stop",
   "loja.gravarPedaco(t1,0,fim)",
   "loja.finalizarVideo(t1,true)",
@@ -205,6 +211,7 @@ exports[`GravadorDeVideo, caracterização: ordem das chamadas > prévia emprest
   "rec1.ondataavailable=null",
   "rec1.onerror=null",
   "rec1.onstop=null",
+  "prev.removeEventListener(ended)",
   "loja.gravarPedaco(t1,0,a)",
   "loja.gravarPedaco(t1,1,fim)",
   "loja.finalizarVideo(t1,false)",
@@ -215,12 +222,13 @@ exports[`GravadorDeVideo, caracterização: ordem das chamadas > prévia emprest
   "rec2.onerror=f",
   "prev.addEventListener(ended)",
   "rec2.start(1000)",
-  "loja.apagarVideo(t1)",
+  "loja.iniciarVideo(t2,video/webm;codecs=vp8,opus,250)",
   "rec2.ondataavailable=null",
   "rec2.onerror=null",
   "rec2.onstop=null",
   "rec2.stop",
-  "loja.iniciarVideo(t2,video/webm;codecs=vp8,opus,250)",
+  "prev.removeEventListener(ended)",
+  "loja.apagarVideo(t1)",
   "loja.apagarVideo(t2)",
 ]
 `;

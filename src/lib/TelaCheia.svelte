@@ -67,14 +67,12 @@
   if (comPrivacidade) salvarAvisoVideoVisto();
   let aviso = $state(primeiraVez);
 
-  // Começa sozinho: com o aviso (se houver) fechado, o Standby parte quando a câmera da prévia estiver pronta; se ela demorar ou falhar, parte assim mesmo
-  // (o gravador abre a câmera, ou segue só com o áudio e avisa). Quem não quer, toca em Sair.
-  const ESPERA_DA_CAMERA_MS = 8000;
+  // Começa sozinho: com o aviso (se houver) fechado, o Standby parte quando a câmera da prévia estiver pronta; se ela falhar ou estiver desligada, parte
+  // depois da espera (8 s) assim mesmo (o gravador abre a câmera, ou segue só com o áudio e avisa). Enquanto a prévia ainda abre a câmera, espera por ela
+  // mesmo passados os 8 s: sem isso o gravador abriria a câmera uma segunda vez (A1; a regra é `standbyPodeComecar`, lida pela <Previa>). Quem não quer, toca em Sair.
+  let previaPronta = $state(false);
   $effect(() => {
-    if (!enquadrar || aviso) return;
-    if (fluxo) return void aoComecar();
-    const relogio = setTimeout(aoComecar, ESPERA_DA_CAMERA_MS);
-    return () => clearTimeout(relogio);
+    if (enquadrar && !aviso && previaPronta) untrack(aoComecar);
   });
 
   // A dica "segure para parar": ao soltar cedo ou no Voltar com a tentativa correndo; some sozinha.
@@ -186,7 +184,7 @@
 </script>
 
 <dialog bind:this={caixa} class="tela-cheia" class:bloqueios aria-label={t("tela_video.aria")} oncancel={cancelarEvento} onclose={aoFechar} oncontextmenu={(e) => bloqueios && e.preventDefault()}>
-  <Previa {camera} ocupado={!enquadrar} semImagem={semImagemNaCorrida && fase === "correndo"} bind:fluxo />
+  <Previa {camera} ocupado={!enquadrar} semImagem={semImagemNaCorrida && fase === "correndo"} bind:fluxo bind:pronta={previaPronta} />
   <p class="so-leitor" role="status">{anuncio}</p>
   {#if energiaFraca}<p class="aviso-energia" role="status" onpointerdown={() => (energiaFraca = false)}>{t("tela_video.aviso_energia")}{#if !leve} {t("tela_video.aviso_energia_leve")}{/if}</p>{/if}
 

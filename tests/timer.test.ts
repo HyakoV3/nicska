@@ -448,8 +448,8 @@ describe("Timer: modo vídeo (V1c)", () => {
     const { t, escuta } = montar({ sorteio: 0, video });
     Object.assign(escuta, { inicioDaGravacaoMs: 1234.5 });
     const previa = { previa: true } as unknown as MediaStream;
-    await t.iniciar(timerPadrao(), { camera: "frontal", qualidade: { altura: 720, fps: 30 }, fluxoDaCamera: previa });
+    await t.iniciar(timerPadrao(), { camera: "frontal", qualidade: { altura: 720, fps: 30 }, fluxoDaPrevia: () => previa });
     await nl();
-    expect(video.iniciar).toHaveBeenCalledWith(expect.objectContaining({ id: "t1", inicioDoAudioMs: 1234.5, fluxoDaCamera: previa, camera: "frontal" }));
+    expect(video.iniciar).toHaveBeenCalledWith(expect.objectContaining({ id: "t1", inicioDoAudioMs: 1234.5, fluxoDaPrevia: expect.any(Function), camera: "frontal" }));
   });
 });

@@ -21,6 +21,21 @@ export function previaPodeFicar(s: SituacaoDaPrevia): boolean {
   return s.modoVideo && s.abaAtiva && s.paradaHaMs < PREVIA_OCIOSA_MS;
 }
 
+/** Quanto a tela cheia espera a câmera da prévia antes de começar o Standby sem imagem (ms), se ela não estiver mais abrindo. */
+export const ESPERA_DA_CAMERA_MS = 8000;
+
+/** O que decide se a tela cheia começa o Standby sozinha: há imagem, a prévia ainda está abrindo a câmera, a espera pela câmera já venceu. */
+export type ProntidaoDaPrevia = { temImagem: boolean; ligando: boolean; esperaVencida: boolean };
+
+/**
+ * O Standby da tela cheia começa sozinho? Com a imagem pronta, já. Sem ela, só depois da espera E com a prévia parada (falhou, negada ou desligada): aí o
+ * gravador abre a câmera ele mesmo, ou segue só com áudio. NUNCA enquanto a prévia ainda abre a câmera (A1): o gravador a abriria uma segunda vez e, no
+ * Android, ou falharia (só áudio) ou tomaria a câmera da prévia, que sumiria no meio do Standby. Quem não quer esperar toca em Sair.
+ */
+export function standbyPodeComecar(s: ProntidaoDaPrevia): boolean {
+  return s.temImagem || (s.esperaVencida && !s.ligando);
+}
+
 /** O fluxo da câmera da prévia: ligar, desligar e o aviso de que mudou (a câmera caiu, outro app a tomou). */
 export class PreviaDaCamera {
   /** Quem desenha a prévia: chamado quando o fluxo some sozinho. */

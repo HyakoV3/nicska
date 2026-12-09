@@ -6,6 +6,7 @@ import { deslocamentoDoVideoMs } from "./alinhamento";
 import { pararFaixas, type FabricasDeVideo } from "./fabricasDeVideo";
 import type { Qualidade } from "./formato";
 import type { GuardaDoVideo } from "./guardaDoVideo";
+import { ouvir, type Ouvinte } from "./ouvintes";
 
 /** A câmera da gravação; `emprestada`: é o fluxo da prévia, que continua dela (não é parado ao fim). */
 export type CameraDaGravacao = { fluxo: MediaStream; emprestada: boolean };
@@ -35,6 +36,8 @@ export function abrirGravacao(f: FabricasDeVideo, a: AberturaDaGravacao): Gravac
 
 export class GravacaoDeVideo {
   private n = 0;
+  /** Tira o ouvinte de `ended` das faixas da câmera (A11: a da prévia é emprestada e segue viva entre tentativas; o ouvinte não pode ficar nela). */
+  private soltarFaixas: () => void = () => {};
 
   constructor(
     readonly id: string,
@@ -52,7 +55,7 @@ export class GravacaoDeVideo {
   comecar(d: InicioDaGravacao): void {
     this.gravador.ondataavailable = (e) => this.guardar(d, e.data);
     this.gravador.onerror = d.aoCair;
-    this.camera.fluxo.getVideoTracks().forEach((t) => t.addEventListener("ended", d.aoCair));
+    this.soltarFaixas = ouvir(this.camera.fluxo.getVideoTracks().map((t): Ouvinte => [t, "ended", d.aoCair]));
     this.gravador.start(FATIA_MS);
     // Medido logo depois do `start`, como o áudio (Escuta): os dois começos no mesmo relógio. O registro vai à fila antes de qualquer pedaço (que leva ~1 s).
     const atrasoMs = deslocamentoDoVideoMs(d.inicioDoAudioMs, d.relogio());
@@ -79,6 +82,7 @@ export class GravacaoDeVideo {
     r.onerror = null;
     r.onstop = null;
     if (r.state !== "inactive") pararSemErro(r);
+    this.soltarFaixas();
     soltarCamera(this.camera);
   }
 }
