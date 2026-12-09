@@ -47,11 +47,11 @@ describe("fracaoDeTom", () => {
   it("tom puro dá perto de 1; ruído, perto de 0", () => {
     const n = amostras(0.02);
     const tom = Float32Array.from({ length: n }, (_, i) => Math.sin((2 * Math.PI * 2700 * i) / SR));
-    expect(fracaoDeTom(tom, 0, n, 2700, SR)).toBeGreaterThan(0.8);
+    expect(fracaoDeTom({ x: tom, ini: 0, fim: n, frequencia: 2700, taxa: SR })).toBeGreaterThan(0.8);
     const r = ruidoFixo(3);
     const ruido = Float32Array.from({ length: n }, () => r());
-    expect(fracaoDeTom(ruido, 0, n, 2700, SR)).toBeLessThan(0.1);
-    expect(fracaoDeTom(new Float32Array(n), 0, n, 2700, SR)).toBe(0);
+    expect(fracaoDeTom({ x: ruido, ini: 0, fim: n, frequencia: 2700, taxa: SR })).toBeLessThan(0.1);
+    expect(fracaoDeTom({ x: new Float32Array(n), ini: 0, fim: n, frequencia: 2700, taxa: SR })).toBe(0);
   });
 });
 
@@ -158,7 +158,7 @@ describe("Detector incremental e tempos", () => {
 
   it("temposEmMs: ms desde o apito, com início detectado", () => {
     const x = sinal(5, [{ t: 1.0, tipo: "apito", nivel: 0.5 }, { t: 2.5, tipo: "tiro" }, { t: 2.75, tipo: "tiro" }]);
-    const t = temposEmMs(analisar(x, SR), SR)!;
+    const t = temposEmMs(analisar(x, SR), { taxa: SR })!;
     expect(t.inicio).toBe("detectado");
     expect(Math.abs(t.disparos_ms[0] - 1500)).toBeLessThanOrEqual(3);
     expect(Math.abs(t.disparos_ms[1] - 1750)).toBeLessThanOrEqual(3);
@@ -167,8 +167,8 @@ describe("Detector incremental e tempos", () => {
   it("sem apito usa o instante estimado e marca 'estimado'; sem nada, null", () => {
     const x = sinal(4, [{ t: 2.0, tipo: "tiro" }]);
     const r = analisar(x, SR);
-    expect(temposEmMs(r, SR)).toBeNull();
-    const t = temposEmMs(r, SR, amostras(1.0))!;
+    expect(temposEmMs(r, { taxa: SR })).toBeNull();
+    const t = temposEmMs(r, { taxa: SR, inicioEstimadoAmostra: amostras(1.0) })!;
     expect(t.inicio).toBe("estimado");
     expect(Math.abs(t.disparos_ms[0] - 1000)).toBeLessThanOrEqual(2);
   });

@@ -17,7 +17,7 @@ describe.skipIf(casos.some((c) => !existsSync(c.arquivo)))("detector em áudio r
       const r = analisar(amostras, taxa);
       expect(r.apito).not.toBeNull();
       expect(Math.abs(r.apito! / taxa - c.apito)).toBeLessThan(0.02);
-      const t = temposEmMs(r, taxa)!;
+      const t = temposEmMs(r, { taxa })!;
       expect(t.inicio).toBe("detectado");
       expect(Math.abs(t.disparos_ms[0] - (c.primeiro - c.apito) * 1000)).toBeLessThan(25);
       // disparos crescentes, nenhum colado ao anterior (tempo morto) e nenhum antes do apito
