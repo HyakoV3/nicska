@@ -1,5 +1,6 @@
 <script lang="ts">
   import { untrack } from "svelte";
+  import AvisoDoFps from "./AvisoDoFps.svelte";
   import BotaoSegurar from "./BotaoSegurar.svelte";
   import Janela from "./Janela.svelte";
   import OverlayAoVivo from "./OverlayAoVivo.svelte";
@@ -191,6 +192,8 @@
   {#if enquadrar}
     <!-- Sem "Começar": o Standby já foi pedido na aba. A câmera abre aqui (a permissão também) e, pronta, o Standby começa sozinho; até lá só há o Sair, grande, no fundo. -->
     <div class="canto"><button class="segurar-igual" onclick={aoSair}>{t("tela_video.sair")}</button></div>
+    <!-- A3: a câmera abriu abaixo de 0,8x do fps pedido (pouca luz, economia); no enquadrar, quando ainda dá para acender a luz. -->
+    {#if plano}<AvisoDoFps {fluxo} fps={plano.qualidade.fps} />{/if}
     {#if aviso}
       <Janela titulo={t("tela_video.enquadrar")} onfechar={() => (aviso = false)}>
         <p>{t("tela_video.distancia")}</p>

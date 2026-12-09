@@ -63,6 +63,8 @@ export type RelatorioDeDesempenho = {
   cameraPedida: Camera;
   /** O que a câmera entregou de verdade (`track.getSettings()`), ou nulo se não deu para ler. */
   cameraReal: ConfigDaCamera | null;
+  /** A câmera configurou menos que 0,8x do fps pedido (A3: pouca luz, economia de energia); só existe nesse caso (ausente também em relatórios antigos). */
+  cameraLenta?: { fpsPedido: number; fpsConfigurado: number };
   overlay: PrefsOverlay;
   laboratorio: PrefsLaboratorio;
   /** O modo leve valia nesta gravação, o de Ajustes ou o da adaptação à energia (sobrepõe a taxa do Laboratório e o overlay ao vivo); ausente em relatórios antigos. */

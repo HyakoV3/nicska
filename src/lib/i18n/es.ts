@@ -534,6 +534,7 @@ export const es: Dicionario = {
   "tela_video.aviso_energia": "Batería baja o ahorro de energía activo: el video puede trabarse.",
   "tela_video.aviso_energia_leve": "En Ajustes, el modo ligero ahorra pantalla.",
   "tela_video.aviso_adaptada": "{motivo}: la grabación se adaptó para no trabarse (pantalla más simple, sin imagen en la carrera, como máximo 1080p30).",
+  "tela_video.fps_baixo": "La cámara está en {fps} fps (pedido: {pedido}). ¿Poca luz o ahorro de energía? El video puede salir entrecortado.",
   "tela_video.motivo_economia": "Ahorro de energía activo",
   "tela_video.motivo_bateria": "Batería baja",
   "tela_video.motivo_termico": "Teléfono caliente",

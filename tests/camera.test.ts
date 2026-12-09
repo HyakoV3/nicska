@@ -16,18 +16,19 @@ describe("abrir a câmera com recuo do 4K", () => {
     const r = await abrirCameraComRecuo(vi.fn().mockResolvedValue(fluxo(1080)), "traseira", q4k);
     expect(r).toMatchObject({ recuou: true, entregue: { altura: 1080, fps: 30 } });
   });
-  it("o pedido de 4K falha por limite do aparelho: tenta de novo em 1080p30", async () => {
-    const abrir = vi.fn().mockRejectedValueOnce(erro("NotReadableError")).mockResolvedValueOnce(fluxo(1080));
+  it("o pedido de 4K falha por limite do aparelho (com e sem o mínimo de fps, A3): tenta de novo em 1080p30", async () => {
+    const abrir = vi.fn().mockRejectedValueOnce(erro("NotReadableError")).mockRejectedValueOnce(erro("NotReadableError")).mockResolvedValueOnce(fluxo(1080));
     const r = await abrirCameraComRecuo(abrir, "frontal", q4k);
     expect(r.recuou).toBe(true);
     expect(abrir).toHaveBeenLastCalledWith(expect.objectContaining({ video: expect.objectContaining({ height: { ideal: QUALIDADE_DO_RECUO.altura } }) }));
   });
-  it("permissão negada, falta de câmera e 1080p que falha não recuam", async () => {
+  it("permissão negada, falta de câmera e 1080p que falha não recuam de qualidade (o 1080p só tenta de novo sem o mínimo de fps, A3)", async () => {
     await expect(abrirCameraComRecuo(vi.fn().mockRejectedValue(erro("NotAllowedError")), "traseira", q4k)).rejects.toThrow();
     await expect(abrirCameraComRecuo(vi.fn().mockRejectedValue(erro("NotFoundError")), "traseira", q4k)).rejects.toThrow();
     const abrir = vi.fn().mockRejectedValue(erro("NotReadableError"));
     await expect(abrirCameraComRecuo(abrir, "traseira", { altura: 1080, fps: 30 })).rejects.toThrow();
-    expect(abrir).toHaveBeenCalledTimes(1);
+    expect(abrir).toHaveBeenCalledTimes(2);
+    expect(abrir).toHaveBeenLastCalledWith(expect.objectContaining({ video: expect.objectContaining({ height: { ideal: 1080 }, frameRate: { ideal: 30 } }) }));
   });
   it("sem getSettings (aparelho que não diz), vale o pedido", async () => {
     expect((await abrirCameraComRecuo(vi.fn().mockResolvedValue(fluxo(null)), "traseira", q4k)).recuou).toBe(false);

@@ -1,6 +1,7 @@
 // O formato, a qualidade e as restrições do vídeo da tentativa (V1). A pessoa escolhe a resolução (720p, 1080p ou, avançado, 4K) e a taxa (30 ou 60 fps) em Ajustes; o bitrate sai da tabela abaixo
 // (C9 da revisão: as contas de tamanho só valem assim). O que a câmera entrega de verdade pode ser menos: o app lê `getSettings()` e mostra o real.
 // 4K (2160p) é avançado, só a 30 fps, e recua para 1080p se a câmera não o entrega (ver `abrirCameraComRecuo`, camera.ts).
+import { TOLERANCIA_DO_FPS } from "./fpsDaCamera";
 
 export type Altura = 720 | 1080 | 2160;
 export type Qualidade = { altura: Altura; fps: 30 | 60 };
@@ -57,11 +58,17 @@ export const escolherFormatoDeVideo = (aceita: (tipo: string) => boolean): strin
 
 export type Camera = "traseira" | "frontal";
 
-/** As restrições do `getUserMedia` só de vídeo (a câmera tem fluxo próprio; o do microfone fica como está): a qualidade escolhida como ideal, sem áudio. */
-export function restricoesDaCamera(camera: Camera, q: Qualidade = qualidadePadrao()): MediaStreamConstraints {
+/** O frameRate pedido: só o ideal ou, com `comMinimo` (A3), também o mínimo de 0,8x (fpsDaCamera.ts). */
+const frameRateDe = (fps: number, comMinimo: boolean): ConstrainDoubleRange => (comMinimo ? { ideal: fps, min: Math.round(fps * TOLERANCIA_DO_FPS) } : { ideal: fps });
+
+/**
+ * As restrições do `getUserMedia` só de vídeo (a câmera tem fluxo próprio; o do microfone fica como está): a qualidade escolhida como ideal, sem áudio.
+ * `comMinimo` (A3) pede também o fps mínimo (`TOLERANCIA_DO_FPS`); o aparelho que não o atende falha e `abrirCameraComRecuo` pede de novo sem ele.
+ */
+export function restricoesDaCamera(camera: Camera, q: Qualidade = qualidadePadrao(), comMinimo = false): MediaStreamConstraints {
   return {
     audio: false,
-    video: { facingMode: { ideal: camera === "traseira" ? "environment" : "user" }, width: { ideal: LARGURAS[q.altura] }, height: { ideal: q.altura }, frameRate: { ideal: q.fps } },
+    video: { facingMode: { ideal: camera === "traseira" ? "environment" : "user" }, width: { ideal: LARGURAS[q.altura] }, height: { ideal: q.altura }, frameRate: frameRateDe(q.fps, comMinimo) },
   };
 }
 
