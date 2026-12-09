@@ -13,7 +13,7 @@
   import { gerarSrt, nomeDaLegenda, TIPO_SRT } from "./legenda";
   import { criarConfirmacao } from "./confirmacao";
   import type { Atirador, Percurso, Sessao, TentativaGuardada } from "./documento";
-  import { hora, motivo, num, seg } from "./formatosHistorico";
+  import { hora, motivo, num, seg, textosDaLegenda } from "./formatosHistorico";
   import { i18n } from "./i18n/index.svelte";
   import { hitFactor, pontuar, resumir, type Pontos } from "./tentativa";
 
@@ -105,12 +105,7 @@
 
   /** A legenda .srt com os splits da tentativa, entregue como arquivo (application/x-subrip). */
   async function exportarLegenda(x: TentativaGuardada) {
-    const texto = gerarSrt(x.disparos_ms, {
-      apito: t("legenda.apito"),
-      primeiro: (n, ms) => t("legenda.primeiro", { n, tempo: seg(ms) }),
-      split: (n, ms) => t("legenda.split", { n, tempo: seg(ms) }),
-      total: (ms) => t("legenda.total", { tempo: seg(ms) }),
-    });
+    const texto = gerarSrt(x.disparos_ms, textosDaLegenda());
     await entregarArquivo(new Blob([texto], { type: TIPO_SRT }), nomeDaLegenda(x.quando, percurso.nome)).catch((e) => onerro(motivo(e)));
   }
 

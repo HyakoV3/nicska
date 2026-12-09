@@ -42,14 +42,12 @@
   }
 
   async function remover() {
-    await armazenamento.apagarAvatar(atirador.id).then(
-      () => {
-        versao++;
-        temFoto = false;
-        aviso = { tipo: "sucesso", texto: t("perfil.removida") };
-      },
-      () => (aviso = { tipo: "erro", texto: t("perfil.erro_salvar") }),
-    );
+    await armazenamento.apagarAvatar(atirador.id).then(fotoRemovida, () => (aviso = { tipo: "erro", texto: t("perfil.erro_salvar") }));
+  }
+  function fotoRemovida() {
+    versao++;
+    temFoto = false;
+    aviso = { tipo: "sucesso", texto: t("perfil.removida") };
   }
 </script>
 

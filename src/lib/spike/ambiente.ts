@@ -32,6 +32,9 @@ async function armazenamentoDoNavegador(): Promise<Record<string, unknown>> {
 
 const tipoSuportado = (t: string): boolean => typeof MediaRecorder !== "undefined" && MediaRecorder.isTypeSupported(t);
 
+/** O que existe de WebCodecs (o tipo de cada construtor) e o suporte dos codecs em 1280x720 a 30 fps. */
+const webCodecs = (codecs: Record<string, Suporte>) => ({ VideoEncoder: typeof VideoEncoder, VideoDecoder: typeof VideoDecoder, ImageDecoder: typeof ImageDecoder, codecs1280x720x30: codecs });
+
 /** Coleta o ambiente completo do passo 1. */
 export async function coletarAmbiente(): Promise<Record<string, unknown>> {
   const nav = navigator as unknown as { deviceMemory?: number };
@@ -40,7 +43,7 @@ export async function coletarAmbiente(): Promise<Record<string, unknown>> {
     userAgent: navigator.userAgent,
     restricoesSuportadas: navigator.mediaDevices?.getSupportedConstraints?.() ?? null,
     mediaRecorder: typeof MediaRecorder === "undefined" ? null : tabelaDeSuporte(tipoSuportado),
-    webCodecs: { VideoEncoder: typeof VideoEncoder, VideoDecoder: typeof VideoDecoder, ImageDecoder: typeof ImageDecoder, codecs1280x720x30: codecs },
+    webCodecs: webCodecs(codecs),
     armazenamento: await armazenamentoDoNavegador(),
     memoriaJsUsada: memoriaJs(),
     orientacao: screen.orientation?.type ?? null,

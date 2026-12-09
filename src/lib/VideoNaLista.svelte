@@ -38,10 +38,11 @@
     vendo = false; // fecha o player (e revoga a URL) antes de o vídeo sumir
     await armazenamento
       .apagarVideo(id)
-      .then(() => {
-        onaviso({ tipo: "sucesso", texto: t("revisao_video.apagado") });
-        onmudou();
-      }, erro);
+      .then(apagado, erro);
+  }
+  function apagado() {
+    onaviso({ tipo: "sucesso", texto: t("revisao_video.apagado") });
+    onmudou();
   }
 </script>
 

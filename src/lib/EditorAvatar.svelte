@@ -1,6 +1,6 @@
 <script lang="ts">
   import { trilha } from "./trilha";
-  import { codificar, decodificar, renderizar } from "./avatarImagem";
+  import { codificar, decodificar, renderizar, type Pedido } from "./avatarImagem";
   import { FILTROS, type FiltroId } from "./avatarFiltros";
   import { arrastar, ZOOM_MAXIMO, type Recorte } from "./avatarRecorte";
   import type { Chave } from "./i18n/pt";
@@ -35,16 +35,23 @@
     };
   });
 
+  type SemFiltro = Omit<Pedido, "filtro">;
+
+  /** O enquadramento atual (zoom e deslocamento), lido pelo efeito de redesenho e pelo Salvar. */
+  const enquadramento = () => ({ zoom, deslocX, deslocY });
+
+  /** Desenha a janela (com o filtro `f`) e as miniaturas (uma por filtro) do mesmo recorte. */
+  function desenhar(pedido: SemFiltro, f: FiltroId) {
+    tela!.getContext("2d")!.drawImage(renderizar({ ...pedido, filtro: f }), 0, 0);
+    for (const id of FILTROS) miniaturas[id]?.getContext("2d")!.drawImage(renderizar({ ...pedido, filtro: id, lado: LADO_MINIATURA }), 0, 0);
+  }
+
   /** Redesenha a janela e as miniaturas (uma vez por quadro, mesmo que muitas mudanças cheguem juntas). */
   $effect(() => {
     if (!bitmap || !tela) return;
-    const b = bitmap;
-    const pedido = { bitmap: b, recorte: { zoom, deslocX, deslocY } };
+    const pedido = { bitmap, recorte: enquadramento() };
     const f = filtro;
-    const q = requestAnimationFrame(() => {
-      tela!.getContext("2d")!.drawImage(renderizar({ ...pedido, filtro: f }), 0, 0);
-      for (const id of FILTROS) miniaturas[id]?.getContext("2d")!.drawImage(renderizar({ ...pedido, filtro: id, lado: LADO_MINIATURA }), 0, 0);
-    });
+    const q = requestAnimationFrame(() => desenhar(pedido, f));
     return () => cancelAnimationFrame(q);
   });
 
@@ -73,8 +80,9 @@
 
   async function salvar() {
     salvando = true;
+    const pedido = { bitmap: bitmap!, recorte: enquadramento(), filtro };
     try {
-      await aoSalvar(await codificar(renderizar({ bitmap: bitmap!, recorte: { zoom, deslocX, deslocY }, filtro })));
+      await aoSalvar(await codificar(renderizar(pedido)));
     } catch {
       aoFalhar("salvar");
     } finally {

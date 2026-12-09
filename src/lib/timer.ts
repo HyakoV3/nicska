@@ -131,7 +131,8 @@ export class Timer {
     const [, audio] = await Promise.all([this.d.video?.parar(), pararEscuta(this.d, incompleta)]);
     if (minha !== this.geracao) return;
     this.d.desarmarServico();
-    const resultado = montarResultado({ id: this.id, inicioIso: this.inicioIso, estado: this.painel.atual, prefs: this.prefs!, audio, zero: this.fase.zero, ...(incompleta && { incompleta }) });
+    const marca = incompleta ? { incompleta } : {};
+    const resultado = montarResultado({ id: this.id, inicioIso: this.inicioIso, estado: this.painel.atual, prefs: this.prefs!, audio, zero: this.fase.zero, ...marca });
     this.painel.mudar({ estado: "resultado", resultado });
   }
 

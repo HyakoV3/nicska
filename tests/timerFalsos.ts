@@ -5,32 +5,41 @@ import type { EventoEscuta } from "../src/lib/escuta";
 import { Timer, type Dependencias, type Instantaneo, type VideoLike } from "../src/lib/timer";
 
 // Um relógio falso: `avancar(ms)` dispara, em ordem, o que venceu.
-export function relogio() {
-  let agora = 0;
-  let id = 0;
-  const fila = new Map<number, { quando: number; fn: () => void }>();
-  return {
-    em: (ms: number, fn: () => void) => {
-      const k = ++id;
-      fila.set(k, { quando: agora + ms, fn });
-      return () => fila.delete(k);
-    },
-    async avancar(ms: number) {
-      const fim = agora + ms;
-      for (;;) {
-        const prox = [...fila.entries()].filter(([, v]) => v.quando <= fim).sort((a, b) => a[1].quando - b[1].quando)[0];
-        if (!prox) break;
-        fila.delete(prox[0]);
-        agora = prox[1].quando;
-        prox[1].fn();
-        await Promise.resolve();
-      }
-      agora = fim;
-    },
-    get pendentes() {
-      return fila.size;
-    },
+class RelogioDeTeste {
+  private agora = 0;
+  private id = 0;
+  private readonly fila = new Map<number, { quando: number; fn: () => void }>();
+
+  /** Agenda `fn` para daqui a `ms` e devolve o cancelamento (arrow: vai solta para as dependências do Timer). */
+  readonly em = (ms: number, fn: () => void) => {
+    const k = ++this.id;
+    this.fila.set(k, { quando: this.agora + ms, fn });
+    return () => this.fila.delete(k);
   };
+
+  /** O próximo agendado que vence até `fim` (o mais cedo), ou nada. */
+  private proximo(fim: number) {
+    return [...this.fila.entries()].filter(([, v]) => v.quando <= fim).sort((a, b) => a[1].quando - b[1].quando)[0];
+  }
+
+  async avancar(ms: number) {
+    const fim = this.agora + ms;
+    for (let prox = this.proximo(fim); prox; prox = this.proximo(fim)) {
+      this.fila.delete(prox[0]);
+      this.agora = prox[1].quando;
+      prox[1].fn();
+      await Promise.resolve();
+    }
+    this.agora = fim;
+  }
+
+  get pendentes() {
+    return this.fila.size;
+  }
+}
+
+export function relogio() {
+  return new RelogioDeTeste();
 }
 
 export const MICROFONE = { microfone: true } as unknown as MediaStream;

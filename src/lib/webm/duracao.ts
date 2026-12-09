@@ -34,13 +34,19 @@ function anotar(b: Uint8Array, v: Varredura, el: Elemento & { pos: number; fim: 
   else if (el.id === ID.simples || el.id === ID.bloco) v.ultimo = Math.max(v.ultimo, v.tempoDoCluster + tempoDoBloco(dados));
 }
 
-/** Um passo: entra nos mestres (sem usar o tamanho deles, que pode ser desconhecido) e pula as folhas pelo tamanho. Devolve a próxima posição. */
-function passo(b: Uint8Array, v: Varredura, pos: number): number {
-  const el = lerElemento(b, pos);
-  if (!el) return b.length; // fim (ou lixo no fim): usa o que deu para ler
+/** Para onde vai um elemento que não é folha de tamanho conhecido: ABORTAR, ou o começo do conteúdo (mestre). Nulo se é folha (pula pelo tamanho). */
+function desvio(el: Elemento): number | null {
   if (el.id === ID.segmento && el.tam !== -1) return ABORTAR; // arquivo já finalizado, com posições próprias: não se mexe
   if (MESTRES.has(el.id)) return el.ini;
-  if (el.tam < 0) return ABORTAR;
+  return el.tam < 0 ? ABORTAR : null;
+}
+
+/** Um passo: entra nos mestres (sem usar o tamanho deles, que pode ser desconhecido) e pula as folhas pelo tamanho. Devolve a próxima posição. */
+function passo({ b, v }: { b: Uint8Array; v: Varredura }, pos: number): number {
+  const el = lerElemento(b, pos);
+  if (!el) return b.length; // fim (ou lixo no fim): usa o que deu para ler
+  const d = desvio(el);
+  if (d !== null) return d;
   const fim = Math.min(el.ini + el.tam, b.length);
   anotar(b, v, { ...el, pos, fim });
   return fim;
@@ -49,7 +55,7 @@ function passo(b: Uint8Array, v: Varredura, pos: number): number {
 function varrer(b: Uint8Array): Varredura | null {
   const v: Varredura = { info: null, tempoDoCluster: 0, ultimo: 0, temIndice: false };
   let i = 0;
-  while (i >= 0 && i < b.length) i = passo(b, v, i);
+  while (i >= 0 && i < b.length) i = passo({ b, v }, i);
   return i === ABORTAR ? null : v;
 }
 
@@ -102,11 +108,14 @@ export function lerDuracaoDoWebm(b: Uint8Array): number | null {
   return v?.info ? duracaoNoInfo(b.subarray(v.info.ini, v.info.fim)) : null;
 }
 
+/** O blob com o cabeçalho do remendo no lugar dos bytes `[0, r.ate)` (o resto é uma fatia do original). */
+const remendado = (blob: Blob, r: Remendo): Blob => new Blob([r.cabecalho as BlobPart, blob.slice(r.ate)], { type: blob.type });
+
 /** O vídeo pronto para tocar: com a duração, quando dá; senão, o mesmo blob. Só o cabeçalho é copiado (o resto é uma fatia do blob original). */
 export async function comDuracao(blob: Blob): Promise<Blob> {
   try {
     const r = remendoDaDuracao(new Uint8Array(await blob.arrayBuffer()));
-    return r ? new Blob([r.cabecalho as BlobPart, blob.slice(r.ate)], { type: blob.type }) : blob;
+    return r ? remendado(blob, r) : blob;
   } catch (e) {
     console.warn("webm: não deu para pôr a duração; toca como veio", e);
     return blob;

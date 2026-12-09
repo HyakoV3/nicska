@@ -34,12 +34,12 @@ const criarV4 = (b: IDBDatabase): void => {
   b.createObjectStore("videos_pedacos");
 };
 
+/** As migrações do esquema, em ordem: a de índice `i` leva o banco da versão `i` à `i + 1`. */
+const MIGRACOES = [criarV1, criarV2, criarV3, criarV4];
+
 /** Monta o que falta do esquema, da versão `anterior` do banco (0 se é novo) até a atual. */
 function criar(b: IDBDatabase, anterior: number): void {
-  if (anterior < 1) criarV1(b);
-  if (anterior < 2) criarV2(b);
-  if (anterior < 3) criarV3(b);
-  if (anterior < 4) criarV4(b);
+  MIGRACOES.slice(anterior).forEach((migrar) => migrar(b));
 }
 
 export class BaseDoArmazenamento {
