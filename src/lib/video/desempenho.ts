@@ -143,6 +143,8 @@ export type RelatorioDeDesempenho = {
   modoLeve?: boolean;
   /** A prévia ficou sem imagem na fase "correndo" (Laboratório, L-02): o fps entregue medido pelo <video> dessa fase não vale; ausente em relatórios antigos. */
   previaSemImagem?: boolean;
+  /** Os bloqueios de toque da tela cheia (sem pinça nem seleção, desde o 0.1.3) estavam ligados (Laboratório, §8b); ausente em relatórios antigos (eram sempre ligados). */
+  bloqueiosDeToque?: boolean;
   fases: Record<FaseDeMedicao, ResumoDeIntervalos>;
   tarefasLongas: { suportado: boolean; n: number; somaMs: number; maxMs: number };
   /** Quadros descartados do <video> da prévia entre o início e o fim, ou nulo se o navegador não diz. */
@@ -160,7 +162,7 @@ export type RelatorioDeDesempenho = {
 };
 
 /** O que o chamador sabe no início e o relatório repete. */
-export type ContextoDoRelatorio = Pick<RelatorioDeDesempenho, "app" | "ambiente" | "qualidadePedida" | "cameraPedida" | "overlay" | "laboratorio"> & Partial<Pick<RelatorioDeDesempenho, "modoLeve" | "previaSemImagem">>;
+export type ContextoDoRelatorio = Pick<RelatorioDeDesempenho, "app" | "ambiente" | "qualidadePedida" | "cameraPedida" | "overlay" | "laboratorio"> & Partial<Pick<RelatorioDeDesempenho, "modoLeve" | "previaSemImagem" | "bloqueiosDeToque">>;
 
 export type DepsDoMedidor = {
   /** requestAnimationFrame: o callback recebe o carimbo do quadro (ms). */

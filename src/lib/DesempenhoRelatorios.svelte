@@ -29,7 +29,7 @@
     return t("ajustes.desempenho_memoria", { ram: m.ramFaixaGb ?? "?", livre: m.livreMinMb, queda: m.quedaLivreMb ?? "?" });
   };
   const marcas = (r: (typeof relatorios)[number]) =>
-    [`${r.qualidadePedida.altura}p${r.qualidadePedida.fps}`, t("ajustes.lab_taxa_hz", { n: r.laboratorio?.taxaHz ?? 30 }), r.laboratorio?.overlayAoVivo === false ? t("ajustes.desempenho_sem_overlay") : "", r.laboratorio?.gravarVideo === false ? t("ajustes.desempenho_sem_video") : ""]
+    [`${r.qualidadePedida.altura}p${r.qualidadePedida.fps}`, t("ajustes.lab_taxa_hz", { n: r.laboratorio?.taxaHz ?? 30 }), r.laboratorio?.overlayAoVivo === false ? t("ajustes.desempenho_sem_overlay") : "", r.laboratorio?.gravarVideo === false ? t("ajustes.desempenho_sem_video") : "", r.bloqueiosDeToque === false ? t("ajustes.desempenho_sem_bloqueios") : ""]
       .filter(Boolean)
       .join(" · ");
 

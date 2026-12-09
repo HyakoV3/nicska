@@ -35,6 +35,8 @@
   :global(html) { touch-action: pan-x pan-y; -webkit-tap-highlight-color: transparent; }
   /* Sem puxar para atualizar nem o elástico/brilho de fim de rolagem na página (o app não recarrega assim; trazido do BibliotecaMusical). Listas que rolam por conta própria podem usar `overscroll-behavior-y: contain`. */
   :global(html, body) { overscroll-behavior: none; }
+  /* Laboratório, bloqueios de toque desligados: só enquanto a tela cheia está aberta (TelaCheia.svelte põe e tira o atributo), para comparar com o 0.1.2. */
+  :global(html[data-sem-bloqueios-de-toque]) { touch-action: auto; }
   :global(:root) {
     font-family: system-ui, sans-serif;
     color: var(--texto);

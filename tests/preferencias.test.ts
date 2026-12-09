@@ -171,15 +171,21 @@ describe("registro (Ajustes → Registro, V2b)", () => {
 
 describe("laboratório de desempenho", () => {
   it("o padrão é overlay ligado, 30 Hz, medir ligado e gravar o vídeo", () => {
-    expect(laboratorioPadrao()).toEqual({ overlayAoVivo: true, taxaHz: 30, medirDesempenho: true, gravarVideo: true, previaSemImagem: false });
+    expect(laboratorioPadrao()).toEqual({ overlayAoVivo: true, taxaHz: 30, medirDesempenho: true, gravarVideo: true, previaSemImagem: false, bloqueiosDeToque: true });
     expect(lerLaboratorio()).toEqual(laboratorioPadrao());
   });
   it("guarda e lê de volta", () => {
-    salvarLaboratorio({ overlayAoVivo: false, taxaHz: 10, medirDesempenho: false, gravarVideo: false, previaSemImagem: true });
-    expect(lerLaboratorio()).toEqual({ overlayAoVivo: false, taxaHz: 10, medirDesempenho: false, gravarVideo: false, previaSemImagem: true });
+    salvarLaboratorio({ overlayAoVivo: false, taxaHz: 10, medirDesempenho: false, gravarVideo: false, previaSemImagem: true, bloqueiosDeToque: false });
+    expect(lerLaboratorio()).toEqual({ overlayAoVivo: false, taxaHz: 10, medirDesempenho: false, gravarVideo: false, previaSemImagem: true, bloqueiosDeToque: false });
+  });
+  it("bloqueios de toque: guardado antes da chave existir (0.1.7), fica ligado; desligado, é lido", () => {
+    mem["prefs.laboratorio"] = JSON.stringify({ overlayAoVivo: true, taxaHz: 30, medirDesempenho: true, gravarVideo: true, previaSemImagem: false });
+    expect(lerLaboratorio().bloqueiosDeToque).toBe(true);
+    mem["prefs.laboratorio"] = JSON.stringify({ bloqueiosDeToque: false });
+    expect(lerLaboratorio()).toEqual({ ...laboratorioPadrao(), bloqueiosDeToque: false });
   });
   it("lixo vale o padrão, campo a campo", () => {
-    mem["prefs.laboratorio"] = JSON.stringify({ overlayAoVivo: "não", taxaHz: 45, medirDesempenho: 1, gravarVideo: false, previaSemImagem: "sim" });
+    mem["prefs.laboratorio"] = JSON.stringify({ overlayAoVivo: "não", taxaHz: 45, medirDesempenho: 1, gravarVideo: false, previaSemImagem: "sim", bloqueiosDeToque: 0 });
     expect(lerLaboratorio()).toEqual({ ...laboratorioPadrao(), gravarVideo: false });
     mem["prefs.laboratorio"] = JSON.stringify({ taxaHz: "60" });
     expect(lerLaboratorio().taxaHz).toBe(30);
