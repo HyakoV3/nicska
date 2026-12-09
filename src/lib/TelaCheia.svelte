@@ -5,8 +5,7 @@
   import OverlayAoVivo from "./OverlayAoVivo.svelte";
   import Previa from "./Previa.svelte";
   import { i18n } from "./i18n/index.svelte";
-  import { abrirBateria, avisoDeEnergia, lerEnergia } from "./energia";
-  import { modoLeveLigado, previaSemImagemEfetiva } from "./modoLeve";
+  import { modoLeveLigado } from "./modoLeve";
   import { registrarNivel } from "./navegacao";
   import { soltarOrientacao, travarOrientacao } from "./orientacao";
   import { guardarRelatorioDeDesempenho, lerAvisoEnquadrarVisto, lerAvisoVideoVisto, lerLaboratorio, lerOverlay, lerQualidade, lerRegistro, salvarAvisoEnquadrarVisto, salvarAvisoVideoVisto } from "./preferencias";
@@ -14,6 +13,8 @@
   import { manterTelaAcesa } from "./telaAcesa";
   import { manterImersivo } from "./telaImersiva";
   import type { Instantaneo } from "./timer";
+  import { contextoDaAdaptacao, efeitosDaSessao, type AvisoDaEnergia, type PlanoDeAdaptacao } from "./video/adaptacao";
+  import { abrirAdaptacao } from "./video/adaptacaoDaTela";
   import { chaveDoSemVideo } from "./video/avisos";
   import { MedidorDeDesempenho } from "./video/desempenho";
   import { ambienteDoNavegador, depsDoNavegador } from "./video/desempenhoNavegador";
@@ -42,10 +43,21 @@
   const camera = lerRegistro().camera;
   // O Laboratório (Ajustes): lido uma vez ao abrir. Com o overlay ao vivo desligado, a tela mostra só a câmera e o botão.
   const lab = lerLaboratorio();
-  /** Modo leve (L-01): lido ao abrir, como o Laboratório; vale nesta gravação. */
-  const leve = modoLeveLigado();
-  /** Prévia sem imagem na corrida (L-02): pela chave do Laboratório ou pelo modo leve com "inclui a prévia sem imagem". Só o `semImagem` do <Previa>; o `fluxo` fica. */
-  const semImagemNaCorrida = previaSemImagemEfetiva(lab, leve);
+  const escolhida = lerQualidade();
+  // A adaptação à energia (A2, video/adaptacaoDaTela.ts): decidida ao abrir (bateria, economia, térmico; a câmera só abre depois, em no máximo 0,5 s) e
+  // reavaliada no enquadrar se o térmico subir. Soma-se ao modo leve de Ajustes (L-01) e às chaves do Laboratório (`efeitos`: o modo leve e a prévia sem
+  // imagem na corrida que valem, L-02; só o `semImagem` do <Previa>, o `fluxo` fica). No Standby a imagem fica: é quando a pessoa confere o enquadramento.
+  let plano = $state<PlanoDeAdaptacao | null>(null);
+  let avisoDeEnergia = $state<AvisoDaEnergia | null>(null);
+  const efeitos = $derived(plano && efeitosDaSessao(lab, modoLeveLigado(), plano));
+  /** O que a adaptação muda no relatório de desempenho: a qualidade pedida, o modo leve e a prévia efetivos e, se houve, os motivos. */
+  const noRelatorio = $derived(plano && efeitos ? contextoDaAdaptacao(plano, efeitos, escolhida) : {});
+  const textoDaFaixa = $derived(
+    avisoDeEnergia?.adaptada
+      ? t("tela_video.aviso_adaptada", { motivo: t(`tela_video.motivo_${avisoDeEnergia.motivo}`) })
+      : [t("tela_video.aviso_energia"), efeitos?.leve ? "" : t("tela_video.aviso_energia_leve")].join(" ").trim(),
+  );
+  $effect(() => abrirAdaptacao({ adaptar: lab.adaptarAEnergia, qualidade: escolhida }, { aoDecidir: (p) => (plano = p), aoAvisar: (a) => (avisoDeEnergia = a), enquadrando: () => fase === "enquadrar" }));
   // Bloqueios de toque (Laboratório, §8b): desligados, a tela cheia volta ao jeito do 0.1.2 (sem `touch-action: none` nem `user-select: none`, menu de toque longo
   // liberado) e o `touch-action: pan-x pan-y` do <html> (+layout.svelte) fica livre enquanto ela está aberta. O viewport (`user-scalable=no` em app.html) NÃO muda:
   // trocá-lo em tempo de execução pode deixar a página ampliada ao sair, e o efeito no WebView não foi testado.
@@ -84,22 +96,6 @@
     relogioDaDica = setTimeout(() => (dica = false), 4000);
   }
   $effect(() => () => void (relogioDaDica && clearTimeout(relogioDaDica)));
-
-  // O aviso de energia, ao abrir: bateria em 15% ou menos e fora da tomada, ou economia de energia ligada. Discreto, não bloqueia nada, some em 6 s ou ao toque.
-  let energiaFraca = $state(false);
-  $effect(() => {
-    let vivo = true;
-    let relogio: ReturnType<typeof setTimeout> | null = null;
-    abrirBateria().then((ler) => {
-      if (!vivo || !avisoDeEnergia(ler?.() ?? null, lerEnergia().economia)) return;
-      energiaFraca = true;
-      relogio = setTimeout(() => (energiaFraca = false), 6000);
-    });
-    return () => {
-      vivo = false;
-      if (relogio) clearTimeout(relogio);
-    };
-  });
 
   /** O Voltar do Android e o Esc: o que a regra mandar para o passo de agora. */
   function voltar() {
@@ -151,7 +147,7 @@
     if (!medidor || enquadrar) return;
     untrack(() => {
       try {
-        medidor.iniciar({ app: versaoDoApp(), ambiente: ambienteDoNavegador(), qualidadePedida: lerQualidade(), cameraPedida: camera, overlay: lerOverlay(), laboratorio: lab, modoLeve: leve, previaSemImagem: semImagemNaCorrida, bloqueiosDeToque: lab.bloqueiosDeToque });
+        medidor.iniciar({ app: versaoDoApp(), ambiente: ambienteDoNavegador(), qualidadePedida: escolhida, cameraPedida: camera, overlay: lerOverlay(), laboratorio: lab, bloqueiosDeToque: lab.bloqueiosDeToque, ...noRelatorio });
       } catch {
         /* sem medição */
       }
@@ -184,9 +180,15 @@
 </script>
 
 <dialog bind:this={caixa} class="tela-cheia" class:bloqueios aria-label={t("tela_video.aria")} oncancel={cancelarEvento} onclose={aoFechar} oncontextmenu={(e) => bloqueios && e.preventDefault()}>
-  <Previa {camera} ocupado={!enquadrar} semImagem={semImagemNaCorrida && fase === "correndo"} bind:fluxo bind:pronta={previaPronta} />
+  {#if plano && efeitos}
+    <!-- A câmera abre com a qualidade do plano; se a reavaliação do enquadrar a baixar, a prévia reabre (depois do Começar o plano não muda mais). -->
+    {#key `${plano.qualidade.altura}p${plano.qualidade.fps}`}
+      <Previa {camera} qualidade={plano.qualidade} ocupado={!enquadrar} semImagem={efeitos.semImagemNaCorrida && fase === "correndo"} bind:fluxo bind:pronta={previaPronta} />
+    {/key}
+  {/if}
   <p class="so-leitor" role="status">{anuncio}</p>
-  {#if energiaFraca}<p class="aviso-energia" role="status" onpointerdown={() => (energiaFraca = false)}>{t("tela_video.aviso_energia")}{#if !leve} {t("tela_video.aviso_energia_leve")}{/if}</p>{/if}
+  <!-- A faixa de energia (some em 6 s ou ao toque): "a gravação foi adaptada" e o motivo, ou, com a adaptação desligada, o aviso antigo. -->
+  {#if avisoDeEnergia}<p class="aviso-energia" role="status" onpointerdown={() => (avisoDeEnergia = null)}>{textoDaFaixa}</p>{/if}
 
   {#if enquadrar}
     <!-- Sem "Começar": o Standby já foi pedido na aba. A câmera abre aqui (a permissão também) e, pronta, o Standby começa sozinho; até lá só há o Sair, grande, no fundo. -->
@@ -200,7 +202,7 @@
       </Janela>
     {/if}
   {:else}
-    {#if lab.overlayAoVivo}<OverlayAoVivo {snap} {agoraDaEscutaS} {percursoId} />{/if}
+    {#if lab.overlayAoVivo}<OverlayAoVivo {snap} {agoraDaEscutaS} {percursoId} leve={!!efeitos?.leve} />{/if}
     {#if snap.semVideo}<p class="aviso-video" role="status">{t(chaveDoSemVideo(snap.semVideo))}</p>{/if}
     <div class="canto">
       {#if botao}<BotaoSegurar acao={botao} {aoCancelar} {aoParar} aoCedo={mostrarDica} />{/if}

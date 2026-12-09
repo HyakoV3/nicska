@@ -4,7 +4,7 @@
   import type { Percurso } from "./documento";
   import { i18n } from "./i18n/index.svelte";
   import { lerLaboratorio, lerOverlay } from "./preferencias";
-  import { modoLeveLigado, taxaEfetiva } from "./modoLeve";
+  import { taxaEfetiva } from "./modoLeve";
   import { lerAtirador } from "./registro";
   import type { Instantaneo } from "./timer";
   import { centesimosDe, dadosAoVivo, deveAtualizar, opcoesAoVivo, opcoesEssenciais, tempoAoVivoS } from "./video/aoVivo";
@@ -14,22 +14,22 @@
   // anda no relógio do áudio da escuta, o mesmo dos disparos; fora da escuta o laço nem roda. O laço (requestAnimationFrame) só ATRIBUI o tempo quando o centésimo
   // mostrado mudou e passou o intervalo da taxa do Laboratório (padrão 30 Hz): nada de redesenhar o overlay inteiro a cada quadro da tela, por cima da câmera e dos
   // dois gravadores (deveAtualizar, video/aoVivo.ts).
-  let { snap, agoraDaEscutaS, percursoId }: {
+  let { snap, agoraDaEscutaS, percursoId, leve }: {
     snap: Instantaneo;
     /** O relógio do áudio da escuta agora (s), ou nulo sem escuta. */
     agoraDaEscutaS: () => number | null;
     percursoId: string | null;
+    /** Modo leve (L-01), o de Ajustes ou o da adaptação à energia (A2), lido pela tela cheia ao abrir: só o essencial na tela e o cronômetro a no máximo 10 Hz; o vídeo e o overlay da Revisão não mudam. */
+    leve: boolean;
   } = $props();
 
-  // Modo leve (L-01): só o essencial na tela e o cronômetro a no máximo 10 Hz; o vídeo e o overlay da Revisão não mudam.
-  const leve = modoLeveLigado();
-  const opcoes = leve ? opcoesEssenciais() : opcoesAoVivo(lerOverlay());
+  const opcoes = $derived(leve ? opcoesEssenciais() : opcoesAoVivo(lerOverlay()));
   const atirador = lerAtirador(i18n.t("atirador.padrao"));
   /** A data do cabeçalho: hoje (a tentativa começa agora). */
   const data = new Date().toISOString();
   let percurso = $state<Percurso | null>(null);
   let tempoS = $state(-1);
-  const taxaHz = taxaEfetiva(lerLaboratorio().taxaHz, leve);
+  const taxaHz = $derived(taxaEfetiva(lerLaboratorio().taxaHz, leve));
   // Só o que o cronômetro usa, como valores simples: o laço não recomeça a cada disparo (o `snap` é um objeto novo a cada um).
   const estado = $derived(snap.estado);
   const zeroS = $derived(snap.zeroS);

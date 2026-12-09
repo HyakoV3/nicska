@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { abrirBateria, avisoDeEnergia, lerEnergia } from "../src/lib/energia";
+import { abrirBateria, avisoDeEnergia, bateriaBaixa, lerEnergia } from "../src/lib/energia";
 
 describe("avisoDeEnergia", () => {
   it("economia ligada avisa, mesmo carregando ou sem bateria", () => {
@@ -15,6 +15,16 @@ describe("avisoDeEnergia", () => {
   it("sem dados (não sabe) não avisa", () => {
     expect(avisoDeEnergia(null, null)).toBe(false);
     expect(avisoDeEnergia(null, false)).toBe(false);
+  });
+});
+
+describe("bateriaBaixa", () => {
+  it("15% ou menos e fora da tomada; carregando, acima de 15% ou sem dado, não", () => {
+    expect(bateriaBaixa({ nivel: 0.15, carregando: false })).toBe(true);
+    expect(bateriaBaixa({ nivel: 0, carregando: false })).toBe(true);
+    expect(bateriaBaixa({ nivel: 0.1, carregando: true })).toBe(false);
+    expect(bateriaBaixa({ nivel: 0.151, carregando: false })).toBe(false);
+    expect(bateriaBaixa(null)).toBe(false);
   });
 });
 

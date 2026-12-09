@@ -50,8 +50,10 @@ export async function abrirBateria(nav: { getBattery?: () => Promise<GerenteDeBa
 /** Bateria baixa: no máximo 15% e fora da tomada. */
 export const NIVEL_DE_BATERIA_BAIXA = 0.15;
 
+/** A bateria está em 15% ou menos e fora da tomada? Sem dado (nulo), não. */
+export const bateriaBaixa = (bateria: EstadoDeBateria | null): boolean => !!bateria && !bateria.carregando && bateria.nivel <= NIVEL_DE_BATERIA_BAIXA;
+
 /** Mostra o aviso "bateria baixa ou economia de energia"? Sim se a economia está ligada, ou se a bateria está em 15% ou menos e não carrega. Dado nulo (não sabe) não avisa. */
 export function avisoDeEnergia(bateria: EstadoDeBateria | null, economia: boolean | null): boolean {
-  if (economia === true) return true;
-  return !!bateria && !bateria.carregando && bateria.nivel <= NIVEL_DE_BATERIA_BAIXA;
+  return economia === true || bateriaBaixa(bateria);
 }

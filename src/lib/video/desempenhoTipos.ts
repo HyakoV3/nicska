@@ -4,6 +4,7 @@ import type { PrefsLaboratorio } from "../preferenciasLaboratorio";
 import type { PrefsOverlay } from "../preferenciasVideo";
 import type { Energia, EstadoDeBateria } from "../energia";
 import type { LeituraDeMemoria, ResumoDeMemoria } from "../memoria";
+import type { AdaptacaoNoRelatorio } from "./adaptacao";
 import type { Camera, Qualidade } from "./formato";
 import type { ResumoDeIntervalos } from "./desempenhoIntervalos";
 
@@ -55,10 +56,13 @@ export type RelatorioDeDesempenho = {
   cameraReal: ConfigDaCamera | null;
   overlay: PrefsOverlay;
   laboratorio: PrefsLaboratorio;
-  /** O modo leve estava ligado nesta gravação (sobrepõe a taxa do Laboratório e o overlay ao vivo); ausente em relatórios antigos. */
+  /** O modo leve valia nesta gravação, o de Ajustes ou o da adaptação à energia (sobrepõe a taxa do Laboratório e o overlay ao vivo); ausente em relatórios antigos. */
   modoLeve?: boolean;
   /** A prévia ficou sem imagem na fase "correndo" (Laboratório, L-02): o fps entregue medido pelo <video> dessa fase não vale; ausente em relatórios antigos. */
   previaSemImagem?: boolean;
+  /** A gravação foi adaptada sozinha à bateria baixa, à economia de energia ou ao calor (A2, video/adaptacao.ts): os motivos e a qualidade que a pessoa escolheu
+   * (`qualidadePedida`, `modoLeve` e `previaSemImagem` já são os efetivos). Ausente sem adaptação e em relatórios antigos. */
+  adaptacao?: AdaptacaoNoRelatorio;
   /** Os bloqueios de toque da tela cheia (sem pinça nem seleção, desde o 0.1.3) estavam ligados (Laboratório, §8b); ausente em relatórios antigos (eram sempre ligados). */
   bloqueiosDeToque?: boolean;
   fases: Record<FaseDeMedicao, ResumoDeIntervalos>;
@@ -78,7 +82,7 @@ export type RelatorioDeDesempenho = {
 };
 
 /** O que o chamador sabe no início e o relatório repete. */
-export type ContextoDoRelatorio = Pick<RelatorioDeDesempenho, "app" | "ambiente" | "qualidadePedida" | "cameraPedida" | "overlay" | "laboratorio"> & Partial<Pick<RelatorioDeDesempenho, "modoLeve" | "previaSemImagem" | "bloqueiosDeToque">>;
+export type ContextoDoRelatorio = Pick<RelatorioDeDesempenho, "app" | "ambiente" | "qualidadePedida" | "cameraPedida" | "overlay" | "laboratorio"> & Partial<Pick<RelatorioDeDesempenho, "modoLeve" | "previaSemImagem" | "adaptacao" | "bloqueiosDeToque">>;
 
 export type DepsDoMedidor = {
   /** requestAnimationFrame: o callback recebe o carimbo do quadro (ms). */

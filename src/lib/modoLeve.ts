@@ -2,8 +2,9 @@
 // exibida na hora pode ficar mais pobre. Ligado, o overlay AO VIVO da tela cheia mostra só o essencial (STAND BY e cronômetro) e o cronômetro se atualiza a 10 Hz.
 // O vídeo gravado (cru), o overlay da Revisão, a exportação "Com os tempos", o detector e as estatísticas NÃO mudam.
 //
-// Fica DESLIGADO por padrão e só é SUGERIDO: em aparelho com pouca RAM (`navigator.deviceMemory` até 4 GB) Ajustes pergunta "Ativar modo leve?". Por bateria baixa ou
-// calor a tela cheia só lembra que o modo existe, sem gravar "agora não": bateria e calor mudam a cada sessão. A preferência é sempre validada ao ler.
+// Fica DESLIGADO por padrão e só é SUGERIDO: em aparelho com pouca RAM (`navigator.deviceMemory` até 4 GB) Ajustes pergunta "Ativar modo leve?". Com bateria baixa,
+// economia ou calor, a tela cheia o aplica sozinha só naquela gravação (A2, video/adaptacao.ts), sem gravar nada aqui: bateria e calor mudam a cada sessão. A
+// preferência é sempre validada ao ler.
 
 export const CHAVE_MODO_LEVE = "prefs.modo-leve";
 /** Até quantos GB de RAM (o `deviceMemory` é arredondado e chega a no máximo 8) o aparelho é considerado de pouca memória. */
