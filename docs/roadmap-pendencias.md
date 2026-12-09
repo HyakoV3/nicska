@@ -108,6 +108,12 @@ Detalhes e confirmação item a item em [`roadmap-ideas.md`](roadmap-ideas.md) (
 - [x] [C] **L-05** (feito) `$state.raw` em `DetalhePercurso.svelte`.
 - [ ] [R] Decidir se o modo leve entra no padrão ou só como sugestão, depois de L-04 medir o ganho.
 
+## 8e. Qualidade: Tezcat strict e duplicação (plano de 2026-12-08)
+
+Plano completo em [`plano-qualidade-tezcat.md`](plano-qualidade-tezcat.md) (fases Q0 a Q8). Metas: 0 FAIL nos três escopos, metade ou menos dos WARN, e duplicação abaixo de 1% (CSS e marcação) e abaixo de 0,5% (JS/TS). **Só começa depois** das PRs de modo leve, medição de vídeo e `analisar-tentativas.py`.
+
+- [ ] [C] Q0 a Q8, uma PR por fase, com o Tezcat reexecutado e a contagem no corpo da PR.
+
 ## 9. Decisões do mantenedor (registro)
 
 - **2026-11-24: zoom de pinça desabilitado em todo o app, a pedido do mantenedor** (`maximum-scale=1, user-scalable=no` em `src/app.html` e `touch-action: pan-x pan-y` no `html`; na tela cheia da gravação, `touch-action: none`). Motivo: a pinça mudava a escala da câmera e do overlay e atrapalhava os toques durante a tentativa. **Ressalva registrada:** isso contraria a WCAG 1.4.4 (redimensionar texto); fica mitigado porque o app segue o tamanho de fonte do sistema Android e usa `rem`. Se uma revisão de acessibilidade ou a Play Store questionar, a decisão foi do mantenedor, não uma omissão; reverter é voltar o viewport e tirar o `touch-action`.
