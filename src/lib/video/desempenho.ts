@@ -6,6 +6,7 @@
 // pedaços do MediaRecorder de vídeo e o ambiente (aparelho, câmera real, preferências). O relatório é um JSON pequeno; os 10 últimos ficam no aparelho.
 import type { PrefsLaboratorio, PrefsOverlay } from "../preferencias";
 import type { Energia, EstadoDeBateria } from "../energia";
+import { resumirMemoria, type LeituraDeMemoria, type ResumoDeMemoria } from "../memoria";
 import type { Camera, Qualidade } from "./formato";
 
 export type FaseDeMedicao = "standby" | "correndo";
@@ -152,6 +153,8 @@ export type RelatorioDeDesempenho = {
   bateria?: { inicio: EstadoDeBateria | null; fim: EstadoDeBateria | null };
   /** Economia de energia e estado térmico no início e no fim (nulos sem a ponte); ausente em relatórios antigos. */
   energia?: { inicio: Energia; fim: Energia };
+  /** A memória do APARELHO (faixa de RAM, livre mínima e queda da livre) lida no início, ao começar a correr e no fim; ausente em relatórios antigos e sem a ponte. Não é a memória da WebView. */
+  memoria?: ResumoDeMemoria | null;
   /** Os intervalos entre os pedaços do gravador de vídeo (nominal 1000 ms); nulo se nenhum pedaço chegou (vídeo não gravado). */
   pedacosDeVideo: (ResumoDeIntervalos & { nPedacos: number }) | null;
 };
@@ -178,6 +181,8 @@ export type DepsDoMedidor = {
   bateria?: () => Promise<(() => EstadoDeBateria | null) | null>;
   /** A economia de energia e o estado térmico agora. */
   energia?: () => Energia;
+  /** A memória do aparelho agora (`PonteMemoria.kt`). */
+  memoria?: () => LeituraDeMemoria;
 };
 
 /** Acumula os quadros entregues de UMA fase: contagem, duração e intervalos (só contadores e uma lista de tamanho fixo). */
@@ -219,6 +224,8 @@ export class MedidorDeDesempenho {
   private bateriaInicio: EstadoDeBateria | null = null;
   private lerBateria: (() => EstadoDeBateria | null) | null = null;
   private energiaInicio: Energia | null = null;
+  private amostrasDeMemoria: LeituraDeMemoria[] = [];
+  private memoriaDaCorrida = false;
 
   constructor(private readonly d: DepsDoMedidor) {}
 
@@ -270,6 +277,10 @@ export class MedidorDeDesempenho {
     this.soltarEntregues = this.d.observarQuadrosEntregues?.((ms, mt) => this.quadroEntregue(ms, mt)) ?? null;
     this.entreguesAtivo = this.soltarEntregues !== null;
     this.energiaInicio = this.lerEnergia();
+    // A linha de base da memória vem do início da medição (a câmera já está aberta: o que ela ocupou ao abrir fica de fora).
+    this.amostrasDeMemoria = [];
+    this.memoriaDaCorrida = false;
+    this.amostrarMemoria();
     this.bateriaInicio = null;
     this.lerBateria = null;
     const g = ++this.geracao;
@@ -304,6 +315,20 @@ export class MedidorDeDesempenho {
     }
     this.fase = fase;
     this.capturarCamera();
+    // Uma amostra só, na primeira vez que a tentativa começa a correr (este método é chamado de novo a cada mudança de estado).
+    if (this.ativo && fase === "correndo" && !this.memoriaDaCorrida) {
+      this.memoriaDaCorrida = true;
+      this.amostrarMemoria();
+    }
+  }
+
+  private amostrarMemoria(): void {
+    try {
+      const l = this.d.memoria?.();
+      if (l) this.amostrasDeMemoria.push(l);
+    } catch {
+      /* sem memória: a amostra não entra */
+    }
   }
 
   /** Guarda as configurações reais da câmera, se ela as diz (pode ser chamado à vontade; o último valor lido vale). */
@@ -345,6 +370,7 @@ export class MedidorDeDesempenho {
       /* sem bateria */
     }
     this.capturarCamera();
+    this.amostrarMemoria();
     const fim = this.d.qualidadeDoVideo?.() ?? null;
     const ini = this.videoInicio;
     const duracaoMs = Math.round(agora - this.inicioMs);
@@ -361,6 +387,7 @@ export class MedidorDeDesempenho {
       cameraEntregue: this.entreguesAtivo ? { fpsPedido: this.contexto.qualidadePedida.fps, standby: this.entregues.standby.resumo(), correndo: this.entregues.correndo.resumo() } : null,
       bateria: { inicio: this.bateriaInicio, fim: bateriaFim },
       energia: { inicio: this.energiaInicio ?? { economia: null, termico: null }, fim: this.lerEnergia() },
+      memoria: resumirMemoria(this.amostrasDeMemoria),
       pedacosDeVideo: this.nPedacos > 0 ? { ...this.pedacos.resumo(), nPedacos: this.nPedacos } : null,
     };
   }

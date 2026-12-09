@@ -496,6 +496,7 @@ export const pt = {
   "ajustes.desempenho_vazio": "Nenhum relatório ainda. Grave uma tentativa em tela cheia com “Medir desempenho” ligado no Laboratório.",
   "ajustes.desempenho_fase": "{fase}: p95 {p95} ms · {lentos} de {n} quadros acima de 50 ms",
   "ajustes.desempenho_fase_fps": "{fase}: p95 {p95} ms · {lentos} de {n} quadros acima de 50 ms · câmera entregou {fps} fps",
+  "ajustes.desempenho_memoria": "Memória do aparelho (não só do app): RAM de {ram} GB, livre mínima {livre} MB, queda de {queda} MB.",
   "ajustes.desempenho_configurado": "Câmera configurada a {fps} fps (é o configurado, não o entregue)",
   "ajustes.desempenho_antes": "Antes do apito",
   "ajustes.desempenho_correndo": "Correndo",

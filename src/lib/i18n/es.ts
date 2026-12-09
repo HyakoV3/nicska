@@ -496,6 +496,7 @@ export const es: Dicionario = {
   "ajustes.desempenho_vazio": "Aún no hay informes. Graba un intento a pantalla completa con “Medir rendimiento” activado en el Laboratorio.",
   "ajustes.desempenho_fase": "{fase}: p95 {p95} ms · {lentos} de {n} fotogramas por encima de 50 ms",
   "ajustes.desempenho_fase_fps": "{fase}: p95 {p95} ms · {lentos} de {n} fotogramas por encima de 50 ms · la cámara entregó {fps} fps",
+  "ajustes.desempenho_memoria": "Memoria del dispositivo (no solo de la app): RAM de {ram} GB, libre mínima {livre} MB, caída de {queda} MB.",
   "ajustes.desempenho_configurado": "Cámara configurada a {fps} fps (configurado, no entregado)",
   "ajustes.desempenho_antes": "Antes del pitido",
   "ajustes.desempenho_correndo": "Corriendo",

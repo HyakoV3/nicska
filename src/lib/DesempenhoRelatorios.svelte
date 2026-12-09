@@ -23,6 +23,11 @@
     const fps = fpsRealDaFase(r, fase); // o ENTREGUE pela câmera (o configurado vai na linha própria)
     return fps === null ? t("ajustes.desempenho_fase", { fase: t(rotulo), p95: f.p95Ms.toFixed(1), lentos: f.acima50, n: f.n }) : t("ajustes.desempenho_fase_fps", { fase: t(rotulo), p95: f.p95Ms.toFixed(1), lentos: f.acima50, n: f.n, fps });
   };
+  const memoriaTexto = (r: (typeof relatorios)[number]) => {
+    const m = r.memoria;
+    if (!m || m.livreMinMb === null) return "";
+    return t("ajustes.desempenho_memoria", { ram: m.ramFaixaGb ?? "?", livre: m.livreMinMb, queda: m.quedaLivreMb ?? "?" });
+  };
   const marcas = (r: (typeof relatorios)[number]) =>
     [`${r.qualidadePedida.altura}p${r.qualidadePedida.fps}`, t("ajustes.lab_taxa_hz", { n: r.laboratorio?.taxaHz ?? 30 }), r.laboratorio?.overlayAoVivo === false ? t("ajustes.desempenho_sem_overlay") : "", r.laboratorio?.gravarVideo === false ? t("ajustes.desempenho_sem_video") : ""]
       .filter(Boolean)
@@ -57,6 +62,7 @@
       <li>
         <strong>{quando(r.quando)}</strong> <span class="meta">{marcas(r)}</span>
         {#each FASES as [fase, rotulo] (fase)}<span class="linha">{faseTexto(r, fase, rotulo)}</span>{/each}
+        {#if memoriaTexto(r)}<span class="linha">{memoriaTexto(r)}</span>{/if}
         {#if fpsConfigurado(r) !== null}<span class="meta">{t("ajustes.desempenho_configurado", { fps: fpsConfigurado(r) ?? 0 })}</span>{/if}
       </li>
     {/each}

@@ -41,6 +41,8 @@ class MainActivity : TauriActivity() {
     webView.addJavascriptInterface(PonteTela(this), "NkTela")
     // A ponte da energia: `window.NkEnergia`, só lê a economia de energia e o estado térmico (diagnóstico de desempenho e aviso na gravação).
     webView.addJavascriptInterface(PonteEnergia(this), "NkEnergia")
+    // A ponte da memória: `window.NkMemoria`, só lê a RAM total e a livre do aparelho (relatório do diagnóstico de desempenho do vídeo).
+    webView.addJavascriptInterface(PonteMemoria(this), "NkMemoria")
     outra.receber(pendente)
     pendente = null
   }

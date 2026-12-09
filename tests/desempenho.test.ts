@@ -298,6 +298,21 @@ describe("relatórios antigos e novos", () => {
     expect(fpsRealDaFase(r, "correndo")).toBeNull();
     expect(fpsRealDaFase(r, "standby")).toBe(29.8);
   });
+  it("memória: amostra no início, ao começar a correr (uma vez só) e no fim; sem a função, nulo", () => {
+    const MB = 2 ** 20;
+    const livres = [1000, 800, 900];
+    let n = 0;
+    const { m } = montar({ memoria: () => ({ totalBytes: 4 * 2 ** 30, livreBytes: livres[n++] * MB, limiarBytes: null, pouca: false, baixaRam: false }) });
+    m.iniciar(contexto());
+    m.marcarFase("correndo");
+    m.marcarFase("correndo"); // o efeito da tela cheia repete: não amostra de novo
+    const r = m.parar()!;
+    expect(n).toBe(3);
+    expect(r.memoria).toEqual({ ramFaixaGb: 4, livreMinMb: 800, quedaLivreMb: 200, pouca: false, baixaRam: false, amostras: 3 });
+    const b = montar();
+    b.m.iniciar(contexto());
+    expect(b.m.parar()!.memoria).toBeNull();
+  });
   it("registra a prévia sem imagem no relatório", () => {
     const a = montar();
     a.m.iniciar({ ...contexto(), previaSemImagem: true });
