@@ -21,7 +21,7 @@ export function relatarVideoB({ p, video, m, reproducao }: { p: { modo: Modo; se
   return {
     mimePedido: m.gravadorB?.mimePedido ?? null, mimeDoGravador: m.gravadorB?.gravador.mimeType ?? null, tipoDoBlob: m.blobB?.type ?? null,
     bytes, pedacos: m.gravadorB?.pedacos.length ?? 0, bytesPorSegundo: bytesPorSegundo(bytes, m.segundosB),
-    razaoDoEsperado: razaoDoEsperado(bytes, m.segundosB, VIDEO_BITS_POR_SEGUNDO + BITS_POR_SEGUNDO),
+    razaoDoEsperado: razaoDoEsperado({ bytes, segundos: m.segundosB, bits: VIDEO_BITS_POR_SEGUNDO + BITS_POR_SEGUNDO }),
     segundosGravados: Math.round(m.segundosB * 100) / 100, segundosPedidos: p.segundos,
     settingsInicio: video.settingsInicio, settingsFim: m.settingsFim, primeiroQuadro: video.primeiroQuadro,
     resolucaoMudou: video.settingsInicio.width !== m.settingsFim?.width || video.settingsInicio.height !== m.settingsFim?.height,
@@ -34,7 +34,7 @@ export function relatarAudioA({ t, segundosPedidos, filtros }: { t: { blob: Blob
   const bytes = t?.blob.size ?? 0;
   return {
     mime: t?.tipo ?? null, tipoDoBlob: t?.blob.type ?? null, bytes, segundos: t ? Math.round(t.segundos * 100) / 100 : 0, segundosPedidos,
-    bytesPorSegundo: bytesPorSegundo(bytes, t?.segundos ?? 0), razaoDoEsperado: razaoDoEsperado(bytes, t?.segundos ?? 0, BITS_POR_SEGUNDO), filtrosDesligados: filtros,
+    bytesPorSegundo: bytesPorSegundo(bytes, t?.segundos ?? 0), razaoDoEsperado: razaoDoEsperado({ bytes, segundos: t?.segundos ?? 0, bits: BITS_POR_SEGUNDO }), filtrosDesligados: filtros,
   };
 }
 

@@ -45,8 +45,8 @@ describe("estatísticas", () => {
   it("bytes por segundo e razão do esperado", () => {
     expect(bytesPorSegundo(2_500_000, 10)).toBe(250_000);
     expect(bytesPorSegundo(10, 0)).toBe(0);
-    expect(razaoDoEsperado(2_580_000, 10, 2_064_000)).toBe(1);
-    expect(razaoDoEsperado(1, 0, 1000)).toBe(0);
+    expect(razaoDoEsperado({ bytes: 2_580_000, segundos: 10, bits: 2_064_000 })).toBe(1);
+    expect(razaoDoEsperado({ bytes: 1, segundos: 0, bits: 1000 })).toBe(0);
   });
   it("resume o fps e conta quadros atrasados", () => {
     const ok = Array.from({ length: 31 }, (_, i) => i * (1000 / 30));
@@ -136,6 +136,6 @@ describe("relatório", () => {
   it("nomes de arquivo", () => {
     const q = new Date(2026, 10, 7, 9, 5, 3);
     expect(nomeDoRelatorio(q)).toBe("nicska-spike-s1-20261107-0905.json");
-    expect(nomeDoVideoDeTeste("720p30", q, "webm")).toBe("nicska-spike-720p30-20261107-090503.webm");
+    expect(nomeDoVideoDeTeste({ modo: "720p30", quando: q, extensao: "webm" })).toBe("nicska-spike-720p30-20261107-090503.webm");
   });
 });

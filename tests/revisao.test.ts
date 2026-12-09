@@ -151,18 +151,18 @@ describe("reprocessar repete o ao vivo (CONS-024)", () => {
 describe("decimarEnvelope (CONS-048)", () => {
   it("com até o máximo de pontos devolve todos, sem mudar", () => {
     const e = Float32Array.from([0.1, 0.5, 0.2]);
-    expect(decimarEnvelope(e, 0, 3, 1000)).toEqual([{ indice: 0, pico: Float32Array.from([0.1])[0] }, { indice: 1, pico: 0.5 }, { indice: 2, pico: Float32Array.from([0.2])[0] }]);
+    expect(decimarEnvelope(e, { ini: 0, fim: 3, maximo: 1000 })).toEqual([{ indice: 0, pico: Float32Array.from([0.1])[0] }, { indice: 1, pico: 0.5 }, { indice: 2, pico: Float32Array.from([0.2])[0] }]);
   });
   it("decima em no máximo `maximo` pontos, guardando o pico de cada grupo", () => {
     const e = new Float32Array(36000);
     e[12345] = 0.9;
-    const d = decimarEnvelope(e, 0, e.length, 1000);
+    const d = decimarEnvelope(e, { ini: 0, fim: e.length, maximo: 1000 });
     expect(d.length).toBeLessThanOrEqual(1000);
     expect(Math.max(...d.map((p) => p.pico))).toBeCloseTo(0.9, 6);
   });
   it("limita o intervalo ao envelope e devolve vazio se não há nada", () => {
-    expect(decimarEnvelope(new Float32Array(10), -5, 99, 4).length).toBeLessThanOrEqual(4);
-    expect(decimarEnvelope(new Float32Array(10), 8, 3)).toEqual([]);
+    expect(decimarEnvelope(new Float32Array(10), { ini: -5, fim: 99, maximo: 4 }).length).toBeLessThanOrEqual(4);
+    expect(decimarEnvelope(new Float32Array(10), { ini: 8, fim: 3 })).toEqual([]);
   });
 });
 
