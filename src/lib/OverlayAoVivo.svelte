@@ -7,13 +7,14 @@
   import { taxaEfetiva } from "./modoLeve";
   import { lerAtirador } from "./registro";
   import type { Instantaneo } from "./timer";
-  import { centesimosDe, dadosAoVivo, deveAtualizar, opcoesAoVivo, opcoesEssenciais, tempoAoVivoS } from "./video/aoVivo";
+  import { dadosAoVivo, opcoesAoVivo, opcoesEssenciais, tempoAoVivoS } from "./video/aoVivo";
+  import { ligarLacoDoCronometro } from "./video/lacoAoVivo";
 
   // O overlay AO VIVO da tela cheia (V2b): o mesmo OverlayDoVideo da Revisão, por cima da câmera, com STAND BY antes do apito e depois o cronômetro, os
   // splits e os disparos do Timer na hora. Só visual: o vídeo é gravado cru e o overlay da Revisão é redesenhado com os disparos revisados. O cronômetro
-  // anda no relógio do áudio da escuta, o mesmo dos disparos; fora da escuta o laço nem roda. O laço (requestAnimationFrame) só ATRIBUI o tempo quando o centésimo
+  // anda no relógio do áudio da escuta, o mesmo dos disparos; fora da escuta o laço nem roda. O laço só ATRIBUI o tempo quando o centésimo
   // mostrado mudou e passou o intervalo da taxa do Laboratório (padrão 30 Hz): nada de redesenhar o overlay inteiro a cada quadro da tela, por cima da câmera e dos
-  // dois gravadores (deveAtualizar, video/aoVivo.ts).
+  // dois gravadores (deveAtualizar, video/aoVivo.ts). Abaixo de 60 Hz ele nem acorda a cada quadro: um temporizador alinhado à taxa (A7, video/lacoAoVivo.ts).
   let { snap, agoraDaEscutaS, percursoId, leve }: {
     snap: Instantaneo;
     /** O relógio do áudio da escuta agora (s), ou nulo sem escuta. */
@@ -49,24 +50,8 @@
     const z = zeroS;
     const inicial = tempoAoVivoS(e, z, agoraDaEscutaS());
     tempoS = inicial;
-    if (e !== "escutando") return;
     // Nunca ler `tempoS` aqui dentro: o efeito o escreve, e lê-lo o tornaria dependência (cada atualização reiniciaria o laço e anularia o limite de taxa).
-    let ultimoCs = centesimosDe(inicial);
-    let ultimoTs = performance.now();
-    let id = 0;
-    const quadro = () => {
-      const novo = tempoAoVivoS(e, z, agoraDaEscutaS());
-      const cs = centesimosDe(novo);
-      const agora = performance.now();
-      if (deveAtualizar({ ultimoMostradoCs: ultimoCs, novoCs: cs, ultimoTs, agoraTs: agora, taxaHz })) {
-        tempoS = novo;
-        ultimoCs = cs;
-        ultimoTs = agora;
-      }
-      id = requestAnimationFrame(quadro);
-    };
-    id = requestAnimationFrame(quadro);
-    return () => cancelAnimationFrame(id);
+    if (e === "escutando") return ligarLacoDoCronometro({ ler: () => tempoAoVivoS(e, z, agoraDaEscutaS()), mostrar: (s) => (tempoS = s), inicialS: inicial, taxaHz });
   });
 </script>
 
