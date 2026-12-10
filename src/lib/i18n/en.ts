@@ -30,6 +30,7 @@ export const en: Dicionario = {
   "sobre.nome_titulo": "The name",
   "sobre.aviso_titulo": "Independent app",
   "sobre.aviso": "This app is independent and unofficial. It has no connection with IPSC, CBTP or any shot timer maker.",
+  "sobre.aviso_concordo": "I agree",
   "sobre.intro": "Nicska is a free app that works as an IPSC shot timer: it plays the start beep, listens to the microphone, marks each shot and shows the first shot, the splits and the total time.",
   "sobre.como_titulo": "How it works",
   "sobre.como": "The beep comes from the device itself and is detected by the microphone together with the shots, so the sound latency cancels out. Everything runs on the device, offline.",

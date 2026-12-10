@@ -30,6 +30,7 @@ export const pt = {
   "sobre.nome_titulo": "O nome",
   "sobre.aviso_titulo": "Aplicativo independente",
   "sobre.aviso": "Este aplicativo é independente e não oficial. Não tem ligação com a IPSC, a CBTP nem com fabricantes de shot timers.",
+  "sobre.aviso_concordo": "Concordo",
   "sobre.intro": "Nicska é um aplicativo gratuito que faz o papel de um shot timer de IPSC: dá o apito, escuta o microfone, marca cada disparo e mostra o primeiro disparo, os splits e o tempo total.",
   "sobre.como_titulo": "Como funciona",
   "sobre.como": "O apito sai do próprio aparelho e é detectado no microfone, junto com os disparos, para a latência do som se anular. Tudo roda no aparelho, sem conexão.",
