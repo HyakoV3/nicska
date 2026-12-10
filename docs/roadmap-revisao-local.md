@@ -39,8 +39,8 @@ for id in $(gh run list --workflow "Code Review" --limit 30 --json databaseId,co
 
 ## P3: Timer, escuta, apito, histórico
 
-- [ ] **R18** `timerSessao.ts:56-58` `encerrar` (hipótese, pré-existente, M): `Promise.all([video.parar(), pararEscuta])` sem `try`; se `video.parar()` rejeitar, `encerrando` fica `true` e a tentativa nunca vira resultado nem erro (a UI trava até cancelar). Capturar o erro do vídeo e seguir com o áudio.
-- [ ] **R19** `SessaoDoTimer` (melhoria, P): `geracao`, `encerrando`, `prefs`, `id` e `inicioIso` viraram públicos e mutáveis e o `Timer` faz `sessao.geracao++` de fora. Expor `invalidar()`.
+- [x] **R18** `timerSessao.ts:56-58` `encerrar` (hipótese, pré-existente, M): `Promise.all([video.parar(), pararEscuta])` sem `try`; se `video.parar()` rejeitar, `encerrando` fica `true` e a tentativa nunca vira resultado nem erro (a UI trava até cancelar). Capturar o erro do vídeo e seguir com o áudio.
+- [x] **R19** `SessaoDoTimer` (melhoria, P): `geracao`, `encerrando`, `prefs`, `id` e `inicioIso` viraram públicos e mutáveis e o `Timer` faz `sessao.geracao++` de fora. Expor `invalidar()`.
 - [ ] **R20** `ligarTimerDaAba` (pré-existente, P): se `ligarServicoAndroid` ou `interromperVideoAoEsconder` lançar, `soltar` nunca é devolvido e os listeners e a escuta ligados vazam. Montar em `try/catch` e soltar o que já foi ligado.
 - [ ] **R21** `Apito.agora()` removido e `estado` público e mutável (confirmado, P): manter um `agora()` fino na classe.
 - [ ] **R22** `ListaTentativas.svelte:concluirTroca` (hipótese, pré-existente, P): se `armazenamento.percursos()` rejeitar em `nomeDoPercursoPorId`, `onaviso` e `onmudou` nunca rodam. `.catch(() => "")`.

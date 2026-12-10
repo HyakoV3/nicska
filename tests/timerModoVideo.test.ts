@@ -31,6 +31,19 @@ describe("Timer: modo vídeo (V1b)", () => {
     expect(t.instantaneo.resultado!.disparosMs).toEqual([980]); // o zero e as medições seguem só pelo áudio
   });
 
+  it("a parada do vídeo rejeita: o áudio segue e a tentativa vira resultado em vez de travar", async () => {
+    const video = { ...falso(), parar: vi.fn(async () => Promise.reject(new Error("falha ao parar"))) };
+    const { t, r, evento } = montar({ sorteio: 0, video });
+    await t.iniciar(timerPadrao(), VIDEO);
+    await nl();
+    await r.avancar(1000);
+    evento("apito", 11.02);
+    evento("disparo", 12);
+    await t.parar();
+    expect(t.instantaneo.estado).toBe("resultado");
+    expect(t.instantaneo.resultado!.disparosMs).toEqual([980]);
+  });
+
   it("câmera negada: a tentativa segue só com áudio e o instantâneo diz por quê", async () => {
     const video = falso("negada");
     const { t, apito } = montar({ video });
