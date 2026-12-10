@@ -61,6 +61,10 @@ describe("GravadorDeVideo: gravar", () => {
     expect(g.fluxo.getVideoTracks()).toHaveLength(1);
     expect(fabricas.gravador).toHaveBeenCalledWith(expect.anything(), "video/webm;codecs=vp8,opus", qualidadePadrao());
   });
+  it("um gravador que não passou pelo construtor (mock) não lança ao ouvir pedaços", () => {
+    const solto = ouvirPedacosDoVideo({} as never, () => {});
+    expect(() => solto()).not.toThrow();
+  });
   it("o gancho dos pedaços avisa a cada pedaço com dados (o vazio não conta), cancela e não atrapalha se o ouvinte falhar", async () => {
     const { v, gravadores, banco, pedido } = montar();
     const avisos: number[] = [];

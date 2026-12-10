@@ -93,6 +93,13 @@ describe("ponte do Android", () => {
     expect(b.p.enviar).not.toHaveBeenCalled();
   });
 
+  it("falha ao preparar o arquivo (antes da entrega) vira erro, não rejeição", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    ponteFalsa();
+    const estranho = { size: 1, get type(): string { throw new Error("tipo ilegível"); } } as unknown as Blob;
+    expect(await compartilharArquivo({ blob: estranho, nome: "a", titulo: "t" })).toBe("erro");
+  });
+
   it("envia um de cada vez, sem misturar os arquivos", async () => {
     const eventos: string[] = [];
     ponteFalsa({

@@ -37,7 +37,7 @@ export function ouvirPedacosDoVideo(gravador: GravadorDeVideo, ouvinte: () => vo
 export function ouvirPedacosDoVideo(gravador: GravadorDeVideo | null | undefined, ouvinte: () => void): (() => void) | undefined;
 export function ouvirPedacosDoVideo(gravador: GravadorDeVideo | null | undefined, ouvinte: () => void): (() => void) | undefined {
   if (!gravador) return undefined;
-  return avisosDoGravador.get(gravador)!.ouvir(ouvinte);
+  return avisosDoGravador.get(gravador)?.ouvir(ouvinte) ?? (() => {}); // gravador que não passou pelo construtor (mock, Proxy): nada a ouvir
 }
 
 export class GravadorDeVideo {

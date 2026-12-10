@@ -54,10 +54,10 @@ async function entregar(envio: Envio, { original, foiOriginal }: { original: Env
 }
 
 async function enviarAgora(original: Envio): Promise<Resultado> {
-  const convertido = await prepararOgg(original);
-  const foiOriginal = ehWebm(original.blob) && !convertido;
-  const opcoes = { original: convertido ? original : null, foiOriginal };
   try {
+    const convertido = await prepararOgg(original);
+    const foiOriginal = ehWebm(original.blob) && !convertido;
+    const opcoes = { original: convertido ? original : null, foiOriginal };
     return await entregar(convertido ?? original, opcoes);
   } catch (e) {
     return resultadoDoErro(e);
