@@ -76,6 +76,9 @@ export function salvarTimer(p: PrefsTimer) {
 /** O aviso da voz do Standby (baia vizinha) aparece uma única vez na vida do app; esta marca guarda que já apareceu. */
 export const { ler: lerAvisoVozVisto, salvar: salvarAvisoVozVisto } = marcaDeUmaVez("prefs.avisoVozVisto", "visto");
 
+/** O aviso "aplicativo independente e não oficial" (Ajustes) fica no topo até a pessoa tocar em "Concordo"; depois some (o texto segue fixo em Sobre). Esta marca guarda o "Concordo". */
+export const { ler: lerAvisoIndependenteVisto, salvar: salvarAvisoIndependenteVisto } = marcaDeUmaVez("prefs.avisoIndependenteVisto", "visto");
+
 /** A orientação de primeiro uso (e o pré-aviso do microfone) aparece na tela do Timer até a pessoa tocar em Standby uma vez. */
 export const { ler: lerPrimeiroStandbyFeito, salvar: salvarPrimeiroStandbyFeito } = marcaDeUmaVez("prefs.primeiroStandbyFeito", "feito");
 

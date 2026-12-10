@@ -18,13 +18,19 @@
   import { usarVoltar } from "$lib/navegacao";
   import { ESTILOS, TEMAS, estilo, tema, type Estilo, type Tema } from "$lib/tema.svelte";
   import { CREDITOS, semLicenca, textoDaLicenca } from "$lib/licencas";
-  import { lerAjustes, lerRegistro, salvarAjustes } from "$lib/preferencias";
+  import { lerAjustes, lerAvisoIndependenteVisto, lerRegistro, salvarAjustes, salvarAvisoIndependenteVisto } from "$lib/preferencias";
 
   const t = (c: Parameters<typeof i18n.t>[0], p?: Record<string, string | number>) => i18n.t(c, p);
   const voltar = usarVoltar();
 
   // Cada bloco é um cartão recolhível, fechado de saída: a linha de resumo ao lado do título mostra o estado sem abrir. Aparência e Idioma
   // lembram se a pessoa os deixou abertos (`prefs.ajustes`); Sobre e Créditos abrem sempre fechados.
+  // O aviso "aplicativo independente e não oficial" fica no topo até a pessoa dizer "Concordo"; aí some e a escolha é guardada (o texto segue fixo em Sobre).
+  let ciente = $state(lerAvisoIndependenteVisto());
+  function concordar() {
+    salvarAvisoIndependenteVisto();
+    ciente = true;
+  }
   const lembrado = lerAjustes();
   let aparenciaAberta = $state(lembrado.aparencia);
   let idiomaAberto = $state(lembrado.idioma);
@@ -70,6 +76,8 @@
 
 <!-- Os textos de Sobre e de Créditos, cada um num cartão que abre sempre fechado. -->
 {#snippet sobre()}
+  <!-- O aviso de app não oficial também mora aqui, fixo: o destaque do topo some depois do "Concordo", mas quem abre o Sobre sempre o encontra. -->
+  <p id="aviso-sobre"><strong>{t("sobre.aviso_titulo")}.</strong> {t("sobre.aviso")}</p>
   <p>{t("sobre.intro")}</p>
   {#each SOBRE as [titulo, texto] (titulo)}
     <h3>{t(titulo)}</h3>
@@ -105,9 +113,14 @@
 <Barra titulo={t("ajustes.titulo")} {voltar} rotuloVoltar={t("nav.voltar")} />
 
 <main class="coluna conteudo">
-  <section>
-    <Aviso tipo="info"><strong>{t("sobre.aviso_titulo")}</strong><br />{t("sobre.aviso")}</Aviso>
-  </section>
+  {#if !ciente}
+    <section id="aviso-independente">
+      <Aviso tipo="info">
+        <strong>{t("sobre.aviso_titulo")}</strong><br />{t("sobre.aviso")}
+        <div class="acao-aviso"><button class="botao primario" id="aviso-concordo" onclick={concordar}>{t("sobre.aviso_concordo")}</button></div>
+      </Aviso>
+    </section>
+  {/if}
 
   <section>
     <Cartao id="cartao-aparencia" titulo={t("ajustes.aparencia")} resumo={resumoAparencia} bind:aberto={aparenciaAberta} aoAlternar={lembrar("aparencia")}>
@@ -218,6 +231,8 @@
   section { margin-bottom: 0.9rem; }
   .versao { margin: 0 0 1.5rem; text-align: center; }
   .spike { display: inline-block; min-height: 3rem; line-height: 3rem; color: var(--suave); font-size: 0.8rem; }
+  .acao-aviso { margin-top: 0.6rem; }
+  #aviso-concordo { min-height: var(--toque-minimo, 3rem); }
   .sobre p, .sobre li { line-height: 1.5; }
   .sobre h3 { margin: 1.1rem 0 0.3rem; font-size: 0.95rem; }
   .sobre ul { margin: 0; padding-left: 1.2rem; }
