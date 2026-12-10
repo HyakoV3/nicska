@@ -115,8 +115,8 @@ def sinal_sintetico(semente: int = 7) -> array:
 class Ambiente:
     """Pasta temporária com o ffmpeg e o espeak-ng falsos no PATH e o registro das chamadas."""
 
-    def __init__(self, tmp: Path, com_espeak: bool = True, pcm: bool = False):
-        self.tmp, self.log, self.pcm = tmp, tmp / "chamadas.jsonl", pcm
+    def __init__(self, tmp: Path, com_espeak: bool = True):
+        self.tmp, self.log, self.pcm = tmp, tmp / "chamadas.jsonl", False
         bin_ = tmp / "bin"
         bin_.mkdir()
         progs = {"ffmpeg": FFMPEG_FALSO} | ({"espeak-ng": ESPEAK_FALSO} if com_espeak else {})
@@ -125,7 +125,13 @@ class Ambiente:
             p.write_text(f"#!{sys.executable}\n{corpo}")
             p.chmod(0o755)
         (tmp / "tmp").mkdir()
-        self.env = {"PATH": str(bin_), "FALSO_LOG": str(self.log), "TMPDIR": str(tmp / "tmp")} | ({"FALSO_PCM": "1"} if pcm else {})
+        self.env = {"PATH": str(bin_), "FALSO_LOG": str(self.log), "TMPDIR": str(tmp / "tmp")}
+
+    def aproximado(self) -> "Ambiente":
+        """Para o PCM em ponto flutuante do recortar-voz.py: o registro leva as amostras para comparar com tolerância, e não o hash."""
+        self.pcm = True
+        self.env["FALSO_PCM"] = "1"
+        return self
 
     def rodar(self, principal, argv: list[str]) -> dict:
         """Roda principal(argv) e devolve o registro: chamadas, saída padrão, código e as impressões digitais dos arquivos gerados."""
@@ -230,7 +236,7 @@ class RecortarVoz(Caso):
         return p
 
     def test_padrao_ignora_o_estalo_e_acha_a_fala(self):
-        r = Ambiente(self.tmp, pcm=True).rodar(recortar.principal, [str(self.tmp / "saida"), f"voz={self.entrada()}"])
+        r = Ambiente(self.tmp).aproximado().rodar(recortar.principal, [str(self.tmp / "saida"), f"voz={self.entrada()}"])
         self.assertTrue(r["stdout"].startswith("voz: fala de 0.9"), r["stdout"])
         self.assertIn("2 trecho(s)", r["stdout"])
         self.conferir("recortar_padrao", r)
@@ -238,18 +244,18 @@ class RecortarVoz(Caso):
     def test_opcoes_e_efeito_leve_em_duas_entradas(self):
         e = self.entrada()
         argv = [str(self.tmp / "saida"), f"um={e}", f"dois={e}", "--pre-ms", "20", "--cauda-ms", "120", "--pico-db", "-3", "--efeitos", "leve"]
-        r = Ambiente(self.tmp, pcm=True).rodar(recortar.principal, argv)
+        r = Ambiente(self.tmp).aproximado().rodar(recortar.principal, argv)
         self.assertEqual(len(r["stdout"].splitlines()), 2)
         self.conferir("recortar_opcoes_leve", r)
 
     def test_efeito_marcante(self):
-        r = Ambiente(self.tmp, pcm=True).rodar(recortar.principal, [str(self.tmp / "saida"), f"voz={self.entrada()}", "--efeitos", "marcante"])
+        r = Ambiente(self.tmp).aproximado().rodar(recortar.principal, [str(self.tmp / "saida"), f"voz={self.entrada()}", "--efeitos", "marcante"])
         self.assertIn("decays=0.5|0.3|0.15", json.dumps(r["chamadas"]))
         self.conferir("recortar_marcante", r)
 
     def test_entrada_sem_nome_encerra(self):
         with self.assertRaises(SystemExit) as e:
-            Ambiente(self.tmp, pcm=True).rodar(recortar.principal, [str(self.tmp / "saida"), "fala.wav"])
+            Ambiente(self.tmp).aproximado().rodar(recortar.principal, [str(self.tmp / "saida"), "fala.wav"])
         self.assertEqual(str(e.exception.code), "use NOME=arquivo (veio 'fala.wav')")
 
     def test_padroes_do_argparse_vem_do_opcoes(self):
@@ -266,12 +272,12 @@ class RecortarVoz(Caso):
         self.assertEqual(len(vazio), 0)
 
     def test_cauda_zero_no_recorte(self):
-        r = Ambiente(self.tmp, pcm=True).rodar(recortar.principal, [str(self.tmp / "saida"), f"voz={self.entrada()}", "--cauda-ms", "0"])
+        r = Ambiente(self.tmp).aproximado().rodar(recortar.principal, [str(self.tmp / "saida"), f"voz={self.entrada()}", "--cauda-ms", "0"])
         self.assertTrue(r["stdout"].startswith("voz: fala de 0.9"), r["stdout"])
 
     def test_silencio_encerra(self):
         with self.assertRaises(SystemExit) as e:
-            Ambiente(self.tmp, pcm=True).rodar(recortar.principal, [str(self.tmp / "saida"), f"voz={self.entrada(sinal=array('h', [0] * 48000))}"])
+            Ambiente(self.tmp).aproximado().rodar(recortar.principal, [str(self.tmp / "saida"), f"voz={self.entrada(sinal=array('h', [0] * 48000))}"])
         self.assertEqual(str(e.exception.code), "não achei fala nesta gravação (nada passa do piso de ruído)")
 
 
