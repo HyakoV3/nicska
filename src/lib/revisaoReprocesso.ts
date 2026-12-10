@@ -42,11 +42,12 @@ export function opcoesDoAoVivo({ opcoes = {}, zeroEstimadoS, inicioOriginal }: O
 /**
  * Roda o detector de novo sobre o áudio guardado, com outros ajustes. A mesma `analisar` da escuta ao vivo, com a janela do apito e o modo fone dela quando se sabe o `inicioOriginal`
  * (ver `opcoesDoAoVivo`): com os mesmos ajustes e o mesmo áudio dá o mesmo resultado. Sem apito ouvido no áudio, o zero é `zeroEstimadoS` (o da escuta, convertido para a linha do tempo do áudio); sem
- * ele também, devolve null.
+ * ele também, ou com `taxa` inválida (0, negativa, NaN), devolve null.
  */
 export function reprocessar(audio: AudioDecodificado, o: OpcoesReprocesso): Reprocessado | null {
   const { amostras, taxa } = audio;
   const { zeroEstimadoS } = o;
+  if (!Number.isFinite(taxa) || taxa <= 0) return null; // sem taxa válida não há como converter amostras em segundos
   const { opcoes, janela } = opcoesDoAoVivo(o);
   const r = analisar(amostras, taxa, opcoes, janela);
   const zeroS = r.apito !== null ? r.apito / taxa : zeroEstimadoS;

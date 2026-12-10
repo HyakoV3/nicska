@@ -1,5 +1,6 @@
 // As contas dos gráficos e da comparação de sessões (Etapa 6). Funções puras sobre as tentativas guardadas; tudo em ms.
 import type { TentativaGuardada } from "./documento";
+import { minimoDe } from "./extremos";
 import { resumir } from "./tentativa";
 
 export const media = (xs: readonly number[]): number | null => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
@@ -22,7 +23,7 @@ export type Medidas = { n: number; media: number | null; mediana: number | null;
 
 /** Média, mediana, desvio e melhor (menor) valor. */
 export function medidas(xs: readonly number[]): Medidas {
-  return { n: xs.length, media: media(xs), mediana: mediana(xs), desvio: desvioPadrao(xs), melhor: xs.length ? Math.min(...xs) : null };
+  return { n: xs.length, media: media(xs), mediana: mediana(xs), desvio: desvioPadrao(xs), melhor: xs.length ? minimoDe(xs) : null };
 }
 
 export type ResumoDaSessao = {

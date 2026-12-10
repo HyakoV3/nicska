@@ -1,5 +1,6 @@
 <script lang="ts">
   import { untrack } from "svelte";
+  import { minimoDe } from "./extremos";
   import EnviarTentativa from "./EnviarTentativa.svelte";
   import Janela from "./Janela.svelte";
   import Pontuacao from "./Pontuacao.svelte";
@@ -135,7 +136,7 @@
   <details class="sessao" open={s === sessoes[0]}>
     <summary>
       <h3 id={`sessao-${s.dia}`}>{t("historico.sessao", { dia: s.dia.split("-").reverse().slice(0, 2).join("/") })} · {i18n.tn("plural.tentativas", { n: s.tentativas.length })}</h3>
-      {#if totaisDaSessao.length}<span class="meta">{t("historico.sessao_melhor", { tempo: seg(Math.min(...totaisDaSessao)) })}</span>{/if}
+      {#if totaisDaSessao.length}<span class="meta">{t("historico.sessao_melhor", { tempo: seg(minimoDe(totaisDaSessao)) })}</span>{/if}
     </summary>
     <ul class="tentativas">
       {#each s.tentativas as x (x.id)}

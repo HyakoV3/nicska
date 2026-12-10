@@ -1,5 +1,6 @@
 <script lang="ts">
   import { escala } from "./estatisticas";
+  import { maximoDe, minimoDe } from "./extremos";
   import QuadroDoGrafico from "./QuadroDoGrafico.svelte";
 
   // Gráfico de linhas em SVG, sem biblioteca. O tamanho acompanha a largura da tela e a fonte do sistema (tudo em rem, e o SVG é desenhado 1:1 com os pixels, então o
@@ -28,7 +29,7 @@
   const margem = $derived({ esq: 3.6 * rem, dir: 1.6 * rem, topo: 0.8 * rem, base: 2.6 * rem });
   const altura = $derived(15 * rem);
   const valores = $derived(series.flatMap((s) => s.pontos.map((p) => p.y).filter((y): y is number => y !== null)));
-  const eixoY = $derived(valores.length ? escala(zeroNoEixo ? 0 : Math.min(...valores), Math.max(...valores)) : escala(0, 1));
+  const eixoY = $derived(valores.length ? escala(zeroNoEixo ? 0 : minimoDe(valores), maximoDe(valores)) : escala(0, 1));
   const n = $derived(rotulosX.length);
   const xDe = (x: number) => margem.esq + (n <= 1 ? (largura - margem.esq - margem.dir) / 2 : ((x - 1) / (n - 1)) * (largura - margem.esq - margem.dir));
   const yDe = (y: number) => margem.topo + (1 - (y - eixoY.min) / (eixoY.max - eixoY.min)) * (altura - margem.topo - margem.base);

@@ -1,5 +1,6 @@
 // A linha do ranking de UM atirador: as contas sobre as tentativas dele e os motivos de dúvida (CONS-025). Parte de `ranking.ts`.
 import type { Atirador, TentativaGuardada } from "./documento";
+import { maximoDe, minimoDe } from "./extremos";
 import { media } from "./estatisticas";
 import type { Linha } from "./ranking";
 import { hitFactor, pontuar } from "./tentativa";
@@ -17,5 +18,5 @@ export function linhaDe(ts: readonly TentativaGuardada[], quem: { atirador: Atir
   const hfs = ts.map(hfDe).filter((x): x is number => x !== null);
   const motivos = { firmeza: ts.filter(pouco).length, faltando: ts.filter((t) => faltando(t, minimos)).length };
   const duvidosas = ts.filter((t) => pouco(t) || faltando(t, minimos)).length;
-  return { atirador, eu, tentativas: ts.length, pontuadas: hfs.length, melhorMs: Math.min(...totais), mediaMs: media(totais), melhorHf: hfs.length ? Math.max(...hfs) : null, mediaHf: media(hfs), duvidosas, motivos, posicao: 0 };
+  return { atirador, eu, tentativas: ts.length, pontuadas: hfs.length, melhorMs: minimoDe(totais), mediaMs: media(totais), melhorHf: hfs.length ? maximoDe(hfs) : null, mediaHf: media(hfs), duvidosas, motivos, posicao: 0 };
 }
