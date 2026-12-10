@@ -8,12 +8,11 @@ import { TEMPO_MAXIMO_MS, type Dependencias, type Instantaneo, type MotivoDoErro
 
 export class SessaoDoTimer {
   /** Muda a cada tentativa e a cada cancelamento: o que ainda esperava uma tentativa antiga vê o número mudado e se descarta. */
-  geracao = 0;
-  encerrando = false;
-  inicioIso = "";
-  /** O id da tentativa em andamento: nasce no Standby para o vídeo ser guardado com ele desde o começo. */
-  id = "";
-  prefs: PrefsTimer | null = null;
+  private geracaoAtual = 0;
+  private emEncerramento = false;
+  private inicio = "";
+  private idAtual = "";
+  private prefsAtuais: PrefsTimer | null = null;
   readonly c: Colaboradores;
 
   /** `notificar`: chamado a cada mudança do instantâneo. `parar`: o que o Timer faz quando a agenda pede a parada (silêncio, tempo máximo, disparo). */
@@ -25,17 +24,49 @@ export class SessaoDoTimer {
     this.c = criarColaboradores(d, notificar);
   }
 
+  get geracao(): number {
+    return this.geracaoAtual;
+  }
+
+  /** O encerramento (ou a liberação) já começou: os eventos da escuta deixam de valer. */
+  get encerrando(): boolean {
+    return this.emEncerramento;
+  }
+
+  /** O id da tentativa em andamento: nasce no Standby para o vídeo ser guardado com ele desde o começo. */
+  get id(): string {
+    return this.idAtual;
+  }
+
+  get prefs(): PrefsTimer | null {
+    return this.prefsAtuais;
+  }
+
+  /** Abre uma tentativa nova: torna vigente uma geração nova (a anterior se descarta) e guarda as preferências, o instante e o id. Devolve a geração. */
+  comecar(prefs: PrefsTimer, inicioIso: string, id: string): number {
+    this.prefsAtuais = prefs;
+    this.emEncerramento = false;
+    this.inicio = inicioIso;
+    this.idAtual = id;
+    return ++this.geracaoAtual;
+  }
+
+  /** Torna obsoleto tudo o que ainda esperava a tentativa vigente (cancelamento ou interrupção). */
+  invalidar(): void {
+    this.geracaoAtual++;
+  }
+
   /** Arma o serviço, sorteia o atraso, faz o aviso do Standby ("STAND BY" na tela já está) e agenda o apito; se o microfone não o ouvir a tempo (ou com fone, que nunca o ouve), o início passa a ser o instante agendado. */
   async esperarOApito(minha: number): Promise<void> {
-    const prefs = this.prefs!;
+    const prefs = this.prefsAtuais!;
     this.d.armarServico();
     const atrasoMs = sortearAtraso({ minMs: prefs.atrasoMinMs, maxMs: prefs.atrasoMaxMs }, this.d.sortear());
     this.c.painel.mudar({ estado: "atraso", atrasoMs });
     // O atraso de 1 a 4 s conta do FIM do aviso, como a regra pede (entre o comando e o sinal).
     const aviso = await avisarSemFalha(this.d, prefs);
-    if (minha !== this.geracao) return;
+    if (minha !== this.geracaoAtual) return;
     const agendado = await this.d.apito.agendar((aviso + atrasoMs) / 1000);
-    if (minha !== this.geracao || !agendado) return; // cancelado enquanto o áudio iniciava
+    if (minha !== this.geracaoAtual || !agendado) return; // cancelado enquanto o áudio iniciava
     this.c.fase.definirApito(agendado.quando, agendado.atraso);
     const { painel, fase, agenda } = this.c;
     agendarApito({ d: this.d, prefs, agenda, painel, fase, apitoEmMs: aviso + atrasoMs, aoEstimar: (zero) => this.comecarAEscutar(zero, "estimado") });
@@ -44,29 +75,30 @@ export class SessaoDoTimer {
   comecarAEscutar(zero: number, inicio: "detectado" | "estimado"): void {
     const antes = this.c.fase.comecar(zero);
     this.c.painel.mudar({ estado: "escutando", inicio, disparosMs: antes, zeroS: zero });
-    this.c.agenda.reiniciarSilencio(this.prefs!.silencioMs, () => void this.parar());
+    this.c.agenda.reiniciarSilencio(this.prefsAtuais!.silencioMs, () => void this.parar());
     this.c.agenda.agendar(TEMPO_MAXIMO_MS, () => void this.parar());
   }
 
   /** Para a escuta e mostra o resultado. `incompleta`: a escuta foi cortada com tiros já feitos; entrega o que foi detectado e o áudio parcial (se o gravador ainda o tem), marcado como incompleto (a parada do gravador então pode falhar). */
   async encerrar(incompleta: boolean): Promise<void> {
-    if (this.encerrando) return;
-    this.encerrando = true;
-    const minha = this.geracao;
+    if (this.emEncerramento) return;
+    this.emEncerramento = true;
+    const minha = this.geracaoAtual;
     this.c.agenda.cancelarTudo();
     this.d.apito.cancelar();
     // O vídeo para junto (e antes) do áudio: o gravador dele pede o fim enquanto a faixa do microfone ainda está aberta.
-    const [, audio] = await Promise.all([this.d.video?.parar(), pararEscuta(this.d, incompleta)]);
-    if (minha !== this.geracao) return;
+    // Se a parada do vídeo falhar, o áudio segue: a tentativa vira resultado (sem vídeo) em vez de ficar travada em `encerrando`.
+    const [, audio] = await Promise.all([this.d.video?.parar().catch(() => {}), pararEscuta(this.d, incompleta)]);
+    if (minha !== this.geracaoAtual) return;
     this.d.desarmarServico();
     const marca = incompleta ? { incompleta } : {};
-    const resultado = montarResultado({ id: this.id, inicioIso: this.inicioIso, estado: this.c.painel.atual, prefs: this.prefs!, audio, zero: this.c.fase.zero, ...marca });
+    const resultado = montarResultado({ id: this.idAtual, inicioIso: this.inicio, estado: this.c.painel.atual, prefs: this.prefsAtuais!, audio, zero: this.c.fase.zero, ...marca });
     this.c.painel.mudar({ estado: "resultado", resultado });
   }
 
   /** Solta tudo o que a tentativa segura e mostra o `erro`; sem erro, volta ao início. */
   liberar(erro: MotivoDoErroDoTimer | null): void {
-    this.encerrando = true;
+    this.emEncerramento = true;
     this.c.agenda.cancelarTudo();
     this.d.apito.cancelar();
     this.d.pararVibracao?.();

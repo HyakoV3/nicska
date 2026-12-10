@@ -34,7 +34,7 @@ export class Timer {
       if (!this.ocupado) return;
       // Com tiros já detectados, vale o que há: o resultado sai marcado como incompleto (CONS-023). Antes da escuta ou sem tiros, não há o que guardar: é erro.
       if (this.painel.atual.estado === "escutando" && this.painel.atual.disparosMs.length > 0) return void this.sessao.encerrar(true);
-      this.sessao.geracao++;
+      this.sessao.invalidar();
       this.sessao.liberar("audio_perdido");
     },
     disparo: (a: { ms: number }) => {
@@ -72,15 +72,11 @@ export class Timer {
   async iniciar(prefs: PrefsTimer, video: OpcoesDeVideo | null = null): Promise<void> {
     if (this.ocupado) return;
     const s = this.sessao;
-    const minha = ++s.geracao;
-    s.prefs = prefs;
     this.fase.reiniciar();
-    s.encerrando = false;
     this.agenda.cancelarTudo();
     void this.d.video?.cancelar();
     const fone = this.d.foneConectado();
-    s.inicioIso = this.d.agoraIso();
-    s.id = this.d.novoId();
+    const minha = s.comecar(prefs, this.d.agoraIso(), this.d.novoId());
     this.painel.recomecar({ estado: "preparando", avisoDeFone: fone });
     const erro = await abrirMicrofoneECamera(this.d, { prefs, fone, minha, vigente: this.ehVigente, id: s.id, video, painel: this.painel });
     if (erro === "obsoleta") return;
@@ -96,7 +92,7 @@ export class Timer {
 
   /** Cancela a tentativa em qualquer ponto: nada é guardado e o microfone volta ao aparelho. */
   cancelar(): void {
-    this.sessao.geracao++;
+    this.sessao.invalidar();
     this.sessao.liberar(null);
   }
 
