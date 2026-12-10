@@ -9,7 +9,7 @@ import type { Camera } from "./formato";
 import { executarTeste, type ResultadoDoTeste } from "./cameraTeste";
 import { resumoDoDiagnostico, type ResumoDoDiagnostico } from "./cameraResumo";
 
-export type OpcoesDoDiagnostico = { roteiro: RoteiroDoTeste; camera: Camera; duracaoMs: number; video: HTMLVideoElement };
+export type OpcoesDoDiagnostico = { roteiro: RoteiroDoTeste; camera: Camera; duracaoMs: number; video: HTMLVideoElement; signal?: AbortSignal };
 export type ProgressoDoDiagnostico = { feito: number; total: number; pedido: PedidoDeTeste | null; resultado?: ResultadoDoTeste };
 
 export type RelatorioDaCamera = {
@@ -30,7 +30,7 @@ type Execucao = { opcoes: OpcoesDoDiagnostico; pedidos: PedidoDeTeste[] };
 type Montagem = { opcoes: OpcoesDoDiagnostico; hardware: CameraFisica[] | null; resultados: ResultadoDoTeste[] };
 type Aviso = { aoProgresso?: (p: ProgressoDoDiagnostico) => void; total: number; indice: number };
 
-const entradaDe = (e: Execucao, pedido: PedidoDeTeste) => ({ pedido, video: e.opcoes.video, duracaoMs: e.opcoes.duracaoMs });
+const entradaDe = (e: Execucao, pedido: PedidoDeTeste) => ({ pedido, video: e.opcoes.video, duracaoMs: e.opcoes.duracaoMs, signal: e.opcoes.signal });
 
 const avisarPedido = (a: Aviso, pedido: PedidoDeTeste): void => a.aoProgresso?.({ feito: a.indice, total: a.total, pedido });
 const avisarResultado = (a: Aviso, resultado: ResultadoDoTeste): void => a.aoProgresso?.({ feito: a.indice, total: a.total, pedido: null, resultado });
@@ -40,6 +40,7 @@ async function rodarPedidos(e: Execucao, aoProgresso?: (p: ProgressoDoDiagnostic
   const resultados: ResultadoDoTeste[] = [];
   const aviso: Aviso = { aoProgresso, total: e.pedidos.length, indice: 0 };
   for (const [i, pedido] of e.pedidos.entries()) {
+    e.opcoes.signal?.throwIfAborted();
     aviso.indice = i;
     avisarPedido(aviso, pedido);
     const resultado = await executarTeste(entradaDe(e, pedido));
@@ -55,7 +56,7 @@ function montarRelatorio({ opcoes, hardware, resultados }: Montagem): RelatorioD
   return { formato: "nicska-camera/1", quando: new Date().toISOString(), app: versaoDoApp(), ambiente: ambienteDoNavegador(), cameraPedida: opcoes.camera, roteiro: opcoes.roteiro, duracaoMs: opcoes.duracaoMs, hardware, resultados, resumo };
 }
 
-/** Roda o roteiro inteiro e devolve o relatório; `aoProgresso` recebe cada pedido e cada resultado. */
+/** Roda o roteiro inteiro e devolve o relatório; `aoProgresso` recebe cada pedido e cada resultado. `o.signal` cancela a varredura (rejeita com o motivo do cancelamento). */
 export async function rodarDiagnostico(o: OpcoesDoDiagnostico, aoProgresso?: (p: ProgressoDoDiagnostico) => void): Promise<RelatorioDaCamera> {
   const pedidos = roteiroDoTeste(o.roteiro);
   const hardware = lerCamerasFisicas();

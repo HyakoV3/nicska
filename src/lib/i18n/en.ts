@@ -525,6 +525,8 @@ export const en: Dicionario = {
   "ajustes.cam_diag_copiado": "Report copied.",
   "ajustes.cam_diag_copiar_falhou": "Could not copy. The report is below: select it and copy by hand.",
   "ajustes.cam_diag_erro": "Diagnostics failed: {erro}",
+  "ajustes.cam_diag_cancelar": "Cancel",
+  "ajustes.cam_diag_cancelado": "Diagnostics cancelled. The camera was released.",
   "ajustes.desempenho": "Performance diagnostics",
   "ajustes.desempenho_ajuda": "The reports of the latest full-screen recordings, newest first. They stay only on this device until you share them.",
   "ajustes.desempenho_vazio": "No reports yet. Record a full-screen attempt with “Measure performance” on in the Lab.",

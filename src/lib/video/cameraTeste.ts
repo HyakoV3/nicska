@@ -31,10 +31,11 @@ export type ResultadoDoTeste = {
   gravacao: { tipo: string; bytes: number } | null;
 };
 
-export type OpcoesDoTeste = { pedido: PedidoDeTeste; video: HTMLVideoElement; duracaoMs: number };
+/** `signal` cancela o pedido: a medição termina com o que já tem, a câmera é solta e `executarTeste` rejeita com o motivo do cancelamento. */
+export type OpcoesDoTeste = { pedido: PedidoDeTeste; video: HTMLVideoElement; duracaoMs: number; signal?: AbortSignal };
 type ParcialDoTeste = Omit<ResultadoDoTeste, "pedido" | "nome" | "ok" | "erro">;
 type FluxoAberto = OpcoesDoTeste & { fluxo: MediaStream; inicio: number };
-type FluxoMedido = { fluxo: MediaStream; video: HTMLVideoElement; duracaoMs: number; limiarMs: number };
+type FluxoMedido = { fluxo: MediaStream; video: HTMLVideoElement; duracaoMs: number; limiarMs: number; signal?: AbortSignal };
 type Encerramento = { video: HTMLVideoElement; fluxo: MediaStream };
 
 /** O limiar de quadro lento: o dobro do intervalo esperado para a taxa (33 ms a 60 fps, 67 ms a 30). */
@@ -87,28 +88,33 @@ async function medirPedido(o: OpcoesDoTeste): Promise<ParcialDoTeste> {
 }
 
 /** Com o fluxo já aberto: liga a prévia, mede o <video> e a faixa, grava e fecha a conta do pedido. */
-async function medirFluxoAberto({ pedido, video, duracaoMs, fluxo, inicio }: FluxoAberto): Promise<ParcialDoTeste> {
+async function medirFluxoAberto({ pedido, video, duracaoMs, fluxo, inicio, signal }: FluxoAberto): Promise<ParcialDoTeste> {
+  signal?.throwIfAborted();
   await ligarPrevia(video, fluxo);
-  await esperarPrimeiroQuadro(video);
+  await esperarPrimeiroQuadro(video, signal);
+  signal?.throwIfAborted();
   const abrirMs = Math.round(performance.now() - inicio);
   const limiarMs = limiarDe(pedido.fps);
   const luminancia = luminanciaDoVideo({ video });
-  const { medida, gravacao } = await medirComGravacao({ pedido, fluxo }, () => medirFluxo({ fluxo, video, duracaoMs, limiarMs }));
-  const arquivo = gravacao ? await medirArquivoGravado({ video, blob: gravacao.blob, limiarMs }) : null;
+  const { medida, gravacao } = await medirComGravacao({ pedido, fluxo }, () => medirFluxo({ fluxo, video, duracaoMs, limiarMs, signal }));
+  signal?.throwIfAborted();
+  const arquivo = gravacao ? await medirArquivoGravado({ video, blob: gravacao.blob, limiarMs, signal }) : null;
+  signal?.throwIfAborted();
   return { abrirMs, configurado: configuracaoDe(fluxo), capacidadeFpsMax: capacidadeDeFps(fluxo), luminancia, ...medida, arquivo, gravacao: resumirGravacao(gravacao) };
 }
 
 /** Mede o <video> e a faixa ao mesmo tempo, na mesma janela. */
-async function medirFluxo({ fluxo, video, duracaoMs, limiarMs }: FluxoMedido): Promise<Medida> {
-  const [porVideo, porTrilha] = await Promise.all([medirQuadrosDoVideo({ video, ms: duracaoMs, limiarMs }), medirQuadrosDaTrilha({ fluxo, ms: duracaoMs, limiarMs })]);
+async function medirFluxo({ fluxo, video, duracaoMs, limiarMs, signal }: FluxoMedido): Promise<Medida> {
+  const [porVideo, porTrilha] = await Promise.all([medirQuadrosDoVideo({ video, ms: duracaoMs, limiarMs, signal }), medirQuadrosDaTrilha({ fluxo, ms: duracaoMs, limiarMs, signal })]);
   return { video: porVideo, trilha: porTrilha };
 }
 
-/** Executa um pedido do roteiro e devolve o resultado (com `erro` em vez de lançar). */
+/** Executa um pedido do roteiro e devolve o resultado (com `erro` em vez de lançar; só o cancelamento por `signal` rejeita, depois de soltar a câmera). */
 export async function executarTeste(o: OpcoesDoTeste): Promise<ResultadoDoTeste> {
   try {
     return resultadoDeTeste(o.pedido, await medirPedido(o));
   } catch (e) {
+    o.signal?.throwIfAborted();
     return resultadoDeErro(o.pedido, e);
   }
 }

@@ -66,15 +66,22 @@
     progresso = null;
   }
 
+  // Um controlador por varredura: Cancelar e o desmonte da tela abortam, e a varredura solta a câmera, o gravador e os quadros antes de rejeitar.
+  let controle: AbortController | null = null;
+  $effect(() => () => controle?.abort());
+
   async function rodar(roteiro: RoteiroDoTeste) {
     if (rodando || !previa) return;
     preparar();
-    const opcoes = { roteiro, camera: "traseira" as const, duracaoMs: 2000, video: previa };
+    const ctrl = new AbortController();
+    controle = ctrl;
+    const opcoes = { roteiro, camera: "traseira" as const, duracaoMs: 2000, video: previa, signal: ctrl.signal };
     try {
       relatorio = await rodarDiagnostico(opcoes, aplicarProgresso);
       concluir();
     } catch (e) {
-      erro = mensagem(e);
+      if (ctrl.signal.aborted) aviso = t("ajustes.cam_diag_cancelado");
+      else erro = mensagem(e);
     } finally {
       parar();
     }
@@ -102,6 +109,7 @@
   <button class="botao" onclick={lerHardware} disabled={rodando}>{t("ajustes.cam_diag_ler")}</button>
   <button class="botao primario" onclick={() => rodar("rapido")} disabled={rodando}>{t("ajustes.cam_diag_rapido")}</button>
   <button class="botao" onclick={() => rodar("completo")} disabled={rodando}>{t("ajustes.cam_diag_completo")}</button>
+  {#if rodando}<button class="botao" onclick={() => controle?.abort()}>{t("ajustes.cam_diag_cancelar")}</button>{/if}
 </div>
 
 {#if progresso}
