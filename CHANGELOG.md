@@ -1,5 +1,77 @@
 # Changelog
 
+## [0.1.9] (2026-12-10)
+
+### Mudanças
+
+#### Novidades
+
+* histórico do CHANGELOG com o Tezcat de cada versão (0.1.0 a 0.1.7) e teste do bump sem tocar no CHANGELOG do repositório (#124)
+* diagnóstico da câmera com varredura de resoluções e taxas e medição do fps entregue (#103)
+* leitura das características da câmera pela ponte NkCamera (diagnóstico de fps) (#100)
+
+#### Correções
+
+* escuta e apito (R6, R7, R8, R20, R21) (#119)
+* teto de fps do hardware separa tamanho inexistente de sem fps, usa o YUV e escolhe a câmera principal (R10, R11, R14) (#123)
+* diagnóstico da câmera cancelável e sem quadro, gravador ou listener pendurado (R1 a R5, R15 a R17) (#121)
+* rejeições tratadas em concluirTroca, compartilharArquivo e ouvirPedacosDoVideo (R22, R23, R24) (#120)
+* encerrar segue com o áudio se a parada do vídeo falhar; SessaoDoTimer com invalidar() (R18, R19) (#117)
+* ferramentas de voz (R9, R28 a R31) (#118)
+* máximo e mínimo sem espalhar a lista, janela da linha e reprocesso com entradas inválidas (R25 a R27) (#116)
+* Diagnóstico da câmera tolera falha por campo e erros de API antiga (R12, R13) (#115)
+* teste de memória do motor A estável sob carga (duas coletas síncronas completas) (#89)
+
+#### Código
+
+* Escuta com API em funções de módulo (Tezcat) (#111)
+* Apito com API em funções de módulo (Tezcat) (#110)
+* Histórico, lista de tentativas e Timer divididos em partes menores (Tezcat) (#109)
+* gravador de vídeo e BuildTask do Android em partes menores (Tezcat) (#105)
+* classes de escuta, timer e detector em módulos menores (Tezcat) (#108)
+* parâmetros em objeto nos módulos de src/lib (#107)
+* revisão e estatísticas do spike divididas por assunto (Tezcat) (#106)
+* zera os avisos do Tezcat nos scripts de tools/ (comparar-com-timer, ícone do app) (#104)
+* voz do Standby em objetos de opções e passos pequenos, com teste de caracterização no CI (Tezcat) (#101)
+* efeitos da tela cheia e entrega dos relatórios em módulos; vídeo com parâmetros agrupados (#102)
+* analisar-tentativas em módulos tools/tentativas_*.py (mesma CLI e mesma saída, byte a byte) (#96)
+* geradores de ícone do app em passos pequenos, com os recortes comuns em tools/icone_comum.py (#98)
+* aninhamento, if encadeado e parâmetros em src/lib fora do vídeo, spike e testes do timer (Tezcat) (#97)
+* comparar-com-timer.py em funções menores, critérios agrupados e teste de caracterização no CI (#91)
+* aninhamento e métodos longos do vídeo em passos pequenos (vigia do tocador, entrada da exportação, prévia e reprodução) (#94)
+* scripts de tools/ (contraste, movimento, traduções, site, mudanças) em funções pequenas, com testes de caracterização (#93)
+* parâmetros agrupados no vídeo, na exportação e no overlay (contrato do motor num pedido só) (#92)
+* ponte de compartilhar com o arquivo de envio em classe própria (Tezcat, Kotlin) (#90)
+
+#### Documentação
+
+* roadmap da revisão local das PRs #100 a #113 (R1 a R38) (#114)
+* Tezcat zerado (0 FAIL, 0 WARN, baseline vazio) (#113)
+
+#### Testes
+
+* testes do timer, da escuta, do armazenamento, do desempenho e do gravador de vídeo divididos por assunto, com os falsos em módulos próprios (Tezcat) (#99)
+
+#### Manutenção
+
+* e2e sem estado vazado, catraca do Tezcat com duplicação e docs corrigidos (R32 a R38) (#122)
+* baseline do Tezcat zerado (nenhuma violação conhecida oculta) (#112)
+* site/ declarado como saída gerada no tezcat.toml (as fontes em tools/ continuam analisadas) (#95)
+* baseline do Tezcat em strict (catraca: tools/tezcat.sh e npm run tezcat) (#88)
+
+<!-- tezcat: nicska v0.1.9 | Svelte 5 · SvelteKit -->
+
+### 🔬 Code Quality
+
+* ✅ **SRP** (Single Responsibility Principle).
+* ✅ **OCP** (Open/Closed Principle).
+* ✅ **LSP** (Liskov Substitution Principle).
+* ✅ **ISP** (Interface Segregation Principle).
+* ✅ **DIP** (Dependency Inversion Principle).
+* ✅ **Clean Code** (tamanho, nesting, parâmetros).
+
+* 🟢 Score médio **99.9/100** — 644/644 classe(s) aprovada(s).
+
 ## [0.1.8] (2026-12-09)
 
 ### Mudanças
