@@ -88,12 +88,19 @@ export function soltarEscuta(e: NucleoDaEscuta): void {
 
 /** Instala em `e.aoEnvelope` o acessor que avisa o worklet a cada atribuição (liga com uma função, desliga com nulo): atribuir direto nunca deixa o cálculo fora de sincronia (CONS-048). */
 export function instalarEnvelope(e: NucleoDaEscuta): void {
-  let atual: ((picos: number[]) => void) | null = null;
-  const definir = (f: ((picos: number[]) => void) | null) => {
-    atual = f;
-    e.estado.no?.port.postMessage({ t: "envelope", ligado: f !== null });
-  };
-  Object.defineProperty(e, "aoEnvelope", { enumerable: true, get: () => atual, set: definir });
+  Object.defineProperty(e, "aoEnvelope", { enumerable: true, get: lerEnvelope, set: gravarEnvelope });
+}
+
+type OuvinteDoEnvelope = ((picos: number[]) => void) | null;
+const envelopes = new WeakMap<object, OuvinteDoEnvelope>();
+
+function lerEnvelope(this: NucleoDaEscuta): OuvinteDoEnvelope {
+  return envelopes.get(this) ?? null;
+}
+
+function gravarEnvelope(this: NucleoDaEscuta, f: OuvinteDoEnvelope): void {
+  envelopes.set(this, f);
+  this.estado.no?.port.postMessage({ t: "envelope", ligado: f !== null });
 }
 
 /** Liga (ou desliga, com nulo) o envelope: quem o recebe passa a receber os picos, e o worklet só os calcula com alguém ouvindo (CONS-048). */
