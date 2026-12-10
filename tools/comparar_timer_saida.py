@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """A tabela e o resumo em texto do comparar-com-timer."""
+from comparar_timer_criterios import Criterios
 
 
 def descricao_das_difs(x: dict) -> str:
@@ -30,7 +31,7 @@ def imprimir_grupos(grupos: dict[str, float]) -> None:
     print(f"  entre grupos: {max(grupos.values()) - min(grupos.values()):.1f} ms (meta da latência anulada: até ~10 ms)")
 
 
-def imprimir_resumo(r: dict, criterios: "Criterios") -> None:
+def imprimir_resumo(r: dict, criterios: Criterios) -> None:
     print()
     print(f"Contagem igual: {r['contagem_igual']}/{r['tentativas']} ({r['contagem_pct']:.1f}%), meta {criterios.meta_contagem:g}%: {'PASSA' if r['passa_contagem'] else 'NÃO PASSA'}")
     if r["maior_dif_ms"] is not None:

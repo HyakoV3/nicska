@@ -101,9 +101,9 @@ def argumentos(argv: list[str] | None) -> argparse.Namespace:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("saida", type=Path)
     ap.add_argument("entradas", nargs="+", help="NOME=arquivo")
-    ap.add_argument("--pre-ms", type=float, default=8)
-    ap.add_argument("--cauda-ms", type=float, default=80)
-    ap.add_argument("--pico-db", type=float, default=-1)
+    ap.add_argument("--pre-ms", type=float, default=Opcoes._field_defaults["pre_ms"])
+    ap.add_argument("--cauda-ms", type=float, default=Opcoes._field_defaults["cauda_ms"])
+    ap.add_argument("--pico-db", type=float, default=Opcoes._field_defaults["pico_db"])
     ap.add_argument("--efeitos", choices=sorted(efeitos_voz.PRESETS), help="eco e reverberação depois do corte: leve (um toque de sala) ou marcante (baia coberta)")
     return ap.parse_args(argv)
 

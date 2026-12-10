@@ -43,7 +43,12 @@ CORTE = "silenceremove=start_periods=1:start_threshold=-45dB,areverse,silencerem
 
 
 def rodar(cmd: list[str], **kw) -> subprocess.CompletedProcess:
-    return subprocess.run(cmd, check=True, capture_output=True, **kw)
+    """Roda o comando; se falhar, mostra o stderr dele (o capture_output o esconderia) e sai com o mesmo código."""
+    try:
+        return subprocess.run(cmd, check=True, capture_output=True, **kw)
+    except subprocess.CalledProcessError as e:
+        print(f"falhou ({e.returncode}): {' '.join(map(str, cmd))}\n{(e.stderr or b'').decode(errors='replace')}", file=sys.stderr)
+        raise SystemExit(e.returncode) from e
 
 
 class Lote(NamedTuple):
