@@ -26,7 +26,8 @@ def envelope_db(x: np.ndarray, janela_ms: float = 1.0) -> np.ndarray:
 def fade_out(y: np.ndarray, amostras: int) -> None:
     """Fade-out de cosseno nas últimas `amostras` (ou em tudo, se `y` for menor), sem estalo no fim."""
     f = min(amostras, len(y))
-    y[-f:] *= 0.5 * (1 + np.cos(np.linspace(0, np.pi, f)))
+    if f > 0:  # y[-0:] seria o array inteiro
+        y[-f:] *= 0.5 * (1 + np.cos(np.linspace(0, np.pi, f)))
 
 
 def normalizar(y: np.ndarray, pico_db: float) -> np.ndarray:
