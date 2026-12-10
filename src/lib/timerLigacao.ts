@@ -16,11 +16,7 @@ export function ligarTimerDaAba(aoMudar: (i: Instantaneo) => void, aoProteger: (
   const timer = criarTimerDoApp({ escuta, apito, video, aoProteger });
   timer.aoMudar = aoMudar;
   const ligados: (() => void)[] = [];
-  const soltar = () => {
-    ligados.splice(0).forEach((desligar) => desligar());
-    timer.cancelar();
-    escuta.soltar();
-  };
+  const soltar = () => soltarDaAba(ligados, timer, escuta);
   try {
     ligarAoApp(ligados, timer, video, aoProteger, protegida);
   } catch (erro) {
@@ -35,4 +31,11 @@ function ligarAoApp(ligados: (() => void)[], timer: Timer, video: GravadorDeVide
   ligados.push(cancelarAoEsconder(timer, protegida));
   ligados.push(ligarServicoAndroid(timer, aoProteger));
   ligados.push(interromperVideoAoEsconder(video));
+}
+
+/** Desliga o que foi ligado ao app e depois cancela o Timer e solta a escuta. */
+function soltarDaAba(ligados: (() => void)[], timer: Timer, escuta: Escuta): void {
+  ligados.splice(0).forEach((desligar) => desligar());
+  timer.cancelar();
+  escuta.soltar();
 }
