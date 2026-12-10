@@ -1,7 +1,5 @@
 # Changelog
 
-## [0.3.10] (2026-12-09)
-
 ## [0.1.8] (2026-12-09)
 
 ### Mudanças
@@ -87,3 +85,203 @@
 * ❌ **Clean Code** (tamanho, nesting, parâmetros) — 24 violação(ões) crítica(s).
 
 * 🟢 Score médio **98.7/100** — 489/500 classe(s) aprovada(s), 11 reprovada(s).
+
+## [0.1.7] (2026-12-02)
+
+### Mudanças
+
+#### Automação
+
+* bump the tudo group across 1 directory with 8 updates (#33)
+* bump gradle-wrapper (#32)
+* bump taiki-e/install-action (#31)
+* bump the tudo group across 1 directory with 2 updates (#30)
+* resolução de threads também pula PRs do Dependabot (sem acesso aos secrets) (#35)
+* revisão do Claude pula PRs do Dependabot (sem acesso aos secrets) (#34)
+
+#### Outras mudanças
+
+* v0.1.7: atualiza dependências (Dependabot) e os workflows de revisão pulam PRs do Dependabot (#36)
+
+<!-- tezcat: nicska v0.1.7 | Svelte 5 · SvelteKit -->
+
+### 🔬 Code Quality
+
+* ❌ **SRP** (Single Responsibility Principle) — 6 violação(ões) crítica(s).
+* ❌ **OCP** (Open/Closed Principle) — 11 violação(ões) crítica(s).
+* ✅ **LSP** (Liskov Substitution Principle).
+* ✅ **ISP** (Interface Segregation Principle).
+* ⚠️ **DIP** (Dependency Inversion Principle) — 10 aviso(s).
+* ❌ **Clean Code** (tamanho, nesting, parâmetros) — 24 violação(ões) crítica(s).
+
+* 🟢 Score médio **97.4/100** — 340/365 classe(s) aprovada(s), 25 reprovada(s).
+
+## [0.1.6] (2026-11-27)
+
+### Mudanças
+
+#### Documentação
+
+* alerta do glib aguardando o release do Tauri (decisão: manter aberto) (#28)
+* ideia de parar sem segurar e a investigação do travamento da gravação ao vivo (#26)
+
+#### Outras mudanças
+
+* v0.1.6: fps entregue, bateria e economia de energia no diagnóstico; 1080p só a 30 fps (#29)
+* CodeQL: fecha os 8 alertas dos testes (remoção de comentários até estabilizar, escape de regex completo, </script > com espaço, literais seguros no e2e) (#27)
+
+<!-- tezcat: nicska v0.1.6 | Svelte 5 · SvelteKit -->
+
+### 🔬 Code Quality
+
+* ❌ **SRP** (Single Responsibility Principle) — 6 violação(ões) crítica(s).
+* ❌ **OCP** (Open/Closed Principle) — 11 violação(ões) crítica(s).
+* ✅ **LSP** (Liskov Substitution Principle).
+* ✅ **ISP** (Interface Segregation Principle).
+* ⚠️ **DIP** (Dependency Inversion Principle) — 10 aviso(s).
+* ❌ **Clean Code** (tamanho, nesting, parâmetros) — 24 violação(ões) crítica(s).
+
+* 🟢 Score médio **97.4/100** — 340/365 classe(s) aprovada(s), 25 reprovada(s).
+
+## [0.1.5] (2026-11-24)
+
+### Mudanças
+
+#### Outras mudanças
+
+* v0.1.5: diagnóstico de desempenho, Laboratório e otimizações da gravação ao vivo (#25)
+
+<!-- tezcat: nicska v0.1.5 | Svelte 5 · SvelteKit -->
+
+### 🔬 Code Quality
+
+* ❌ **SRP** (Single Responsibility Principle) — 5 violação(ões) crítica(s).
+* ❌ **OCP** (Open/Closed Principle) — 11 violação(ões) crítica(s).
+* ✅ **LSP** (Liskov Substitution Principle).
+* ✅ **ISP** (Interface Segregation Principle).
+* ⚠️ **DIP** (Dependency Inversion Principle) — 9 aviso(s).
+* ❌ **Clean Code** (tamanho, nesting, parâmetros) — 22 violação(ões) crítica(s).
+
+* 🟢 Score médio **97.5/100** — 337/361 classe(s) aprovada(s), 24 reprovada(s).
+
+## [0.1.4] (2026-11-24)
+
+### Mudanças
+
+#### Outras mudanças
+
+* Versão 0.1.4 (SvelteKit 3) (#24)
+* SvelteKit 3 e adapter-static 4 (corrige os alertas do kit e do cookie) (#23)
+* Apoio pelo GitHub Sponsors: FUNDING.yml, seção na landing page (pt/en/es) e linha no README; o app não pede doação
+
+<!-- tezcat: nicska v0.1.4 | Svelte 5 · SvelteKit -->
+
+### 🔬 Code Quality
+
+* ❌ **SRP** (Single Responsibility Principle) — 5 violação(ões) crítica(s).
+* ❌ **OCP** (Open/Closed Principle) — 11 violação(ões) crítica(s).
+* ✅ **LSP** (Liskov Substitution Principle).
+* ✅ **ISP** (Interface Segregation Principle).
+* ⚠️ **DIP** (Dependency Inversion Principle) — 7 aviso(s).
+* ❌ **Clean Code** (tamanho, nesting, parâmetros) — 19 violação(ões) crítica(s).
+
+* 🟢 Score médio **97.6/100** — 329/351 classe(s) aprovada(s), 22 reprovada(s).
+
+## [0.1.3] (2026-11-24)
+
+### Mudanças
+
+#### Outras mudanças
+
+* Versão 0.1.3 (sem doação, sem zoom de pinça)
+* Remove o botão de doação (PayPal), a ponte NkDoacao e os textos (a pedido do mantenedor; pode voltar no futuro)
+* Sem zoom de pinça em todo o app, sem seleção/realce de toque na tela cheia da gravação (decisão do mantenedor, registrada nas pendências)
+
+<!-- tezcat: nicska v0.1.3 | Svelte 5 · SvelteKit -->
+
+### 🔬 Code Quality
+
+* ❌ **SRP** (Single Responsibility Principle) — 5 violação(ões) crítica(s).
+* ❌ **OCP** (Open/Closed Principle) — 11 violação(ões) crítica(s).
+* ✅ **LSP** (Liskov Substitution Principle).
+* ✅ **ISP** (Interface Segregation Principle).
+* ⚠️ **DIP** (Dependency Inversion Principle) — 7 aviso(s).
+* ❌ **Clean Code** (tamanho, nesting, parâmetros) — 19 violação(ões) crítica(s).
+
+* 🟢 Score médio **97.6/100** — 329/351 classe(s) aprovada(s), 22 reprovada(s).
+
+## [0.1.2] (2026-11-24)
+
+### Mudanças
+
+#### Outras mudanças
+
+* Versão 0.1.2 (ícone do launcher com margens maiores)
+* Landing page (site/, pt/en/es + privacidade) com Pages; ícone adaptativo com margens maiores (58% da tela)
+
+<!-- tezcat: nicska v0.1.2 | Svelte 5 · SvelteKit -->
+
+### 🔬 Code Quality
+
+* ❌ **SRP** (Single Responsibility Principle) — 5 violação(ões) crítica(s).
+* ❌ **OCP** (Open/Closed Principle) — 11 violação(ões) crítica(s).
+* ✅ **LSP** (Liskov Substitution Principle).
+* ✅ **ISP** (Interface Segregation Principle).
+* ⚠️ **DIP** (Dependency Inversion Principle) — 7 aviso(s).
+* ❌ **Clean Code** (tamanho, nesting, parâmetros) — 19 violação(ões) crítica(s).
+
+* 🟢 Score médio **97.7/100** — 333/355 classe(s) aprovada(s), 22 reprovada(s).
+
+## [0.1.1] (2026-11-24)
+
+### Mudanças
+
+#### Outras mudanças
+
+* Versão 0.1.1
+* Teste da revisão do vandame (#20)
+* CI: dependabot ignora majors do SvelteKit, adapter-static, TypeScript e @types/node
+* Revert "Bump typescript from 6.0.3 to 7.0.2 (#14)"
+* Revert "Bump @sveltejs/adapter-static from 3.0.11 to 4.0.1 (#17)"
+* Bump @sveltejs/adapter-static from 3.0.11 to 4.0.1 (#17)
+* Bump actions/create-github-app-token from 1 to 3 (#16)
+* Bump actions/checkout from 6 to 7 (#15)
+* Bump typescript from 6.0.3 to 7.0.2 (#14)
+* Bump @tauri-apps/api from 2.12.4 to 2.12.5 in the tudo group (#13)
+* Dependências do Android: Gradle 9.9, Kotlin 2.4, material 1.14, appcompat 1.8 (#19)
+* Atualiza svelte, tauri, vitest e cli (patches); Dependabot agrupado por ecossistema; revisão do Claude (vandame); porta do e2e configurável (#12)
+
+<!-- tezcat: nicska v0.1.1 | Svelte 5 · SvelteKit -->
+
+### 🔬 Code Quality
+
+* ❌ **SRP** (Single Responsibility Principle) — 5 violação(ões) crítica(s).
+* ❌ **OCP** (Open/Closed Principle) — 10 violação(ões) crítica(s).
+* ✅ **LSP** (Liskov Substitution Principle).
+* ✅ **ISP** (Interface Segregation Principle).
+* ⚠️ **DIP** (Dependency Inversion Principle) — 7 aviso(s).
+* ❌ **Clean Code** (tamanho, nesting, parâmetros) — 18 violação(ões) crítica(s).
+
+* 🟢 Score médio **97.7/100** — 329/350 classe(s) aprovada(s), 21 reprovada(s).
+
+## [0.1.0] (2026-11-24)
+
+### Mudanças
+
+#### Novidades
+
+* primeira versão pública
+
+<!-- tezcat: nicska v0.1.0 | Svelte 5 · SvelteKit -->
+
+### 🔬 Code Quality
+
+* ❌ **SRP** (Single Responsibility Principle) — 5 violação(ões) crítica(s).
+* ❌ **OCP** (Open/Closed Principle) — 10 violação(ões) crítica(s).
+* ✅ **LSP** (Liskov Substitution Principle).
+* ✅ **ISP** (Interface Segregation Principle).
+* ⚠️ **DIP** (Dependency Inversion Principle) — 7 aviso(s).
+* ❌ **Clean Code** (tamanho, nesting, parâmetros) — 18 violação(ões) crítica(s).
+
+* 🟢 Score médio **97.7/100** — 329/350 classe(s) aprovada(s), 21 reprovada(s).
+

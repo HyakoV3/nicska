@@ -105,12 +105,21 @@ class TesteTezcat(unittest.TestCase):
 
     @mock.patch.object(bump_tezcat.mudancas, "assuntos_desde", return_value=[])  # o git não entra neste teste: o `subprocess.run` simulado é só do tzt
     def test_falha_do_tzt_vira_codigo_diferente_de_zero(self, _):
-        with mock.patch.object(bump_tezcat.subprocess, "run", side_effect=PermissionError("sem permissão")):
-            self.assertNotEqual(bump.resumo_do_tezcat("0.3.9", "0.3.10"), 0)
-        with mock.patch.object(bump_tezcat.subprocess, "run", side_effect=bump_tezcat.subprocess.TimeoutExpired("tzt", 1)):
-            self.assertNotEqual(bump.resumo_do_tezcat("0.3.9", "0.3.10"), 0)
-        with mock.patch.object(bump_tezcat.subprocess, "run", return_value=mock.Mock(returncode=3)):
-            self.assertEqual(bump.resumo_do_tezcat("0.3.9", "0.3.10"), 3)
+        # Numa pasta temporária: `resumo_do_tezcat` escreve o título da versão no CHANGELOG.md, e sem isto escreveria no CHANGELOG.md DO REPOSITÓRIO a cada rodada.
+        with tempfile.TemporaryDirectory() as pasta, mock.patch.object(bump_tezcat, "RAIZ", Path(pasta)), mock.patch.object(bump_tezcat.mudancas, "RAIZ", Path(pasta)):
+            (Path(pasta) / "CHANGELOG.md").write_text("# Changelog\n", encoding="utf-8")
+            with mock.patch.object(bump_tezcat.subprocess, "run", side_effect=PermissionError("sem permissão")):
+                self.assertNotEqual(bump.resumo_do_tezcat("0.3.9", "0.3.10"), 0)
+            with mock.patch.object(bump_tezcat.subprocess, "run", side_effect=bump_tezcat.subprocess.TimeoutExpired("tzt", 1)):
+                self.assertNotEqual(bump.resumo_do_tezcat("0.3.9", "0.3.10"), 0)
+            with mock.patch.object(bump_tezcat.subprocess, "run", return_value=mock.Mock(returncode=3)):
+                self.assertEqual(bump.resumo_do_tezcat("0.3.9", "0.3.10"), 3)
+
+    def test_o_teste_nao_toca_no_changelog_do_repositorio(self):
+        antes = (Path(bump.RAIZ) / "CHANGELOG.md").read_bytes() if (Path(bump.RAIZ) / "CHANGELOG.md").exists() else None
+        self.test_falha_do_tzt_vira_codigo_diferente_de_zero()
+        depois = (Path(bump.RAIZ) / "CHANGELOG.md").read_bytes() if (Path(bump.RAIZ) / "CHANGELOG.md").exists() else None
+        self.assertEqual(antes, depois)
 
     def test_concluir_sai_com_1_e_mostra_o_comando_quando_o_tzt_falha(self):
         with mock.patch.object(bump, "resumo_do_tezcat", return_value=2), mock.patch("sys.stderr") as erro:
