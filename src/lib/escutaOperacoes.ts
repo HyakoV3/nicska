@@ -86,6 +86,19 @@ export function soltarEscuta(e: NucleoDaEscuta): void {
   s.ctx = null;
 }
 
+/** Instala em `e.aoEnvelope` o acessor que avisa o worklet a cada atribuição (liga com uma função, desliga com nulo): atribuir direto nunca deixa o cálculo fora de sincronia (CONS-048). */
+export function instalarEnvelope(e: NucleoDaEscuta): void {
+  let atual: ((picos: number[]) => void) | null = null;
+  Object.defineProperty(e, "aoEnvelope", {
+    enumerable: true,
+    get: () => atual,
+    set: (f: ((picos: number[]) => void) | null) => {
+      atual = f;
+      e.estado.no?.port.postMessage({ t: "envelope", ligado: f !== null });
+    },
+  });
+}
+
 /** Liga (ou desliga, com nulo) o envelope: quem o recebe passa a receber os picos, e o worklet só os calcula com alguém ouvindo (CONS-048). */
 export function definirEnvelope(e: NucleoDaEscuta, f: ((picos: number[]) => void) | null): void {
   e.aoEnvelope = f; // o setter da `Escuta` é que avisa o worklet

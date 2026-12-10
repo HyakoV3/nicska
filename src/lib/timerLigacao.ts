@@ -3,7 +3,7 @@ import { armazenamento } from "./armazenamento";
 import { Apito } from "./apito";
 import { Escuta } from "./escuta";
 import { contextoDaEscuta } from "./escutaOperacoes";
-import type { Instantaneo } from "./timer";
+import type { Instantaneo, Timer } from "./timer";
 import { criarTimerDoApp } from "./timerDoApp";
 import { cancelarAoEsconder, interromperVideoAoEsconder, ligarServicoAndroid } from "./timerCicloDeVida";
 import { GravadorDeVideo } from "./video/gravadorDeVideo";
@@ -22,12 +22,17 @@ export function ligarTimerDaAba(aoMudar: (i: Instantaneo) => void, aoProteger: (
     escuta.soltar();
   };
   try {
-    ligados.push(cancelarAoEsconder(timer, protegida));
-    ligados.push(ligarServicoAndroid(timer, aoProteger));
-    ligados.push(interromperVideoAoEsconder(video));
+    ligarAoApp(ligados, timer, video, aoProteger, protegida);
   } catch (erro) {
     soltar(); // o que já foi ligado não pode vazar se uma ligação lançar
     throw erro;
   }
   return { escuta, video, timer, soltar };
+}
+
+/** Prende o Timer ao app, guardando em `ligados` cada desligar na hora em que a ligação dá certo (se uma lançar, as anteriores já estão na lista). */
+function ligarAoApp(ligados: (() => void)[], timer: Timer, video: GravadorDeVideo, aoProteger: (p: boolean) => void, protegida: () => boolean): void {
+  ligados.push(cancelarAoEsconder(timer, protegida));
+  ligados.push(ligarServicoAndroid(timer, aoProteger));
+  ligados.push(interromperVideoAoEsconder(video));
 }

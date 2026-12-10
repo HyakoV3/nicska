@@ -18,9 +18,7 @@ export class Apito {
   }
 
   /** O instante atual do relógio do áudio (s), ou null sem contexto. */
-  agora(): number | null {
-    return agoraDoApito(this.#estado);
-  }
+  readonly agora = (): number | null => agoraDoApito(this.#estado);
 
   /** Há um apito agendado ou soando? */
   get ativo(): boolean {
