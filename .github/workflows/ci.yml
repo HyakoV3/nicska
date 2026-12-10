@@ -44,6 +44,7 @@ jobs:
           # o bump de versão e a lista de mudanças do CHANGELOG
           python3 tools/test_bump.py
           python3 tools/test_mudancas.py
+          python3 tools/test_changelog_historico.py
           # caracterização dos verificadores e do gerador do site (mesmas saídas, mesmos códigos de saída, site/ byte a byte)
           python3 tools/test_contraste.py
           python3 tools/test_verificar_movimento.py
