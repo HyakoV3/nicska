@@ -90,3 +90,26 @@ describe("as outras contas", () => {
     expect(faixasQueChegamA(cameras()[1]!, 60)).toEqual([]);
   });
 });
+
+describe("R10, R11 e R14: a leitura do hardware", () => {
+  it("R10: tamanho que a câmera não oferece não herda o teto do AE (3840x2160 fora das listas, AE a 60)", () => {
+    const c = camera({ faixasAe: [[60, 60]], superficie: [{ largura: 1280, altura: 720, fpsMax: 60 }], yuv: [{ largura: 1920, altura: 1080, fpsMax: 30 }] });
+    expect(fpsMaximoNo(c, tamanho(3840, 2160))).toBeNull();
+    expect(fpsMaximoNo(c, tamanho(1280, 720))).toBe(60);
+  });
+  it("R10: tamanho que existe sem fps usa o AE, e câmera sem lista de tamanhos também", () => {
+    expect(fpsMaximoNo(camera({ faixasAe: [[30, 60]], superficie: [{ largura: 1280, altura: 720, fpsMax: null }] }), tamanho(1280, 720))).toBe(60);
+    expect(fpsMaximoNo(camera({ faixasAe: [[30, 60]] }), tamanho(3840, 2160))).toBe(60);
+  });
+  it("R11: superfície sem fps cai para o YUV do mesmo tamanho", () => {
+    const c = camera({ superficie: [{ largura: 1280, altura: 720, fpsMax: null }], yuv: [{ largura: 1280, altura: 720, fpsMax: 30 }] });
+    expect(fpsMaximoDoTamanho(c, tamanho(1280, 720))).toBe(30);
+  });
+  it("R14: com várias traseiras, escolhe a de mais tamanhos (a lógica), não a primeira", () => {
+    const tele = camera({ id: "2", superficie: [{ largura: 1280, altura: 720, fpsMax: 30 }] });
+    const logica = camera({ id: "0", superficie: [{ largura: 1280, altura: 720, fpsMax: 60 }, { largura: 1920, altura: 1080, fpsMax: 30 }] });
+    const ultra = camera({ id: "3", superficie: [{ largura: 640, altura: 480, fpsMax: 30 }] });
+    expect(cameraDaLente([tele, logica, ultra], "traseira")?.id).toBe("0");
+    expect(cameraDaLente([tele, ultra], "traseira")?.id).toBe("2");
+  });
+});
