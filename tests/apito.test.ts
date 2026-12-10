@@ -115,6 +115,44 @@ describe("voz do Standby", () => {
     aviso.mockRestore();
   });
 
+  it("cancelar enquanto a voz ainda decodifica: não toca e não deixa voz depois do fechar (R7)", async () => {
+    const { ctx, fontes } = contextoFalso();
+    let liberar!: (b: ArrayBuffer) => void;
+    const a = new Apito({ contexto: () => ctx, voz: () => new Promise<ArrayBuffer>((r) => (liberar = r)) });
+    const pendente = a.falar();
+    await vi.waitFor(() => expect(liberar).toBeDefined());
+    a.cancelar();
+    a.fechar();
+    liberar(new ArrayBuffer(8));
+    expect(await pendente).toBe(0);
+    expect(fontes).toHaveLength(0);
+  });
+
+  it("duas falas simultâneas decodificam uma vez só (R7)", async () => {
+    const { ctx, fontes, decodificacoes } = contextoFalso();
+    const a = new Apito({ contexto: () => ctx, voz: bytes });
+    const [x, y] = await Promise.all([a.falar(), a.falar()]);
+    expect(x).toBe(690 + FOLGA_DEPOIS_DA_VOZ_MS);
+    expect(y).toBe(x);
+    expect(decodificacoes).toHaveBeenCalledTimes(1);
+    expect(fontes).toHaveLength(2);
+  });
+
+  it("contexto compartilhado já solto: agendar devolve null, sem lançar (R8)", async () => {
+    const a = new Apito({ compartilhado: true, contexto: () => null });
+    await expect(a.agendar(1)).resolves.toBeNull();
+    await expect(a.falar()).resolves.toBe(0);
+    await expect(a.avisar()).resolves.toBe(0);
+  });
+
+  it("agora() devolve o relógio do contexto, ou null sem contexto (R21)", async () => {
+    const { ctx } = contextoFalso();
+    const a = new Apito({ contexto: () => ctx });
+    expect(a.agora()).toBeNull();
+    await a.agendar(1);
+    expect(a.agora()).toBe(10);
+  });
+
   it("cancelar cala a voz que ainda fala", async () => {
     const { ctx, fontes } = contextoFalso();
     const a = new Apito({ contexto: () => ctx, voz: bytes });

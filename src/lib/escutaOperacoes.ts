@@ -86,10 +86,26 @@ export function soltarEscuta(e: NucleoDaEscuta): void {
   s.ctx = null;
 }
 
+/** Instala em `e.aoEnvelope` o acessor que avisa o worklet a cada atribuição (liga com uma função, desliga com nulo): atribuir direto nunca deixa o cálculo fora de sincronia (CONS-048). */
+export function instalarEnvelope(e: NucleoDaEscuta): void {
+  Object.defineProperty(e, "aoEnvelope", { enumerable: true, get: lerEnvelope, set: gravarEnvelope });
+}
+
+type OuvinteDoEnvelope = ((picos: number[]) => void) | null;
+const envelopes = new WeakMap<object, OuvinteDoEnvelope>();
+
+function lerEnvelope(this: NucleoDaEscuta): OuvinteDoEnvelope {
+  return envelopes.get(this) ?? null;
+}
+
+function gravarEnvelope(this: NucleoDaEscuta, f: OuvinteDoEnvelope): void {
+  envelopes.set(this, f);
+  this.estado.no?.port.postMessage({ t: "envelope", ligado: f !== null });
+}
+
 /** Liga (ou desliga, com nulo) o envelope: quem o recebe passa a receber os picos, e o worklet só os calcula com alguém ouvindo (CONS-048). */
 export function definirEnvelope(e: NucleoDaEscuta, f: ((picos: number[]) => void) | null): void {
-  e.aoEnvelope = f;
-  e.estado.no?.port.postMessage({ t: "envelope", ligado: f !== null });
+  e.aoEnvelope = f; // o setter da `Escuta` é que avisa o worklet
 }
 
 /** O contexto de áudio da escuta, ou nulo. O apito deve ser agendado nele, para o instante agendado e os eventos terem o mesmo relógio. */

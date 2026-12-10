@@ -9,7 +9,7 @@
 import type { OpcoesDetector } from "./detector";
 import type { OuvintesDaEscuta } from "./escutaAbertura";
 import {
-  iniciarEscuta, novoEstadoDaEscuta, pararEscuta, reabrirApitoDaEscuta, soltarEscuta, type EstadoDaEscutaCompleto, type EventoEscuta, type Tentativa,
+  iniciarEscuta, instalarEnvelope, novoEstadoDaEscuta, pararEscuta, reabrirApitoDaEscuta, soltarEscuta, type EstadoDaEscutaCompleto, type EventoEscuta, type Tentativa,
 } from "./escutaOperacoes";
 import { fabricasDoNavegador, type Fabricas } from "./escutaNavegador";
 
@@ -18,8 +18,8 @@ export type { EventoEscuta, Tentativa } from "./escutaOperacoes";
 export class Escuta implements OuvintesDaEscuta {
   /** Quem recebe os eventos do detector (o apito e cada disparo), na hora em que chegam do worklet. */
   aoEvento: ((e: EventoEscuta) => void) | null = null;
-  /** Quem recebe os picos do envelope (um a cada ~5 ms), em lotes, para desenhar a linha do tempo. Sem quem o receba o worklet nem o calcula (CONS-048). Só `definirEnvelope` deve escrever aqui: é ela que avisa o worklet. */
-  aoEnvelope: ((picos: number[]) => void) | null = null;
+  /** Quem recebe os picos do envelope (um a cada ~5 ms), em lotes, para desenhar a linha do tempo. Sem quem o receba o worklet nem o calcula (CONS-048): atribuir aqui avisa o worklet (liga com uma função, desliga com nulo). O acessor é instalado por `instalarEnvelope` (src/lib/escutaOperacoes.ts). */
+  declare aoEnvelope: ((picos: number[]) => void) | null;
   /** O microfone ou o áudio foram tirados do app (ligação, outro app, permissão revogada): quem usa deve parar e avisar. */
   aoInterromper: (() => void) | null = null;
   /** Os filtros do microfone estão mesmo desligados? Só é conhecido depois de `iniciar`; `null` quando o navegador não diz. */
@@ -29,6 +29,7 @@ export class Escuta implements OuvintesDaEscuta {
 
   constructor(fabricas: Fabricas = fabricasDoNavegador) {
     this.estado = novoEstadoDaEscuta(fabricas);
+    instalarEnvelope(this);
   }
 
   /** O fluxo do microfone (só leitura; nulo antes de `iniciar`): o vídeo da tentativa leva a faixa de áudio dele. Quem o usa não deve parar as faixas. */

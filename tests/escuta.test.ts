@@ -73,6 +73,21 @@ describe("iniciar", () => {
     expect(nos[0].mensagens).toContainEqual({ t: "envelope", ligado: true });
   });
 
+  it("atribuir aoEnvelope direto avisa o worklet (R6), com a escuta ativa ou antes de iniciar", async () => {
+    const e = new Escuta();
+    const f = () => {};
+    e.aoEnvelope = f;
+    expect(e.aoEnvelope).toBe(f);
+    pedido.ok(novoFluxo());
+    await e.iniciar();
+    expect(nos[0].mensagens).toContainEqual({ t: "envelope", ligado: true });
+    nos[0].mensagens.length = 0;
+    e.aoEnvelope = null;
+    expect(nos[0].mensagens).toEqual([{ t: "envelope", ligado: false }]);
+    e.aoEnvelope = f;
+    expect(nos[0].mensagens).toEqual([{ t: "envelope", ligado: false }, { t: "envelope", ligado: true }]);
+  });
+
   it("segunda chamada com a escuta ativa não faz nada", async () => {
     const e = new Escuta();
     pedido.ok(novoFluxo());
