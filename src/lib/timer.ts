@@ -39,12 +39,12 @@ export class Timer {
     },
     disparo: (a: { ms: number }) => {
       this.painel.mudar({ disparosMs: [...this.painel.atual.disparosMs, a.ms] });
-      this.agenda.reiniciarSilencio(this.sessao.prefs!.silencioMs, () => void this.parar());
+      this.agenda.reiniciarSilencio(this.sessao.tentativa.prefs!.silencioMs, () => void this.parar());
     },
   };
 
   /** A tentativa `minha` ainda é a vigente (não foi cancelada nem substituída)? */
-  private readonly ehVigente = (minha: number) => minha === this.sessao.geracao;
+  private readonly ehVigente = (minha: number) => minha === this.sessao.tentativa.geracao;
 
   /** Executa a ação que a fase de escuta devolveu para um evento (nenhuma, se a fase o ignora). */
   private readonly despachar = (a: Acao) => a && (this.acoes[a.acao] as (x: typeof a) => void)(a);
@@ -52,7 +52,7 @@ export class Timer {
   constructor(private readonly d: Dependencias) {
     this.sessao = new SessaoDoTimer(d, (i) => this.aoMudar?.(i), () => this.parar());
     ({ agenda: this.agenda, fase: this.fase, painel: this.painel } = this.sessao.c);
-    d.escuta.aoEvento = (e) => this.despachar(this.sessao.encerrando ? null : this.fase.classificar(e, this.painel.atual.estado));
+    d.escuta.aoEvento = (e) => this.despachar(this.sessao.tentativa.encerrando ? null : this.fase.classificar(e, this.painel.atual.estado));
     d.escuta.aoInterromper = this.acoes.interromper;
   }
 
@@ -76,9 +76,9 @@ export class Timer {
     this.agenda.cancelarTudo();
     void this.d.video?.cancelar();
     const fone = this.d.foneConectado();
-    const minha = s.comecar(prefs, this.d.agoraIso(), this.d.novoId());
+    const minha = s.comecar(prefs, { inicioIso: this.d.agoraIso(), id: this.d.novoId() });
     this.painel.recomecar({ estado: "preparando", avisoDeFone: fone });
-    const erro = await abrirMicrofoneECamera(this.d, { prefs, fone, minha, vigente: this.ehVigente, id: s.id, video, painel: this.painel });
+    const erro = await abrirMicrofoneECamera(this.d, { prefs, fone, minha, vigente: this.ehVigente, id: s.tentativa.id, video, painel: this.painel });
     if (erro === "obsoleta") return;
     if (erro) return s.liberar(erro);
     await s.esperarOApito(minha);
