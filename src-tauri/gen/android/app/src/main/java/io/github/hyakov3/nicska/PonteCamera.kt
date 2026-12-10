@@ -2,6 +2,7 @@ package io.github.hyakov3.nicska
 
 import android.content.Context
 import android.hardware.camera2.CameraManager
+import android.util.Log
 import android.webkit.JavascriptInterface
 import org.json.JSONObject
 
@@ -12,14 +13,17 @@ import org.json.JSONObject
  * formato de cada campo está em `LeitorDeCameras`).
  *
  * Ler as características pelo `CameraManager` NÃO abre a câmera nem exige a permissão dela. Não recebe nada do JavaScript; qualquer falha vira `{}` (nunca lança
- * para a WebView).
+ * para a WebView, salvo erro fatal da JVM como `OutOfMemoryError`, que é relançado).
  */
 class PonteCamera(private val contexto: Context) {
     @JavascriptInterface
     fun leitura(): String = try {
         val gerente = contexto.getSystemService(Context.CAMERA_SERVICE) as? CameraManager
         if (gerente == null) "{}" else JSONObject().put("cameras", LeitorDeCameras(gerente).cameras()).toString()
-    } catch (e: Exception) {
+    } catch (e: Throwable) {
+        // Pega também `Error` (ex.: NoSuchMethodError em API antiga) para nunca estourar na WebView, mas relança os erros fatais da JVM (OutOfMemoryError etc.).
+        if (e is VirtualMachineError) throw e
+        Log.w("nk", "câmera: leitura falhou", e)
         "{}"
     }
 }
