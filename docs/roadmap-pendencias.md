@@ -143,6 +143,13 @@ Leitura do código (sem aparelho). Cada item: **bug** (real), **lacuna** ou **me
 
 **Os 3 que mais afetariam o fps com bateria baixa:** A2, A4 e A3 (e o A1 logo atrás: com a câmera lenta o recuo de 8 s dispara mais).
 
+## 8g. Revisão local das PRs #100 a #113 (2026-12-09)
+
+O revisor automático estava sem créditos; a mesma revisão rodou localmente (só leitura). 1 P1 (a varredura do diagnóstico da câmera não cancela), 8 P2 e 29 P3, quase todos pré-existentes ou do código novo do diagnóstico. Nenhuma das 14 PRs muda comportamento de forma escondida. Itens R1 a R38 e a ordem sugerida em [`roadmap-revisao-local.md`](roadmap-revisao-local.md).
+
+- [ ] [C] Implementar R1 a R38 (uma PR por grupo, teste que falha antes, catraca do Tezcat sem piorar).
+- [ ] [R] Quando o limite do revisor voltar, refazer a revisão oficial (comando no próprio documento) e acrescentar o que ela sugerir.
+
 ## 9. Decisões do mantenedor (registro)
 
 - **2026-11-24: zoom de pinça desabilitado em todo o app, a pedido do mantenedor** (`maximum-scale=1, user-scalable=no` em `src/app.html` e `touch-action: pan-x pan-y` no `html`; na tela cheia da gravação, `touch-action: none`). Motivo: a pinça mudava a escala da câmera e do overlay e atrapalhava os toques durante a tentativa. **Ressalva registrada:** isso contraria a WCAG 1.4.4 (redimensionar texto); fica mitigado porque o app segue o tamanho de fonte do sistema Android e usa `rem`. Se uma revisão de acessibilidade ou a Play Store questionar, a decisão foi do mantenedor, não uma omissão; reverter é voltar o viewport e tirar o `touch-action`.
