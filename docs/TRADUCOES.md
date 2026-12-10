@@ -19,7 +19,8 @@ que fizer sentido na sua língua.
 
 Frases com número usam **chaves de plural**: uma chave por forma, com o mesmo prefixo, por exemplo
 `plural.tentativas.um` ("{n} tentativa") e `plural.tentativas.outros` ("{n} tentativas"). O app escolhe a forma pela regra
-de plural do idioma (`Intl.PluralRules`) e, no código, usa `i18n.tn("plural.tentativas", n)`.
+de plural do idioma (`Intl.PluralRules`) e, no código, usa `i18n.tn("plural.tentativas", { n })`. O segundo argumento é um objeto: `{ n, params }`, em que `params` (opcional) traz
+outros valores de `{nome}` ou troca o `{n}` (por exemplo, `{ n: 2, params: { n: "+2" } }`). A chave de base (`plural.tentativas`) é a que tem `.outros`.
 
 Sufixos aceitos: `.zero`, `.um`, `.dois`, `.poucos`, `.muitos` e `.outros`. **`.outros` é obrigatório**
 (é a forma de reserva); as demais só são necessárias se a língua as usar. O verificador de chaves exige

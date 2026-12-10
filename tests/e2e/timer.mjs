@@ -268,6 +268,8 @@ async function principal() {
   await esperarAte(`!window.__antesDeRecarregar && !!document.querySelector('#cartao-desempenho summary')`);
   await av(`document.querySelector('#cartao-desempenho summary').click()`);
   confere(await esperarAte(`document.querySelectorAll('#cartao-desempenho .lista li').length === 1`), "Diagnóstico de desempenho: o relatório guardado aparece na lista");
+  // Guarda os originais para restaurar ao fim do bloco: os downloads dos passos 7 a 12 e a área de transferência voltam a ser os do navegador.
+  await av(`window.__originais = { clique: HTMLAnchorElement.prototype.click }`);
   const botaoDoDiagnostico = (i) => `document.querySelectorAll('#cartao-desempenho .botoes button')[${i}]`;
   await av(`navigator.clipboard.writeText = async (t) => { window.__copiado = t; }; ${botaoDoDiagnostico(1)}.click()`);
   confere(await esperarAte(`!!document.querySelector('#cartao-desempenho .aviso.sucesso')`), "copiar o resumo avisa que copiou");
@@ -284,6 +286,8 @@ async function principal() {
   confere(await esperarAte(`${botaoDoDiagnostico(2)}.classList.contains('perigo') && document.querySelectorAll('#cartao-desempenho .lista li').length === 1`), "apagar pede um segundo toque");
   await av(`${botaoDoDiagnostico(2)}.click()`);
   confere(await esperarAte(`document.querySelectorAll('#cartao-desempenho .lista li').length === 0 && !document.querySelector('#cartao-desempenho .aviso') && JSON.parse(localStorage.getItem('diag.desempenho') ?? '[]').length === 0`), "o segundo toque apaga os relatórios e os avisos");
+  await av(`HTMLAnchorElement.prototype.click = window.__originais.clique; delete navigator.clipboard.writeText; delete window.__originais`);
+  confere(await av(`HTMLAnchorElement.prototype.click.toString().includes('[native code]')`), "o fim do bloco restaura o click dos links (os downloads seguintes não são engolidos)");
 
   // 7. a escuta (Etapa 2): o worklet carrega no build do Vite, o microfone falso toca o WAV e o detector acha o apito e os tiros
   await enviar("Page.navigate", { url: `http://127.0.0.1:${PORTA_VITE}/` });
@@ -674,9 +678,8 @@ async function principal() {
   await av(`(async () => {
     const b = document.querySelector('dialog.tela-cheia button.segurar');
     b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
-    await new Promise((r) => setTimeout(r, 1400));
-    b.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
   })()`);
+  // Sem tempo fixo: o botão completa sozinho depois de SEGURAR_MS segurado, então basta esperar a tela cheia fechar (o espere abaixo, com 10 s de folga).
   confere(await esperarAte(`!${telaCheia} && document.documentElement.dataset.semBloqueiosDeToque === undefined`, 10000), "segurar para: a tela cheia fecha e devolve os bloqueios de toque");
   const medido = await av(`(() => { const l = JSON.parse(localStorage.getItem('diag.desempenho') ?? '[]'); const r = l[0]; return r && { n: l.length, versao: r.versao, standby: typeof r.fases?.standby?.n, correndo: typeof r.fases?.correndo?.n, bloqueios: r.bloqueiosDeToque, medir: r.laboratorio?.medirDesempenho, altura: r.qualidadePedida?.altura }; })()`);
   confere(medido?.n === 1 && medido.versao === 1 && medido.standby === "number" && medido.correndo === "number" && medido.bloqueios === false && medido.medir === true && medido.altura > 0, `ao fechar, o relatório de desempenho foi guardado (${JSON.stringify(medido)})`);
