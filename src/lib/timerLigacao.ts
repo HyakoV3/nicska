@@ -11,19 +11,23 @@ import { GravadorDeVideo } from "./video/gravadorDeVideo";
 /** Monta o Timer da aba. `protegida` lê se o serviço do Android assumiu a escuta; `soltar` desfaz tudo ao sair da aba. */
 export function ligarTimerDaAba(aoMudar: (i: Instantaneo) => void, aoProteger: (p: boolean) => void, protegida: () => boolean) {
   const escuta = new Escuta();
-  const apito = new Apito({ compartilhado: true, contexto: () => contextoDaEscuta(escuta)! });
+  const apito = new Apito({ compartilhado: true, contexto: () => contextoDaEscuta(escuta) });
   const video = new GravadorDeVideo(armazenamento);
   const timer = criarTimerDoApp({ escuta, apito, video, aoProteger });
   timer.aoMudar = aoMudar;
-  const soltarEsconder = cancelarAoEsconder(timer, protegida);
-  const soltarServico = ligarServicoAndroid(timer, aoProteger);
-  const soltarVideo = interromperVideoAoEsconder(video);
+  const ligados: (() => void)[] = [];
   const soltar = () => {
-    soltarEsconder();
-    soltarServico();
-    soltarVideo();
+    ligados.splice(0).forEach((desligar) => desligar());
     timer.cancelar();
     escuta.soltar();
   };
+  try {
+    ligados.push(cancelarAoEsconder(timer, protegida));
+    ligados.push(ligarServicoAndroid(timer, aoProteger));
+    ligados.push(interromperVideoAoEsconder(video));
+  } catch (erro) {
+    soltar(); // o que já foi ligado não pode vazar se uma ligação lançar
+    throw erro;
+  }
   return { escuta, video, timer, soltar };
 }

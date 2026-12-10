@@ -4,22 +4,27 @@
 // A lógica está em src/lib/apitoOperacoes.ts; esta classe só guarda o estado e as opções e chama as funções.
 
 import type { Tom } from "./apitoSom";
-import { agendarApito, avisarBipe, cancelarApito, falarVoz, fecharApito, novoEstadoDoApito, type EstadoDoApito, type OpcoesApito } from "./apitoOperacoes";
+import { agendarApito, agoraDoApito, avisarBipe, cancelarApito, falarVoz, fecharApito, novoEstadoDoApito, type EstadoDoApito, type OpcoesApito } from "./apitoOperacoes";
 
 export { DURACAO_AVISO, DURACAO_PADRAO, FOLGA_DEPOIS_DA_VOZ_MS, FREQUENCIA_AVISO, FREQUENCIA_PADRAO, SATURACAO, atrasoDeSaida, curvaDeSaturacao, type Tom } from "./apitoSom";
 export { agoraDoApito, type EstadoDoApito, type OpcoesApito } from "./apitoOperacoes";
 
 export class Apito {
-  /** O estado do apito (contexto, tom agendado, voz): público só para `agoraDoApito(apito.estado)`; quem usa o apito não o mexe. */
-  readonly estado: EstadoDoApito;
+  /** O estado do apito (contexto, tom agendado, voz): privado, só as operações o mexem. */
+  readonly #estado: EstadoDoApito;
 
   constructor(opcoes: OpcoesApito = {}) {
-    this.estado = novoEstadoDoApito(opcoes);
+    this.#estado = novoEstadoDoApito(opcoes);
+  }
+
+  /** O instante atual do relógio do áudio (s), ou null sem contexto. */
+  agora(): number | null {
+    return agoraDoApito(this.#estado);
   }
 
   /** Há um apito agendado ou soando? */
   get ativo(): boolean {
-    return this.estado.osc !== null;
+    return this.#estado.osc !== null;
   }
 
   /**
@@ -27,7 +32,7 @@ export class Apito {
    * estimar o início quando o microfone não ouvir o apito; ou null se foi cancelado enquanto esperava.
    */
   agendar(emSegundos: number, tom: Partial<Tom> = {}): Promise<{ quando: number; atraso: number } | null> {
-    return agendarApito(this.estado, { ...tom, emSegundos });
+    return agendarApito(this.#estado, { ...tom, emSegundos });
   }
 
   /**
@@ -35,7 +40,7 @@ export class Apito {
    * detector não o confunde com o apito, e quem ouve não o toma pelo sinal de partida (por isso é opcional e vem desligado). Devolve a duração (ms).
    */
   avisar(frequencia?: number, duracao?: number): Promise<number> {
-    return avisarBipe(this.estado, { frequencia, duracao });
+    return avisarBipe(this.#estado, { frequencia, duracao });
   }
 
   /**
@@ -43,16 +48,16 @@ export class Apito {
    * segue sem voz (a tela e a vibração valem).
    */
   falar(): Promise<number> {
-    return falarVoz(this.estado);
+    return falarVoz(this.#estado);
   }
 
   /** Cancela o apito agendado ou soando, e a voz do Standby se ainda fala. */
   cancelar(): void {
-    cancelarApito(this.estado);
+    cancelarApito(this.#estado);
   }
 
   /** Cancela e devolve o áudio ao aparelho. */
   fechar(): void {
-    fecharApito(this.estado);
+    fecharApito(this.#estado);
   }
 }

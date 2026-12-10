@@ -88,8 +88,7 @@ export function soltarEscuta(e: NucleoDaEscuta): void {
 
 /** Liga (ou desliga, com nulo) o envelope: quem o recebe passa a receber os picos, e o worklet só os calcula com alguém ouvindo (CONS-048). */
 export function definirEnvelope(e: NucleoDaEscuta, f: ((picos: number[]) => void) | null): void {
-  e.aoEnvelope = f;
-  e.estado.no?.port.postMessage({ t: "envelope", ligado: f !== null });
+  e.aoEnvelope = f; // o setter da `Escuta` é que avisa o worklet
 }
 
 /** O contexto de áudio da escuta, ou nulo. O apito deve ser agendado nele, para o instante agendado e os eventos terem o mesmo relógio. */

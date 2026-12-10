@@ -18,8 +18,7 @@ export type { EventoEscuta, Tentativa } from "./escutaOperacoes";
 export class Escuta implements OuvintesDaEscuta {
   /** Quem recebe os eventos do detector (o apito e cada disparo), na hora em que chegam do worklet. */
   aoEvento: ((e: EventoEscuta) => void) | null = null;
-  /** Quem recebe os picos do envelope (um a cada ~5 ms), em lotes, para desenhar a linha do tempo. Sem quem o receba o worklet nem o calcula (CONS-048). Só `definirEnvelope` deve escrever aqui: é ela que avisa o worklet. */
-  aoEnvelope: ((picos: number[]) => void) | null = null;
+  #aoEnvelope: ((picos: number[]) => void) | null = null;
   /** O microfone ou o áudio foram tirados do app (ligação, outro app, permissão revogada): quem usa deve parar e avisar. */
   aoInterromper: (() => void) | null = null;
   /** Os filtros do microfone estão mesmo desligados? Só é conhecido depois de `iniciar`; `null` quando o navegador não diz. */
@@ -29,6 +28,15 @@ export class Escuta implements OuvintesDaEscuta {
 
   constructor(fabricas: Fabricas = fabricasDoNavegador) {
     this.estado = novoEstadoDaEscuta(fabricas);
+  }
+
+  /** Quem recebe os picos do envelope (um a cada ~5 ms), em lotes, para desenhar a linha do tempo. Sem quem o receba o worklet nem o calcula (CONS-048): atribuir aqui avisa o worklet (liga com uma função, desliga com nulo). */
+  get aoEnvelope(): ((picos: number[]) => void) | null {
+    return this.#aoEnvelope;
+  }
+  set aoEnvelope(f: ((picos: number[]) => void) | null) {
+    this.#aoEnvelope = f;
+    this.estado.no?.port.postMessage({ t: "envelope", ligado: f !== null });
   }
 
   /** O fluxo do microfone (só leitura; nulo antes de `iniciar`): o vídeo da tentativa leva a faixa de áudio dele. Quem o usa não deve parar as faixas. */

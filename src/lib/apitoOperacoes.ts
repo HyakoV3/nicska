@@ -7,7 +7,7 @@ export type OpcoesApito = {
   /** Entrega os bytes da voz do Standby (o arquivo embutido, `?url`); um falso nos testes. */
   voz?: () => Promise<ArrayBuffer>;
   /** Cria (ou entrega) o contexto de áudio; um falso nos testes. */
-  contexto?: () => AudioContext;
+  contexto?: () => AudioContext | null;
   /**
    * O contexto é de outra peça (a escuta do timer): o apito agenda nele, para o instante agendado e os eventos do detector terem o mesmo relógio,
    * e NÃO o fecha. Sem isto o apito cria o seu próprio contexto, no toque, e o fecha ao terminar.
@@ -23,16 +23,18 @@ export type EstadoDoApito = {
   geracao: number;
   voz: AudioBufferSourceNode | null;
   bufferDaVoz: AudioBuffer | null;
+  /** A decodificação da voz em andamento: chamadas simultâneas esperam a mesma, não decodificam em duplicata. */
+  decodificandoVoz: Promise<AudioBuffer | null> | null;
 };
 
 export function novoEstadoDoApito(opcoes: OpcoesApito): EstadoDoApito {
-  return { opcoes, ctx: null, osc: null, geracao: 0, voz: null, bufferDaVoz: null };
+  return { opcoes, ctx: null, osc: null, geracao: 0, voz: null, bufferDaVoz: null, decodificandoVoz: null };
 }
 
 /** Prepara o contexto (chamar no toque em "Standby"). */
 export async function prepararContexto(e: EstadoDoApito): Promise<void> {
   if (!e.ctx || e.ctx.state === "closed" || e.opcoes.compartilhado) e.ctx = (e.opcoes.contexto ?? (() => new AudioContext()))();
-  await e.ctx.resume();
+  await e.ctx?.resume(); // contexto de outra peça já solto (nulo): quem chama vê `e.ctx` nulo e desiste
 }
 
 /**
@@ -81,11 +83,12 @@ export async function avisarBipe(e: EstadoDoApito, { frequencia = FREQUENCIA_AVI
  * `tools/recortar-voz.py`), decodificado uma vez e guardado. Se não der para carregar ou decodificar, devolve 0 e o Standby segue sem voz (a tela e a vibração valem).
  */
 export async function falarVoz(e: EstadoDoApito): Promise<number> {
+  const minha = e.geracao; // cancelar/fechar durante a espera (contexto, decodificação) invalida esta fala
   await prepararContexto(e);
   const ctx = e.ctx;
-  if (!ctx) return 0;
-  const buffer = (e.bufferDaVoz ??= await decodificarVoz(ctx, e.opcoes.voz ?? vozEmbutida));
-  if (!buffer) return 0;
+  if (!ctx || minha !== e.geracao) return 0;
+  const buffer = e.bufferDaVoz ?? (await decodificarVozUmaVez(e, ctx));
+  if (!buffer || minha !== e.geracao) return 0;
   const fonte = ctx.createBufferSource();
   fonte.buffer = buffer;
   fonte.connect(ctx.destination);
@@ -93,6 +96,16 @@ export async function falarVoz(e: EstadoDoApito): Promise<number> {
   fonte.start();
   e.voz = fonte;
   return Math.round(buffer.duration * 1000) + FOLGA_DEPOIS_DA_VOZ_MS;
+}
+
+/** Decodifica a voz uma só vez por vez: quem chega durante a decodificação espera a mesma Promise. */
+function decodificarVozUmaVez(e: EstadoDoApito, ctx: AudioContext): Promise<AudioBuffer | null> {
+  e.decodificandoVoz ??= decodificarVoz(ctx, e.opcoes.voz ?? vozEmbutida).then((buffer) => {
+    e.bufferDaVoz = buffer;
+    e.decodificandoVoz = null;
+    return buffer;
+  });
+  return e.decodificandoVoz;
 }
 
 /** O instante atual do relógio do áudio (s), ou null sem contexto. */
