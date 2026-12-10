@@ -1,4 +1,5 @@
 // Faixas (histograma), escala de eixo e distribuição de séries para os gráficos. Funções puras; tudo em ms. Parte de `estatisticas.ts`.
+import { maximoDe, minimoDe } from "./extremos";
 
 export type Faixa = { iniMs: number; fimMs: number; n: number };
 
@@ -7,8 +8,8 @@ const LARGURAS_MS = [10, 20, 25, 50, 100, 200, 500, 1000];
 /** Distribuição dos valores em faixas de largura redonda (a menor que dê até `maximo` faixas). Vazio sem valores. */
 export function histograma(valores: readonly number[], maximo = 12): Faixa[] {
   if (!valores.length) return [];
-  const min = Math.min(...valores);
-  const max = Math.max(...valores);
+  const min = minimoDe(valores);
+  const max = maximoDe(valores);
   const largura = LARGURAS_MS.find((l) => Math.floor(max / l) - Math.floor(min / l) + 1 <= maximo) ?? LARGURAS_MS.at(-1)!;
   const ini = Math.floor(min / largura) * largura;
   const faixas: Faixa[] = [];

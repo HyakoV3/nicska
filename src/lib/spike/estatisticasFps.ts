@@ -18,7 +18,7 @@ export function resumirFps(instantesMs: number[]): ResumoFps {
     quadros: instantesMs.length,
     fpsMedio: total > 0 ? arredondar((iv.length / total) * 1000) : 0,
     intervaloMedianoMs: arredondar(med),
-    maiorIntervaloMs: arredondar(Math.max(0, ...iv)),
+    maiorIntervaloMs: arredondar(iv.reduce((m, x) => Math.max(m, x), 0)),
     atrasados,
     percentualAtrasados: iv.length ? arredondar((atrasados / iv.length) * 100) : 0,
   };

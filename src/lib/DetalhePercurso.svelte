@@ -1,6 +1,7 @@
 <script lang="ts">
   import { untrack } from "svelte";
   import Aviso from "./Aviso.svelte";
+  import { maximoDe, minimoDe } from "./extremos";
   import EdicaoPercurso from "./EdicaoPercurso.svelte";
   import Janela from "./Janela.svelte";
   import Graficos from "./Graficos.svelte";
@@ -46,8 +47,8 @@
   const indicadores = $derived.by(() => {
     const totais = todas.filter((x) => x.disparos_ms.length > 0).map((x) => x.disparos_ms[x.disparos_ms.length - 1]);
     if (totais.length === 0) return null;
-    const ultima = Math.max(...todas.map((x) => x.quando));
-    return { n: totais.length, melhor: Math.min(...totais), media: totais.reduce((a, b) => a + b, 0) / totais.length, ultima };
+    const ultima = maximoDe(todas.map((x) => x.quando));
+    return { n: totais.length, melhor: minimoDe(totais), media: totais.reduce((a, b) => a + b, 0) / totais.length, ultima };
   });
 
   async function carregar() {

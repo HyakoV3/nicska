@@ -3,7 +3,9 @@
 /** A janela da linha do tempo, em ms desde o apito: de 0,5 s antes dele até 1,5 s depois do último disparo (ou 3 s se não há disparos). */
 export function janelaDaLinha(disparosMs: readonly number[], duracaoMs: number): { iniMs: number; fimMs: number } {
   const ultimo = disparosMs.length ? disparosMs[disparosMs.length - 1] : 1500;
-  return { iniMs: -500, fimMs: Math.max(1000, Math.min(duracaoMs, ultimo + 1500)) };
+  const fim = ultimo + 1500;
+  // Duração desconhecida (NaN, Infinity) não limita a janela; negativa cai no mínimo de 1 s.
+  return { iniMs: -500, fimMs: Math.max(1000, Number.isFinite(duracaoMs) ? Math.min(duracaoMs, fim) : fim) };
 }
 
 /** Posição (0 a 1) de um instante na janela. */

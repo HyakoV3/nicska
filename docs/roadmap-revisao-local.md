@@ -49,9 +49,9 @@ for id in $(gh run list --workflow "Code Review" --limit 30 --json databaseId,co
 
 ## P3: spike, revisão, entradas inválidas
 
-- [ ] **R25** `spike/estatisticasFps.ts:20` e `estatisticasRelogio.ts:11` (hipótese, P): `Math.max(...lista)` com centenas de milhares de amostras estoura a pilha (`RangeError`). Trocar por `reduce`.
-- [ ] **R26** `revisaoLinha.ts:5` `janelaDaLinha` (hipótese, P): `duracaoMs` NaN devolve `fimMs` NaN e propaga NaN em `posicaoNaLinha` e `instanteNaLinha`. `Number.isFinite`.
-- [ ] **R27** `revisaoReprocesso.ts:reprocessar` (hipótese, P): divide por `taxa` sem checar zero. Guarda `taxa > 0`.
+- [x] **R25** `spike/estatisticasFps.ts:20` e `estatisticasRelogio.ts:11` (hipótese, P): `Math.max(...lista)` com centenas de milhares de amostras estoura a pilha (`RangeError`). Trocar por `reduce`.
+- [x] **R26** `revisaoLinha.ts:5` `janelaDaLinha` (hipótese, P): `duracaoMs` NaN devolve `fimMs` NaN e propaga NaN em `posicaoNaLinha` e `instanteNaLinha`. `Number.isFinite`.
+- [x] **R27** `revisaoReprocesso.ts:reprocessar` (hipótese, P): divide por `taxa` sem checar zero. Guarda `taxa > 0`.
 
 ## P3: ferramentas, testes e CI
 
