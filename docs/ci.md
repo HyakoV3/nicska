@@ -22,3 +22,4 @@ automática, cria-se um workflow novo com App e segredos próprios.
   Tentar de novo no CI depois do `npm ci` e, para o Rust, `cargo cyclonedx`; publicar o SBOM junto do release (trilha 7C).
 - `cargo deny` (licenças transitivas, CONS-037/15·LDT-004) não foi adicionado.
 - O primeiro run real do CI só acontece com o remoto no GitHub; `cargo install cargo-audit` e a toolchain fixa não foram exercitados lá.
+- **Tezcat não roda no CI:** o repositório do Tezcat (`tzt`) é privado, então o `ci.yml` não o instala e nada ali barra aviso ou duplicação nova. A catraca é `npm run tezcat` (`tools/tezcat.sh`, perfil strict, `--fail-on warn`, `--dup`), **obrigatória antes de abrir PR** (ver `CONTRIBUTING.md`). Instalar o `tzt` no CI fica para quando houver um jeito de acessá-lo sem expor o repositório.

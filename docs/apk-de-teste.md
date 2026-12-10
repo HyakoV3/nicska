@@ -79,3 +79,7 @@ A partir da v0.1.0, os APKs saem pelo **GitHub Releases** (workflow `release.yml
 | 045 | 0.1.0 | `189180d` | 2026-11-23 | `8907a1e9d8c1c1dd4d1b988fd71b7fdf7fc5d77e17cc871be515b225528309c7` | Ícone da marca do overlay trocado para a **fase 3** (o desenho no vídeo exportado não estica a imagem). Resto igual ao 044. Sem `INTERNET`. |
 | 046 | 0.1.0 | `5b0512e` | 2026-11-23 | `cbe8f004f022482ceeafef37c54d43ac00b8a8d85201069767d652f65796f49c` | Doação mais simples: texto curto e **sem o aviso** "abre o PayPal no navegador". Resto igual ao 045. Sem `INTERNET`. |
 | 047 | 0.1.0 | | | | Próxima entrega local; depois dela, o APK vem da release do GitHub. |
+
+## Atenção: `BuildTask.kt` foi alterado à mão
+
+`src-tauri/gen/android/buildSrc/src/main/java/io/github/hyakov3/nicska/kotlin/BuildTask.kt` é gerado pelo Tauri e foi refatorado à mão (PR #105) para passar na catraca do Tezcat. Um `tauri android init` (ou uma atualização do Tauri que regenere o projeto Android) pode sobrescrevê-lo; a catraca (`npm run tezcat`) acusa se acontecer, porque `src-tauri/gen` segue no escopo. Para reaplicar: `git checkout HEAD -- src-tauri/gen/android/buildSrc` desfaz a sobrescrita, ou veja a refatoração com `git diff 341c4dc^ 341c4dc -- src-tauri/gen/android/buildSrc`. Depois rode `npm run tezcat` e a compilação do Kotlin com o JDK 21.
