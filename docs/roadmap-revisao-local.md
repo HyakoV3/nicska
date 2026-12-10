@@ -43,9 +43,9 @@ for id in $(gh run list --workflow "Code Review" --limit 30 --json databaseId,co
 - [x] **R19** `SessaoDoTimer` (melhoria, P): `geracao`, `encerrando`, `prefs`, `id` e `inicioIso` viraram públicos e mutáveis e o `Timer` faz `sessao.geracao++` de fora. Expor `invalidar()`.
 - [ ] **R20** `ligarTimerDaAba` (pré-existente, P): se `ligarServicoAndroid` ou `interromperVideoAoEsconder` lançar, `soltar` nunca é devolvido e os listeners e a escuta ligados vazam. Montar em `try/catch` e soltar o que já foi ligado.
 - [ ] **R21** `Apito.agora()` removido e `estado` público e mutável (confirmado, P): manter um `agora()` fino na classe.
-- [ ] **R22** `ListaTentativas.svelte:concluirTroca` (hipótese, pré-existente, P): se `armazenamento.percursos()` rejeitar em `nomeDoPercursoPorId`, `onaviso` e `onmudou` nunca rodam. `.catch(() => "")`.
-- [ ] **R23** `compartilhar.ts:56-57` (hipótese, pré-existente, P): `await prepararOgg(original)` fora do `try`; se a conversão falhar, `compartilharArquivo` rejeita em vez de devolver `"erro"`. Mover para dentro do `try`.
-- [ ] **R24** `gravadorDeVideo.ts:33-41` `ouvirPedacos` (confirmado, P): função de módulo sobre um `WeakMap` com `!`; um gravador que não passou pelo construtor (mock ou Proxy) lança `TypeError` dentro do `$effect` da `TelaCheia`. Trocar `!` por `?.`.
+- [x] **R22** `ListaTentativas.svelte:concluirTroca` (hipótese, pré-existente, P): se `armazenamento.percursos()` rejeitar em `nomeDoPercursoPorId`, `onaviso` e `onmudou` nunca rodam. `.catch(() => "")`.
+- [x] **R23** `compartilhar.ts:56-57` (hipótese, pré-existente, P): `await prepararOgg(original)` fora do `try`; se a conversão falhar, `compartilharArquivo` rejeita em vez de devolver `"erro"`. Mover para dentro do `try`.
+- [x] **R24** `gravadorDeVideo.ts:33-41` `ouvirPedacos` (confirmado, P): função de módulo sobre um `WeakMap` com `!`; um gravador que não passou pelo construtor (mock ou Proxy) lança `TypeError` dentro do `$effect` da `TelaCheia`. Trocar `!` por `?.`.
 
 ## P3: spike, revisão, entradas inválidas
 

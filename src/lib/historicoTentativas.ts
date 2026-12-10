@@ -19,5 +19,6 @@ export const audioDaTentativa = (x: TentativaGuardada) => (x.audio ? { tipo: x.a
 export const metasDasTentativas = (sessoes: Sessao[]): Promise<Record<string, MetaDoVideo>> =>
   metasDosVideos(armazenamento, sessoes.flatMap((s) => s.tentativas.map((x) => x.id))).catch(() => ({}));
 
-/** O nome do percurso com este id ("" se não existe). */
-export const nomeDoPercursoPorId = async (id: string): Promise<string> => (await armazenamento.percursos()).find((p) => p.id === id)?.nome ?? "";
+/** O nome do percurso com este id ("" se não existe ou se a leitura falha). */
+export const nomeDoPercursoPorId = async (id: string): Promise<string> =>
+  (await armazenamento.percursos().catch(() => [])).find((p) => p.id === id)?.nome ?? "";

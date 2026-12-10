@@ -53,13 +53,13 @@ async function entregar(envio: Envio, { original, foiOriginal }: { original: Env
   return enviarPeloNavegador(envio, { alternativa: original, jaEraOriginal: foiOriginal });
 }
 
-async function enviarAgora(original: Envio): Promise<Resultado> {
+/** Converte (se der) e entrega; qualquer rejeição daqui sobe para `enviarAgora`, que a vira "erro". */
+async function prepararEEntregar(original: Envio): Promise<Resultado> {
   const convertido = await prepararOgg(original);
   const foiOriginal = ehWebm(original.blob) && !convertido;
-  const opcoes = { original: convertido ? original : null, foiOriginal };
-  try {
-    return await entregar(convertido ?? original, opcoes);
-  } catch (e) {
-    return resultadoDoErro(e);
-  }
+  return entregar(convertido ?? original, { original: convertido ? original : null, foiOriginal });
+}
+
+async function enviarAgora(original: Envio): Promise<Resultado> {
+  return prepararEEntregar(original).catch(resultadoDoErro);
 }
