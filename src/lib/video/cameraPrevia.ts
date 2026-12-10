@@ -12,34 +12,47 @@ export async function ligarPrevia(video: HTMLVideoElement, fluxo: MediaStream): 
   await video.play().catch(() => {});
 }
 
-/** O `fim` do primeiro quadro: limpa o prazo e resolve a promessa. */
-function fimDoPrimeiroQuadro(ok: (chegou: boolean) => void, limite: ReturnType<typeof setTimeout>): (chegou: boolean) => void {
-  return (chegou) => {
-    clearTimeout(limite);
-    ok(chegou);
-  };
+type Espera = { video: HTMLVideoElement; signal?: AbortSignal; ok: (chegou: boolean) => void };
+
+/** Os ganchos de uma espera de primeiro quadro, para o `fim` desfazer todos (o `loadeddata` e o rVFC ficariam no <video> compartilhado e disparariam no pedido seguinte). */
+type Ganchos = { limite?: ReturnType<typeof setTimeout>; aoCarregar: () => void; aoAbortar: () => void; idQuadro: number | null };
+
+function desfazer({ video, signal }: Espera, g: Ganchos): void {
+  clearTimeout(g.limite);
+  video.removeEventListener("loadeddata", g.aoCarregar);
+  signal?.removeEventListener("abort", g.aoAbortar);
+  if (g.idQuadro !== null) video.cancelVideoFrameCallback?.(g.idQuadro);
 }
 
-const assinarLoadedData = (video: HTMLVideoElement, fim: (chegou: boolean) => void): void => {
-  video.addEventListener("loadeddata", () => fim(true), { once: true });
-};
+const temCallbackDeQuadro = (video: HTMLVideoElement): boolean => typeof video.requestVideoFrameCallback === "function";
 
-/** Espera o primeiro quadro (até 4 s); sem `requestVideoFrameCallback`, o `loadeddata` serve. */
-export function esperarPrimeiroQuadro(video: HTMLVideoElement): Promise<boolean> {
-  return new Promise((ok) => {
-    const limite = setTimeout(() => ok(false), 4000);
-    const fim = fimDoPrimeiroQuadro(ok, limite);
-    video.requestVideoFrameCallback(() => fim(true));
-    assinarLoadedData(video, fim);
-  });
+function ligarGanchos(e: Espera): void {
+  let fechado = false;
+  const g: Ganchos = { aoCarregar: () => fim(true), aoAbortar: () => fim(false), idQuadro: null };
+  const fim = (chegou: boolean): void => {
+    if (fechado) return;
+    fechado = true;
+    desfazer(e, g);
+    e.ok(chegou);
+  };
+  g.limite = setTimeout(() => fim(false), 4000);
+  e.video.addEventListener("loadeddata", g.aoCarregar);
+  if (temCallbackDeQuadro(e.video)) g.idQuadro = e.video.requestVideoFrameCallback(() => fim(true));
+  e.signal?.addEventListener("abort", g.aoAbortar);
+  if (e.signal?.aborted) fim(false);
+}
+
+/** Espera o primeiro quadro (até 4 s, ou até o cancelamento); sem `requestVideoFrameCallback`, o `loadeddata` serve. */
+export function esperarPrimeiroQuadro(video: HTMLVideoElement, signal?: AbortSignal): Promise<boolean> {
+  return new Promise((ok) => ligarGanchos({ video, signal, ok }));
 }
 
 /** Aponta o <video> para o arquivo gravado e espera o primeiro quadro. */
-export async function tocarArquivo({ video, url }: { video: HTMLVideoElement; url: string }): Promise<void> {
+export async function tocarArquivo({ video, url, signal }: { video: HTMLVideoElement; url: string; signal?: AbortSignal }): Promise<void> {
   video.srcObject = null;
   video.src = url;
   await video.play().catch(() => {});
-  await esperarPrimeiroQuadro(video);
+  await esperarPrimeiroQuadro(video, signal);
 }
 
 /** Solta o arquivo do <video> e revoga a URL. */

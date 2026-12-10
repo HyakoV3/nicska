@@ -1,5 +1,5 @@
-// A conclusão provável do resumo do Diagnóstico da câmera, da causa mais definitiva para a mais incerta: sem a ponte, hardware limitado, cena escura, todos os
-// pedidos recusados, limite do gravador, limite da apresentação da WebView, limite do pipeline da WebView e, por fim, quando deu tudo certo.
+// A conclusão provável do resumo do Diagnóstico da câmera, da causa mais definitiva para a mais incerta: todos os pedidos recusados, sem a ponte, hardware limitado, cena
+// escura, limite do gravador, limite da apresentação da WebView, limite do pipeline da WebView e, por fim, quando deu tudo certo.
 import { fpsMaximoNo } from "./cameraFisicaTeto";
 import { fpsTexto, TAMANHOS, type Cenario } from "./cameraResumoLinhas";
 
@@ -32,4 +32,4 @@ const entregouTudo = (c: Cenario): string | null =>
 
 /** A conclusão provável, da causa mais definitiva para a mais incerta. */
 export const conclusaoDe = (c: Cenario): string =>
-  semPonte(c) ?? hardwareCurto(c) ?? luzFraca(c) ?? todosFalharam(c) ?? arquivoCurto(c) ?? apresentacaoCurta(c) ?? trilhaCurta(c) ?? entregouTudo(c) ?? "Resultado inconclusivo: veja a tabela de pedidos e repita com mais luz e com o Laboratório no padrão.";
+  todosFalharam(c) ?? semPonte(c) ?? hardwareCurto(c) ?? luzFraca(c) ?? arquivoCurto(c) ?? apresentacaoCurta(c) ?? trilhaCurta(c) ?? entregouTudo(c) ?? "Resultado inconclusivo: veja a tabela de pedidos e repita com mais luz e com o Laboratório no padrão.";

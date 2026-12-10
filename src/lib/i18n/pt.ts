@@ -525,6 +525,8 @@ export const pt = {
   "ajustes.cam_diag_copiado": "Relatório copiado.",
   "ajustes.cam_diag_copiar_falhou": "Não deu para copiar. O relatório está abaixo: selecione e copie à mão.",
   "ajustes.cam_diag_erro": "O diagnóstico falhou: {erro}",
+  "ajustes.cam_diag_cancelar": "Cancelar",
+  "ajustes.cam_diag_cancelado": "Diagnóstico cancelado. A câmera foi liberada.",
   "ajustes.desempenho": "Diagnóstico de desempenho",
   "ajustes.desempenho_ajuda": "Os relatórios das últimas gravações em tela cheia, do mais novo ao mais velho. Ficam só neste aparelho até você compartilhar.",
   "ajustes.desempenho_vazio": "Nenhum relatório ainda. Grave uma tentativa em tela cheia com “Medir desempenho” ligado no Laboratório.",

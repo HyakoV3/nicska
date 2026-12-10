@@ -525,6 +525,8 @@ export const es: Dicionario = {
   "ajustes.cam_diag_copiado": "Informe copiado.",
   "ajustes.cam_diag_copiar_falhou": "No se pudo copiar. El informe está abajo: selecciónalo y cópialo a mano.",
   "ajustes.cam_diag_erro": "El diagnóstico falló: {erro}",
+  "ajustes.cam_diag_cancelar": "Cancelar",
+  "ajustes.cam_diag_cancelado": "Diagnóstico cancelado. La cámara fue liberada.",
   "ajustes.desempenho": "Diagnóstico de rendimiento",
   "ajustes.desempenho_ajuda": "Los informes de las últimas grabaciones a pantalla completa, del más nuevo al más antiguo. Quedan solo en este dispositivo hasta que los compartas.",
   "ajustes.desempenho_vazio": "Aún no hay informes. Graba un intento a pantalla completa con “Medir rendimiento” activado en el Laboratorio.",

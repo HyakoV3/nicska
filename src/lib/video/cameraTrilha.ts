@@ -3,7 +3,7 @@
 import { coletar, type Assinar, type Registrar, type TempoDeMedicao } from "./cameraColeta";
 import type { QuadrosMedidos } from "./cameraQuadros";
 
-type QuadroDaTrilha = { close(): void };
+type QuadroDaTrilha = { close(): void; timestamp?: number };
 type LeitorDaTrilha = { read(): Promise<{ done: boolean; value?: QuadroDaTrilha }>; cancel(): Promise<void> };
 type ProcessadorDaTrilha = new (init: { track: MediaStreamTrack }) => { readable: { getReader(): LeitorDaTrilha } };
 type Leitura = { leitor: LeitorDaTrilha; registrar: Registrar; ativo: () => boolean };
@@ -21,13 +21,23 @@ const cancelarLeitura = (leitor: LeitorDaTrilha): void => {
   void leitor.cancel().catch(() => {});
 };
 
-/** Lê a faixa até o fim ou até `ativo` virar falso. */
+/** O instante do quadro na escala do `performance.now()`: o `timestamp` do quadro (µs) ancorado no primeiro, para a leitura atrasada não achatar os intervalos. */
+function instanteDoQuadro(quadro: QuadroDaTrilha, origem: { ancora: number | null }): number {
+  const agora = performance.now();
+  if (typeof quadro.timestamp !== "number") return agora;
+  origem.ancora ??= agora - quadro.timestamp / 1000;
+  return origem.ancora + quadro.timestamp / 1000;
+}
+
+/** Lê a faixa até o fim ou até `ativo` virar falso; o quadro é sempre fechado, mesmo o que chega depois do fim. */
 async function lerQuadros({ leitor, registrar, ativo }: Leitura): Promise<void> {
+  const origem = { ancora: null as number | null };
   for (;;) {
     const quadro = await leitor.read();
-    if (quadro.done || !ativo()) return;
+    const instante = quadro.value ? instanteDoQuadro(quadro.value, origem) : performance.now();
     quadro.value?.close();
-    registrar(performance.now());
+    if (quadro.done || !ativo()) return;
+    registrar(instante);
   }
 }
 

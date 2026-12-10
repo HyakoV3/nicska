@@ -2,7 +2,8 @@
 // resume. Fica separada para o <video> e a faixa de vídeo usarem a mesma conta.
 import { resumirQuadros, type QuadrosMedidos } from "./cameraQuadros";
 
-export type TempoDeMedicao = { ms: number; limiarMs: number };
+/** `signal` encerra a coleta na hora (com o que já chegou) quando o diagnóstico é cancelado. */
+export type TempoDeMedicao = { ms: number; limiarMs: number; signal?: AbortSignal };
 export type Registrar = (instante: number) => void;
 export type Cancelar = () => void;
 /** Assina a chegada dos quadros e devolve como parar de contar. */
@@ -16,10 +17,12 @@ type Coleta = {
   parado: boolean;
   limite?: ReturnType<typeof setTimeout>;
   cancelar: Cancelar;
+  aoAbortar: () => void;
+  signal?: AbortSignal;
   ok: (quadros: QuadrosMedidos) => void;
 };
 
-const estadoDaColeta = ({ ms, limiarMs }: TempoDeMedicao): Coleta => ({ instantes: [], inicio: performance.now(), ms, limiarMs, parado: false, cancelar: () => {}, ok: () => {} });
+const estadoDaColeta = ({ ms, limiarMs, signal }: TempoDeMedicao): Coleta => ({ instantes: [], inicio: performance.now(), ms, limiarMs, signal, parado: false, cancelar: () => {}, aoAbortar: () => {}, ok: () => {} });
 
 /** Fecha a coleta e entrega o resumo dos quadros que chegaram (uma só vez). */
 function terminar(c: Coleta): void {
@@ -27,6 +30,7 @@ function terminar(c: Coleta): void {
   c.parado = true;
   clearTimeout(c.limite);
   c.cancelar();
+  c.signal?.removeEventListener("abort", c.aoAbortar);
   c.ok(resumirQuadros(c.instantes, c.limiarMs));
 }
 
@@ -41,6 +45,9 @@ export function coletar(tempo: TempoDeMedicao, assinar: Assinar): Promise<Quadro
   return new Promise((ok) => {
     c.ok = ok;
     c.limite = setTimeout(() => terminar(c), tempo.ms + 1500);
+    c.aoAbortar = () => terminar(c);
+    c.signal?.addEventListener("abort", c.aoAbortar);
     c.cancelar = assinar((agora) => registrar(c, agora));
+    if (c.signal?.aborted) terminar(c);
   });
 }

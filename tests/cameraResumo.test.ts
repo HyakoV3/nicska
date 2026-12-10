@@ -60,6 +60,12 @@ describe("resumoDoDiagnostico", () => {
     const falha = resultado({ ok: false, erro: "NotAllowedError: negado", video: null, trilha: null, luminancia: null });
     expect(resumo({ resultados: [falha] }).conclusao).toContain("Todos os pedidos falharam");
   });
+  it("R16: no navegador (sem ponte), todos os pedidos recusados vence o 'rode no APK'", () => {
+    const falha = resultado({ ok: false, erro: "NotAllowedError: negado", video: null, trilha: null, luminancia: null });
+    const { conclusao } = resumo({ hardware: null, resultados: [falha] });
+    expect(conclusao).toContain("Todos os pedidos falharam");
+    expect(conclusao).not.toContain("ponte NkCamera");
+  });
   it("as linhas trazem o hardware, o 720p60, o arquivo, a luz e os recusados", () => {
     const hw = hardware({ superficie: [{ largura: 1280, altura: 720, fpsMax: 60 }, { largura: 1920, altura: 1080, fpsMax: 30 }], altaVelocidade: [{ largura: 1280, altura: 720, faixas: [[120, 120]] }] });
     const comGravacao = resultado({ pedido: { altura: 720, fps: 60, estrategia: "ideal", gravador: true }, arquivo: quadros(30), gravacao: { tipo: "video/webm", bytes: 1 } });
