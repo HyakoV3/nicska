@@ -18,7 +18,7 @@ concurrency:
 jobs:
   web:
     name: App (tipos, testes e verificadores)
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -63,7 +63,7 @@ jobs:
   rust:
     name: Rust (src-tauri)
     # Fixo: o Tauri precisa das bibliotecas do WebKitGTK, e o ubuntu-latest mudou de versão
-    runs-on: ubuntu-24.04
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -74,6 +74,10 @@ jobs:
       - name: Dependências do Tauri no Linux
         # O apt já travou sem fim nos runners do GitHub: cada tentativa tem limite de tempo e a rede tem retries.
         run: |
+          # runner próprio: sem sudo, mas com as bibliotecas já instaladas na máquina
+          if dpkg -s libwebkit2gtk-4.1-dev libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev >/dev/null 2>&1; then
+            echo "bibliotecas do Tauri já instaladas"; exit 0
+          fi
           opcoes="-o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30"
           for tentativa in 1 2 3; do
             if sudo timeout 300 apt-get update $opcoes \
@@ -103,7 +107,7 @@ jobs:
   e2e:
     name: Timer num Chrome de verdade
     # Fixo: usa o Chrome que já vem na imagem do Ubuntu 24.04
-    runs-on: ubuntu-24.04
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
