@@ -1,5 +1,34 @@
 # Changelog
 
+## [0.1.10] (2026-12-15)
+
+### Mudanças
+
+#### Novidades
+
+* aviso 'aplicativo independente' de Ajustes com Concordo; depois some e o texto fica fixo em Sobre (#126)
+
+#### Automação
+
+* bump taiki-e/install-action (#129)
+* bump serde in /src-tauri in the tudo group (#127)
+* bump gradle-wrapper (#128)
+* bump the tudo group with 4 updates (#130)
+* runner local via variável CI_RUNNER no ci.yml, sem apt quando as bibliotecas do Tauri já existem (#131)
+
+<!-- tezcat: nicska v0.1.10 | Svelte 5 · SvelteKit -->
+
+### 🔬 Code Quality
+
+* ✅ **SRP** (Single Responsibility Principle).
+* ✅ **OCP** (Open/Closed Principle).
+* ✅ **LSP** (Liskov Substitution Principle).
+* ✅ **ISP** (Interface Segregation Principle).
+* ✅ **DIP** (Dependency Inversion Principle).
+* ✅ **Clean Code** (tamanho, nesting, parâmetros).
+
+* 🟢 Score médio **99.9/100** — 645/645 classe(s) aprovada(s).
+
 ## [0.1.9] (2026-12-10)
 
 ### Mudanças
