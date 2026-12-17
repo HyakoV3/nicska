@@ -6,7 +6,7 @@ jobs:
   review:
     # O Dependabot não enxerga os secrets normais (só os do escopo Dependabot), então a revisão falhava sem poder rodar.
     if: github.actor != 'dependabot[bot]'
-    runs-on: ubuntu-latest
+    runs-on: claude-review  # runners locais dedicados (nicska-7 e -8); sem fallback hospedado de propósito
     timeout-minutes: 20
     env:
       # Um só texto para os dois passos (enterprise e pessoal), para não divergirem.

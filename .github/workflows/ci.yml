@@ -94,6 +94,9 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         with:
           workspaces: src-tauri
+          # Runner próprio: com vários jobs na mesma máquina, o passo final do rust-cache apagava ~/.cargo/bin
+          # (rustup, cargo-audit) no meio de outro job ("cargo: command not found"). Os binários ficam fora do cache.
+          cache-bin: false
       # binário pronto (compilar o cargo-audit do zero passava de 30 minutos)
       - uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02 # v2.91.1
         with:
