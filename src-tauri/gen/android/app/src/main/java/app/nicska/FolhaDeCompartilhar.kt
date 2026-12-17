@@ -1,4 +1,4 @@
-package io.github.hyakov3.nicska
+package app.nicska
 
 import android.content.Intent
 import androidx.core.content.FileProvider

@@ -1,4 +1,4 @@
-package io.github.hyakov3.nicska
+package app.nicska
 
 import android.webkit.JavascriptInterface
 import androidx.core.view.WindowCompat

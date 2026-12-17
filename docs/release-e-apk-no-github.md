@@ -31,7 +31,7 @@ Variáveis (não secretas): `ENVIAR_PLAY_STORE=true` liga o envio à faixa **int
 
 ## Identificador do app (applicationId)
 
-Hoje é `io.github.hyakov3.nicska` (`tauri.conf.json`, `build.gradle.kts`, pacote Kotlin e testes). **Não pode mudar depois de publicado na Play Store.** Decidir antes do primeiro envio (ver [`lojas.md`](lojas.md)); se mudar, é uma troca em bloco do identificador e da pasta `java/io/github/hyakov3/nicska`.
+Hoje é `app.nicska` (`tauri.conf.json`, `build.gradle.kts`, pacote Kotlin e testes), o nome de pacote cadastrado no Play Console. **Não pode mudar depois de publicado na Play Store.** Se mudar, é uma troca em bloco do identificador e da pasta `java/app/nicska`.
 
 ## Limites conhecidos
 

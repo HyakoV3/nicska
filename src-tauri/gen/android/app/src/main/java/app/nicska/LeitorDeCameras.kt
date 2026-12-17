@@ -1,4 +1,4 @@
-package io.github.hyakov3.nicska
+package app.nicska
 
 import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraManager

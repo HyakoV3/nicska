@@ -30,10 +30,10 @@ val assinaturaConfigurada = ksArquivo != null && ksSenha != null && ksAlias != n
 
 android {
     compileSdk = 37
-    namespace = "io.github.hyakov3.nicska"
+    namespace = "app.nicska"
     defaultConfig {
         manifestPlaceholders["usesCleartextTraffic"] = "false"
-        applicationId = "io.github.hyakov3.nicska"
+        applicationId = "app.nicska"
         minSdk = 24
         targetSdk = 37
         versionCode = tauriProperties.getProperty("tauri.android.versionCode", "1").toInt()

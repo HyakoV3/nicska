@@ -1,4 +1,4 @@
-package io.github.hyakov3.nicska
+package app.nicska
 
 import android.app.Service
 import android.content.Intent
@@ -14,7 +14,7 @@ class ServicoAudio : Service() {
     companion object {
         const val CANAL = "timer"
         const val ID_NOTIFICACAO = 1
-        const val ACAO_PARAR = "io.github.hyakov3.nicska.PARAR"
+        const val ACAO_PARAR = "app.nicska.PARAR"
 
         /** Avisa o JavaScript que a pessoa tocou em "Parar" na notificação (definido pela ponte; nulo com o app fechado). */
         @Volatile
