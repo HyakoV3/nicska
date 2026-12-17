@@ -1,5 +1,30 @@
 # Changelog
 
+## [0.1.11] (2026-12-16)
+
+### Mudanças
+
+#### Correções
+
+* nome de pacote app.nicska, o que o Play Console exige (#133)
+
+#### Manutenção
+
+* code review e resolve de threads nos runners locais claude-review (#134)
+
+<!-- tezcat: nicska v0.1.11 | Svelte 5 · SvelteKit -->
+
+### 🔬 Code Quality
+
+* ✅ **SRP** (Single Responsibility Principle).
+* ✅ **OCP** (Open/Closed Principle).
+* ✅ **LSP** (Liskov Substitution Principle).
+* ✅ **ISP** (Interface Segregation Principle).
+* ✅ **DIP** (Dependency Inversion Principle).
+* ✅ **Clean Code** (tamanho, nesting, parâmetros).
+
+* 🟢 Score médio **99.9/100** — 645/645 classe(s) aprovada(s).
+
 ## [0.1.10] (2026-12-15)
 
 ### Mudanças
