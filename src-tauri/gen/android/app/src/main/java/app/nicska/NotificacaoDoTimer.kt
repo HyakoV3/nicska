@@ -1,4 +1,4 @@
-package io.github.hyakov3.nicska
+package app.nicska
 
 import android.app.Notification
 import android.app.NotificationChannel

@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { definirImersivo, manterImersivo } from "../src/lib/telaImersiva";
 
 // O modo imersivo da tela cheia do vídeo (V2b): o wrapper com a ponte falsa e, como em orientacao.test.ts, a estrutura do lado Kotlin (que não compila aqui).
-const PASTA = "src-tauri/gen/android/app/src/main/java/io/github/hyakov3/nicska";
+const PASTA = "src-tauri/gen/android/app/src/main/java/app/nicska";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -64,7 +64,7 @@ describe("modo imersivo (Kotlin)", () => {
   const kt = readFileSync(`${PASTA}/PonteTela.kt`, "utf8");
   const atividade = readFileSync(`${PASTA}/MainActivity.kt`, "utf8");
   it("a ponte expõe imersivo(ligado: Boolean) como @JavascriptInterface", () => {
-    expect(kt).toMatch(/^package io\.github\.hyakov3\.nicska$/m);
+    expect(kt).toMatch(/^package app\.nicska$/m);
     expect(kt).toMatch(/class PonteTela\(private val atividade: MainActivity\)/);
     expect(kt).toMatch(/@JavascriptInterface\s+fun imersivo\(ligado: Boolean\)/);
     expect(kt).toContain("import android.webkit.JavascriptInterface");

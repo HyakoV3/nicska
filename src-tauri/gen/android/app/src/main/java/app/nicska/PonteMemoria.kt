@@ -1,4 +1,4 @@
-package io.github.hyakov3.nicska
+package app.nicska
 
 import android.app.ActivityManager
 import android.content.Context

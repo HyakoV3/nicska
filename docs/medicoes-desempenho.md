@@ -33,9 +33,9 @@ A lista de Diagnóstico de desempenho já marca "bateria baixa ou economia no in
 
 ## 3. Complementos por adb (só o que o relatório não mede)
 
-O pacote é `io.github.hyakov3.nicska`. Fora da tomada, ou com adb por Wi-Fi.
+O pacote é `app.nicska`. Fora da tomada, ou com adb por Wi-Fi.
 
-- Memória: `adb shell dumpsys meminfo io.github.hyakov3.nicska` e a do renderizador da WebView (`sandboxed_process`; ache o PID com `ps -A | grep sandboxed`).
+- Memória: `adb shell dumpsys meminfo app.nicska` e a do renderizador da WebView (`sandboxed_process`; ache o PID com `ps -A | grep sandboxed`).
 - CPU por thread do renderizador: `adb shell top -H -p <pid>`.
 - Calor e bateria: `adb shell dumpsys battery` e `dumpsys thermalservice` a cada 30 s numa gravação de 5 min.
 - Consumo: `dumpsys batterystats --reset`, gravar, `dumpsys batterystats` (com `dumpsys battery unplug` se estiver na tomada; depois `dumpsys battery reset`).
