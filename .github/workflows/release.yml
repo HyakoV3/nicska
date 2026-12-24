@@ -101,8 +101,13 @@ jobs:
             echo "assinado=teste" >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Árvore limpa antes de compilar o APK (o commit do build não pode sair com "+")
+        run: tools/conferir-arvore-limpa.sh
       - name: Compilar o APK (arm64)
         run: npm run tauri -- android build --apk --target aarch64 --ci
+      - name: Árvore limpa antes de compilar o AAB (o APK acima não pode ter sujado nada versionado)
+        if: github.ref_type == 'tag'
+        run: tools/conferir-arvore-limpa.sh
       - name: Compilar o AAB (arm64)
         if: github.ref_type == 'tag'
         run: npm run tauri -- android build --aab --target aarch64 --ci

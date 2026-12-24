@@ -17,6 +17,7 @@ automática, cria-se um workflow novo com App e segredos próprios.
 - `.github/dependabot.yml`: npm, cargo (`src-tauri`), github-actions e gradle (`src-tauri/gen/android`), uma vez por mês (agrupado por ecossistema).
 - **Sem cache do npm:** o `ci.yml` usa `package-manager-cache: false`. Nos runners locais o restore do cache levava ~6 min por job (342 a 362 s medidos) e o `npm ci` leva 2 a 3 s; sem o cache os jobs caíram de 6 a 9 min para 1 a 4 min. O `release.yml` roda em máquina hospedada e mantém o cache.
 - **`android-pr.yml`:** nas PRs que mexem em `src-tauri/**`, `package*.json` ou `rust-toolchain.toml`, compila o APK de teste (arm64, chave descartável, sem segredos) e confere as permissões com `tools/conferir-permissoes-apk.sh`, o mesmo script do release: sem `INTERNET` e só as da lista (CAMERA, RECORD_AUDIO, serviço em primeiro plano, notificação, vibração e WAKE_LOCK). Uma permissão nova de um plugin falha a PR; se for de propósito, entra na lista do script junto com o `AndroidManifest.xml`.
+- **Árvore limpa no release:** `tools/conferir-arvore-limpa.sh` roda antes de compilar o APK e o AAB. O `vite.config.js` grava o commit do build e acrescenta `+` se `git status --porcelain` não for vazio; sem essa conferência, algo versionado que mudasse depois do checkout faria o app dizer "commit+" sem o código ter mudado.
 
 ## Pendências
 
