@@ -164,6 +164,8 @@
           <div class="acoes-linha">
             <button class="botao" onclick={() => comecarPontuar(x)}>{t("pontos.editar")}</button>
             {#if x.audio}<button class="botao" onclick={() => ouvir(x)}>{t("historico.ouvir")}</button>{/if}
+          </div>
+          <div class="acoes-linha">
             <EnviarTentativa id={x.id} quando={x.quando} percurso={percurso.nome} audio={audioDaTentativa(x)} temVideo={!!videos[x.id]} overlay={overlayDaTentativa(x, { percurso, atirador })} {onaviso} />
             <button class="botao perigo" class:confirmar={confirmando === x.id} onclick={() => apagar(x)}>{confirmando === x.id ? t("historico.apagar_mesmo") : t("historico.apagar")}</button>
           </div>
@@ -206,5 +208,7 @@
   .trocar { display: grid; gap: 0.75rem; }
   .acoes-linha { display: flex; flex-wrap: wrap; gap: 0.5rem; }
   .acoes-linha .botao, .acoes-linha :global(.envio) { flex: 1; }
-  .acoes-linha :global(.envio.pilula) { flex: 2; }
+  /* Pontuação e Ouvir meio a meio; na linha de baixo, a pílula Vídeo/Áudio com ~63% e Apagar com ~34% (o resto é o espaço entre eles). */
+  .acoes-linha :global(.envio.pilula) { flex: 63 1 0; }
+  .acoes-linha .botao.perigo { flex: 34 1 0; }
 </style>
