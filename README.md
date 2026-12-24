@@ -18,7 +18,7 @@ futuro, alimenta um site com ranking. Feito com **Rust + Tauri 2** e interface e
 
 Os APKs assinados saem em [**Releases**](../../releases) (arquivo `nicska-X.Y.Z.apk`, com `SHA256SUMS`). No Android: baixe o APK, permita a instalação de fontes desconhecidas para o navegador/gerenciador que o abriu e instale. Confira o SHA-256 se quiser. Android 7.0 (API 24) ou mais novo; hoje só arm64.
 
-### Vindo da 0.1.9 ou anterior: faça o backup antes
+### Vindo da 0.1.10 ou anterior: faça o backup antes
 
 O pacote do app mudou na 0.1.11 (`io.github.hyakov3.nicska` → `app.nicska`). O Android trata isso como **outro app**: o APK novo **não atualiza** o antigo, instala ao lado, vazio. Seus dados ficam no app antigo.
 

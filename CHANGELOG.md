@@ -2,7 +2,7 @@
 
 ## [0.1.12] (2026-12-24)
 
-> **⚠️ Atenção ao atualizar de 0.1.9 ou anterior:** a partir do 0.1.11 o identificador do pacote Android passou de `io.github.hyakov3.nicska` para `app.nicska` (exigência do Play Console). Para o Android são apps diferentes: **o APK novo não atualiza o antigo, instala ao lado, vazio**, e o histórico, o áudio e o vídeo continuam no app antigo. Antes de desinstalar o antigo, exporte o backup nele e importe no novo (Ajustes → Dados e backup). O backup leva só os números das tentativas, **não o áudio nem o vídeo**: compartilhe esses pelo app antigo se quiser guardá-los. Do 0.1.11 em diante o identificador não muda mais e as atualizações são normais.
+> **⚠️ Atenção ao atualizar de 0.1.10 ou anterior:** a partir do 0.1.11 o identificador do pacote Android passou de `io.github.hyakov3.nicska` para `app.nicska` (exigência do Play Console). Para o Android são apps diferentes: **o APK novo não atualiza o antigo, instala ao lado, vazio**, e o histórico, o áudio e o vídeo continuam no app antigo. Antes de desinstalar o antigo, exporte o backup nele e importe no novo (Ajustes → Dados e backup). O backup leva só os números das tentativas, **não o áudio nem o vídeo**: compartilhe esses pelo app antigo se quiser guardá-los. Do 0.1.11 em diante o identificador não muda mais e as atualizações são normais.
 
 ### Mudanças
 
@@ -38,7 +38,7 @@
 
 ## [0.1.11] (2026-12-16)
 
-> **⚠️ Atenção ao atualizar de 0.1.9 ou anterior:** a partir do 0.1.11 o identificador do pacote Android passou de `io.github.hyakov3.nicska` para `app.nicska` (exigência do Play Console). Para o Android são apps diferentes: **o APK novo não atualiza o antigo, instala ao lado, vazio**, e o histórico, o áudio e o vídeo continuam no app antigo. Antes de desinstalar o antigo, exporte o backup nele e importe no novo (Ajustes → Dados e backup). O backup leva só os números das tentativas, **não o áudio nem o vídeo**: compartilhe esses pelo app antigo se quiser guardá-los. Do 0.1.11 em diante o identificador não muda mais e as atualizações são normais.
+> **⚠️ Atenção ao atualizar de 0.1.10 ou anterior:** a partir do 0.1.11 o identificador do pacote Android passou de `io.github.hyakov3.nicska` para `app.nicska` (exigência do Play Console). Para o Android são apps diferentes: **o APK novo não atualiza o antigo, instala ao lado, vazio**, e o histórico, o áudio e o vídeo continuam no app antigo. Antes de desinstalar o antigo, exporte o backup nele e importe no novo (Ajustes → Dados e backup). O backup leva só os números das tentativas, **não o áudio nem o vídeo**: compartilhe esses pelo app antigo se quiser guardá-los. Do 0.1.11 em diante o identificador não muda mais e as atualizações são normais.
 
 ### Mudanças
 
