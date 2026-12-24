@@ -37,10 +37,15 @@ jobs:
         with:
           node-version: 22
           package-manager-cache: false   # sem cache do npm: nos runners locais o restore levava ~6 min por job (ver ci.yml)
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          distribution: temurin
-          java-version: 21
+      - name: JDK 21 (o que já está no runner: nada para baixar)
+        # Sem `setup-java`: ele baixa o Temurin da API da Adoptium, que saiu do ar num incidente de segurança deles e derrubou o job. Nos runners locais e nos
+        # hospedados o JDK 21 já existe (JAVA_HOME_21_X64 nos hospedados; java-21-openjdk nos locais). O release.yml roda hospedado e segue com o `setup-java`.
+        run: |
+          jdk="${JAVA_HOME_21_X64:-/usr/lib/jvm/java-21-openjdk-amd64}"
+          [ -x "$jdk/bin/java" ] || { echo "::error::JDK 21 não encontrado em $jdk"; exit 1; }
+          echo "JAVA_HOME=$jdk" >> "$GITHUB_ENV"
+          echo "$jdk/bin" >> "$GITHUB_PATH"
+          "$jdk/bin/java" -version
 
       - name: Rust (versão do rust-toolchain.toml) e alvo do Android
         run: |
