@@ -14,7 +14,9 @@ automática, cria-se um workflow novo com App e segredos próprios.
 - Toolchain Rust fixa em `rust-toolchain.toml` (1.99.1, com `rustfmt` e `clippy`).
 - `npm audit --omit=dev --audit-level=high` e `cargo audit` (cargo-audit 0.23.0): só vulnerabilidade derruba; avisos de manutenção não.
 - `permissions: contents: read` já valia no workflow inteiro; nenhum passo usa segredo.
-- `.github/dependabot.yml`: npm, cargo (`src-tauri`), github-actions e gradle (`src-tauri/gen/android`), toda semana.
+- `.github/dependabot.yml`: npm, cargo (`src-tauri`), github-actions e gradle (`src-tauri/gen/android`), uma vez por mês (agrupado por ecossistema).
+- **Sem cache do npm:** o `ci.yml` usa `package-manager-cache: false`. Nos runners locais o restore do cache levava ~6 min por job (342 a 362 s medidos) e o `npm ci` leva 2 a 3 s; sem o cache os jobs caíram de 6 a 9 min para 1 a 4 min. O `release.yml` roda em máquina hospedada e mantém o cache.
+- **`android-pr.yml`:** nas PRs que mexem em `src-tauri/**`, `package*.json` ou `rust-toolchain.toml`, compila o APK de teste (arm64, chave descartável, sem segredos) e confere as permissões com `tools/conferir-permissoes-apk.sh`, o mesmo script do release: sem `INTERNET` e só as da lista (CAMERA, RECORD_AUDIO, serviço em primeiro plano, notificação, vibração e WAKE_LOCK). Uma permissão nova de um plugin falha a PR; se for de propósito, entra na lista do script junto com o `AndroidManifest.xml`.
 
 ## Pendências
 
