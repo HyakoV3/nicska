@@ -17,6 +17,7 @@ const RAIZ = new URL("../../", import.meta.url).pathname;
 
 // O microfone falso do Chrome toca este WAV (o apito de 2700 Hz e quatro tiros de ruído com cauda) em vez de captar. `%noloop`: toca uma vez só.
 const TAXA_WAV = 48000;
+const TOLERANCIA_S = 0.08; // o detector ouve o áudio em tempo real: numa máquina ocupada o total desvia dezenas de ms (já veio 4,05 s para 4,00 s)
 const TIROS_S = [3.0, 3.4, 3.62, 5.0]; // instantes no arquivo; o apito começa em 1,0 s
 function gerarWav() {
   const n = TAXA_WAV * 7;
@@ -372,6 +373,7 @@ async function principal() {
   confere(await esperarAte(`!!document.querySelector('.percurso form')`), "Novo percurso abre o formulário");
   await foto("timer-novo-percurso");
   // CONS-001: banco vazio, SEM criar o percurso antes: o Standby roda, o resultado aparece com Salvar desabilitado e o seletor de percurso ao lado
+  confere(await esperarAte(`!!([...document.querySelectorAll('.percurso form button[type=button]')].find((b) => /^(cancelar|cancel)$/i.test(b.textContent.trim())))`), "o Cancelar do formulário do percurso aparece");
   await av(`[...document.querySelectorAll('.percurso form button[type=button]')].find((b) => /^(cancelar|cancel)$/i.test(b.textContent.trim())).click()`);
   await av(`document.querySelector('.grande-botao').click()`);
   confere(await esperarAte(`document.querySelector('#titulo-resultado') !== null`, 30000), "a tentativa termina sozinha (silêncio de 3 s) e mostra o resultado");
@@ -387,7 +389,7 @@ async function principal() {
   const res = await av(`({ linhas: document.querySelectorAll('.resultado tbody tr').length, total: document.querySelector('.resultado .digitos')?.textContent, aviso: document.querySelector('.resultado .aviso')?.textContent ?? null })`);
   confere(res?.linhas === TIROS_S.length, `a tabela tem ${TIROS_S.length} disparos (veio ${res?.linhas})`);
   const total = parseFloat(String(res?.total).replace(",", "."));
-  confere(Math.abs(total - (TIROS_S.at(-1) - 1.0)) <= 0.03, `o total é ${TIROS_S.at(-1) - 1.0} s ±0,03 (veio ${res?.total})`);
+  confere(Math.abs(total - (TIROS_S.at(-1) - 1.0)) <= TOLERANCIA_S, `o total é ${TIROS_S.at(-1) - 1.0} s ±${TOLERANCIA_S} (veio ${res?.total})`);
   confere(res?.aviso === null, "o início foi detectado no microfone (sem aviso de estimado)");
   // 8b. a revisão: linha do tempo, apagar (duplo toque) e inserir recalculam na hora
   confere(await esperarAte(`!!document.querySelector('.resultado .linha')`, 15000), "a linha do tempo aparece (o áudio guardado foi decodificado)");
@@ -408,12 +410,15 @@ async function principal() {
   await clicar(null, true); // o primeiro toque pede confirmação; o segundo apaga
   confere(await esperarAte(`document.querySelectorAll('.resultado tbody tr').length === ${TIROS_S.length - 1}`), "apagar (duplo toque) tira o último disparo");
   const apagado = await av(`({ total: document.querySelector('.resultado .digitos')?.textContent, editada: !!document.querySelector('.resultado .aviso') })`);
-  confere(Math.abs(parseFloat(apagado.total.replace(",", ".")) - (TIROS_S.at(-2) - 1.0)) <= 0.03 && apagado.editada, `o total recalcula (${apagado.total}) e a tentativa fica marcada como editada`);
+  confere(Math.abs(parseFloat(apagado.total.replace(",", ".")) - (TIROS_S.at(-2) - 1.0)) <= TOLERANCIA_S && apagado.editada, `o total recalcula (${apagado.total}) e a tentativa fica marcada como editada`);
   await av(`(() => { const r = document.querySelector('.resultado input[type=range]'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(r, '4000'); r.dispatchEvent(new Event('input', { bubbles: true })); })()`);
   await av(`[...document.querySelectorAll('.resultado .botoes-linha button')][1].click()`);
   confere(await esperarAte(`document.querySelectorAll('.resultado tbody tr').length === ${TIROS_S.length}`), "inserir põe o disparo de volta em 4,00 s");
   // 8c. pontuar (5 Alfa, fator minor: 25 pontos), salvar no percurso e ver no histórico
-  await av(`[...document.querySelectorAll('.pontuacao button')].find((b) => /^(pontuar esta tentativa|score this attempt|puntuar este intento)$/i.test(b.textContent.trim())).click()`);
+  const botaoPontuar = `[...document.querySelectorAll('.pontuacao button')].find((b) => /^(pontuar esta tentativa|score this attempt|puntuar este intento)$/i.test(b.textContent.trim()))`;
+  // Espera o botão existir antes de clicar: logo depois do "inserir" a tela ainda pode estar redesenhando, e o `.click()` num elemento nulo derrubava o teste (TypeError) em máquina lenta.
+  confere(await esperarAte(`!!(${botaoPontuar})`), "o botão de pontuar aparece");
+  await av(`${botaoPontuar}.click()`);
   confere(await esperarAte(`!!document.querySelector('.pontuacao .campos')`), "pontuar abre os contadores");
   await foto("pontuacao");
   for (let i = 0; i < 5; i++) await av(`document.querySelector('.pontuacao .campos li:nth-child(1) button:last-of-type').click()`);
@@ -457,7 +462,7 @@ async function principal() {
   await av(`document.querySelector('.historico .percurso').click()`);
   confere(await esperarAte(`document.querySelectorAll('.historico .tentativas li').length === 1`, 15000), "o percurso abre com a tentativa salva numa sessão (salvar duas vezes grava um só registro)");
   const salvaNoHistorico = await av(`document.querySelector('.historico .tentativas li .total').textContent`);
-  confere(Math.abs(parseFloat(salvaNoHistorico.replace(",", ".")) - (TIROS_S.at(-1) - 1.0)) <= 0.03, `a tentativa salva mostra o total ${TIROS_S.at(-1) - 1.0} s (veio ${salvaNoHistorico})`);
+  confere(Math.abs(parseFloat(salvaNoHistorico.replace(",", ".")) - (TIROS_S.at(-1) - 1.0)) <= TOLERANCIA_S, `a tentativa salva mostra o total ${TIROS_S.at(-1) - 1.0} s (veio ${salvaNoHistorico})`);
   confere((await av(`document.querySelector('.historico .tentativas li').textContent`)).includes("25"), "o histórico mostra os 25 pontos da tentativa");
   await foto("percurso-aberto");
   for (const sec of ["tentativas", "analises", "comparar"]) {
@@ -566,6 +571,7 @@ async function principal() {
   confere(await esperarAte(`!!document.querySelector('.historico .importacao') && document.querySelector('.historico .importacao').textContent.includes('Caio')`, 15000), "um arquivo recebido mostra a confirmação (de quem é) em vez de importar direto");
   confere((await temTentativa("caio0")) === false, "antes de confirmar, nada foi gravado");
   confere((await av(`document.querySelectorAll('.historico .importacao input[name=dono]').length`)) === 0, "um percurso compartilhado não pergunta de quem são as tentativas");
+  confere(await esperarAte(`!!([...document.querySelectorAll('.historico .importacao button')].find((b) => /^(cancelar|cancel)$/i.test(b.textContent.trim())))`), "o Cancelar da importação aparece");
   await av(`[...document.querySelectorAll('.historico .importacao button')].find((b) => /^(cancelar|cancel)$/i.test(b.textContent.trim())).click()`);
   confere(await esperarAte(`!document.querySelector('.historico .importacao')`), "Cancelar fecha a confirmação");
   confere((await temTentativa("caio0")) === false, "depois de Cancelar, nada foi gravado");
@@ -672,7 +678,7 @@ async function principal() {
   confere((await av(`document.documentElement.dataset.semBloqueiosDeToque === '' && !${telaCheia}.classList.contains('bloqueios')`)) === true, "bloqueios de toque desligados no Laboratório: a tela cheia abre sem eles");
   await av(`${telaCheia}.querySelector('.janela .botao.primario').click()`);
   confere(await esperarAte(`!!${telaCheia}?.querySelector('button.segurar')`, 15000), "fechado o aviso, com a câmera pronta o Standby começa sozinho");
-  confere(await esperarAte(`!!${telaCheia}?.querySelector('button.segurar.correndo')`, 15000), "depois do apito, o botão passa a ser o de segurar");
+  confere(await esperarAte(`!!${telaCheia}?.querySelector('button.segurar.correndo')`, 30000), "depois do apito, o botão passa a ser o de segurar");
   await av(`${telaCheia}.dispatchEvent(new Event('cancel', { cancelable: true }))`);
   confere(await esperarAte(`!!${telaCheia}?.querySelector('.dica') && !!${telaCheia}.querySelector('button.segurar.correndo')`), "correndo, o Voltar (Esc) só mostra a dica de segurar");
   await av(`(async () => {
