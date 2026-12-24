@@ -15,6 +15,12 @@ A cada PR ou push o `ci.yml` roda (tipos, testes, e2e, Rust, `npm audit`/`cargo 
 2. Passe `npm run check`, `npm test`, `npm run test:e2e`; abra a PR do bump e mescle.
 3. `git tag vX.Y.Z && git push origin vX.Y.Z`. O workflow confere a tag × versões, o portão (tipos e testes), compila, roda `apksigner verify` e `aapt dump permissions` (**falha se o APK pedir `INTERNET`**) e publica o release com as **notas por tipo de commit** (`tools/mudancas.py --notas <tag anterior> <tag nova>`, com os nomes das seções em português, inglês e espanhol); sem tag anterior, cai na lista automática do GitHub.
 
+**Pelo comando `tools/release.py`** (os mesmos passos, com as conferências; é simulação por padrão e só grava com `--aplicar`):
+
+- `tools/release.py preparar [X.Y.Z] [--aplicar]`: sugere a versão pelos commits desde a última tag (no 0.x, `!` ou `BREAKING CHANGE` sobe o menor e o resto sobe o patch), roda o `tools/bump.py`, confere que as três versões batem e que o `Cargo.lock` está em dia e abre a PR (`chore/release-X.Y.Z`) com assignee e a etiqueta `chore`, sem co-autoria.
+- `tools/release.py tag [--rc] [--aplicar]`: depois do merge, cria e envia a tag `vX.Y.Z` (com `--rc`, `vX.Y.Z-rcN`, que vira pré-lançamento). **Recusa se o CI da `main` ainda não passou no commit** (App, Timer no Chrome e Rust) ou se a tag já existe; avisa se o commit não é o do bump.
+- `tools/release.py conferir TAG`: espera o release aparecer e confere APK, AAB e `SHA256SUMS` (as somas e, com `apksigner`, o certificado).
+
 ## Segredos (Settings → Secrets and variables → Actions)
 
 | Nome | O quê |
