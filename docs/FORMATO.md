@@ -87,6 +87,18 @@ levam também `quando` (a `data` em ms desde 1970, para ordenar).
 - **Ida e volta exata:** ler e escrever de volta dá o mesmo texto (a ordem das chaves é a deste documento). Testado em `tests/documento.test.ts` e
   `tests/armazenamento.test.ts` (exportar, limpar tudo, importar).
 
+## Backup completo (`.zip`)
+
+O **backup completo** é o backup acima mais o áudio e, se a pessoa marcar, os vídeos das tentativas, num `.zip` **sem compressão** (áudio e vídeo já são comprimidos). Ajustes → Dados e backup → **Exportar backup completo**; para voltar, **Importar backup** aceita o `.zip` (o app reconhece pelos primeiros bytes).
+
+| Arquivo no .zip | O que é |
+|---|---|
+| `nicska-backup.json` | o backup `nicska-backup/1` de sempre; sozinho, ainda funciona em qualquer versão |
+| `midia.json` | `nicska-midia/1`: `audios` e `videos`, cada um `id da tentativa → { arquivo, tipo, ... }` (áudio: `segundos`; vídeo: `parcial`, `fixado`, `inicioDoVideoMs`, `zeroNoAudioMs`) |
+| `audios/N.ext`, `videos/N.ext` | a mídia; o nome é um número, nunca o id da tentativa |
+
+Regras da leitura (o arquivo vem de fora): só entradas sem compressão e sem ZIP64; nomes com `..` ou `/` no começo e nomes repetidos são recusados; o CRC-32 de cada entrada é conferido e o áudio também pelo `audio_sha256` da tentativa. Importar **nunca apaga**: o JSON entra como num backup comum e a mídia só entra nas tentativas daqui que ainda não a têm; o que está corrompido conta como falha e não derruba o resto. Limite: 4 GiB e 65 534 arquivos (sem ZIP64); passou disso, exporte sem os vídeos.
+
 ## Hit factor
 
 HF = pontos ÷ tempo (s), com o tempo sendo o do último disparo **arredondado a centésimos de segundo** (half up), o mesmo que a tela mostra, e o HF

@@ -47,6 +47,12 @@ export class ArmazenamentoDeVideos extends ArmazenamentoDaGravacaoDeVideos {
     return { videos: todos.length, bytes: todos.reduce((s, v) => s + v.bytes, 0) };
   }
 
+  /** As metas de todos os vídeos guardados, cada uma com o seu id (o backup completo leva os vídeos das tentativas salvas). */
+  async metasDosVideos(): Promise<(MetaDoVideo & { id: string })[]> {
+    const b = await this.abrir();
+    return transacao({ banco: b, lojas: ["videos"], modo: "readonly" }, metasNa);
+  }
+
   private async listarVideos(): Promise<VideoGuardado[]> {
     const b = await this.abrir();
     const metas = await transacao({ banco: b, lojas: ["videos"], modo: "readonly" }, metasNa);

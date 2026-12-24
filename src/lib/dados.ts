@@ -3,6 +3,7 @@ import { armazenamento } from "./armazenamento";
 import { compartilharArquivo, podeCompartilhar } from "./compartilhar";
 import { ErroDeDocumento, LIMITES, lerDocumento, montarBackup, type Atirador, type Importavel, type Novidades } from "./documento";
 import { traduzirErro } from "./erros";
+import { ErroDeZip } from "./zip";
 import { salvarAtirador } from "./registro";
 
 declare const __APP_VERSAO__: string;
@@ -52,6 +53,7 @@ export async function importarTexto(texto: string, meuId: string): Promise<{ doc
 
 /** A mensagem de erro para a pessoa (traduzida) de uma falha ao importar ou exportar. */
 export function mensagemDeErro(e: unknown, t: Parameters<typeof traduzirErro>[1]): string {
+  if (e instanceof ErroDeZip) return t(`dados.zip_${e.codigo}`);
   if (e instanceof ErroDeDocumento) return traduzirErro(JSON.stringify([e.codigo, ...Object.values(e.args).map(String)]), t);
   return e instanceof Error ? e.message : String(e);
 }
