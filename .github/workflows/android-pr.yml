@@ -1,0 +1,73 @@
+name: android-pr
+
+# Compila o APK de teste (arm64, chave descartável) nas PRs que mexem no Android ou no Rust do app, para o Kotlin, o Gradle, o manifesto e os plugins
+# não quebrarem só na hora do release. Confere as permissões com o mesmo script do release. Não publica nada e nunca vê os segredos de assinatura.
+on:
+  pull_request:
+    paths:
+      - "src-tauri/**"
+      - "package.json"
+      - "package-lock.json"
+      - "rust-toolchain.toml"
+      - "tools/conferir-permissoes-apk.sh"
+      - ".github/workflows/android-pr.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-pr-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NDK_VERSION: 30.0.16248370
+  ANDROID_PLATFORM: android-37.0
+  ANDROID_BUILD_TOOLS: 36.0.0
+
+jobs:
+  android:
+    name: Android (APK de teste, sem assinatura de envio)
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false   # o `npm ci` roda scripts de dependências
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          package-manager-cache: false   # sem cache do npm: nos runners locais o restore levava ~6 min por job (ver ci.yml)
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Rust (versão do rust-toolchain.toml) e alvo do Android
+        run: |
+          rustup show active-toolchain
+          rustup target add aarch64-linux-android
+
+      - name: SDK e NDK do Android
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;$ANDROID_PLATFORM" "build-tools;$ANDROID_BUILD_TOOLS" "ndk;$NDK_VERSION"
+          echo "NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
+          echo "$ANDROID_HOME/build-tools/$ANDROID_BUILD_TOOLS" >> "$GITHUB_PATH"
+
+      - run: npm ci
+      - name: Chave descartável (só para o APK instalar)
+        run: keytool -genkeypair -keystore "$RUNNER_TEMP/assinatura.jks" -storepass teste-descartavel -keypass teste-descartavel -alias teste -keyalg RSA -keysize 2048 -validity 3 -dname "CN=Nicska teste" > /dev/null
+
+      - name: Compilar o APK (arm64)
+        env:
+          NICSKA_KEYSTORE: ${{ runner.temp }}/assinatura.jks
+          NICSKA_KEYSTORE_PASSWORD: teste-descartavel
+          NICSKA_KEY_ALIAS: teste
+          NICSKA_KEY_PASSWORD: teste-descartavel
+        run: npm run tauri -- android build --apk --target aarch64 --ci
+
+      - name: Conferir as permissões
+        run: |
+          apk=$(find src-tauri/gen/android/app/build/outputs/apk -name '*.apk' | head -1)
+          [ -n "$apk" ] || { echo "::error::APK não encontrado"; exit 1; }
+          tools/conferir-permissoes-apk.sh "$apk"
