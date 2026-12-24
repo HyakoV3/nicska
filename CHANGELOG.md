@@ -1,5 +1,39 @@
 # Changelog
 
+## [0.1.12] (2026-12-24)
+
+### Mudanças
+
+#### Correções
+
+* o teste do Timer espera os botões e tolera o jitter do detector (#144)
+* botões da tentativa em linhas fixas, sem o rótulo Vídeo/Áudio quebrando letra por letra (#139)
+
+#### Automação
+
+* bump taiki-e/install-action (#143)
+* bump @sveltejs/vite-plugin-svelte (#142)
+* bump the tudo group with 2 updates (#137)
+* bump the tudo group across 1 directory with 2 updates (#136)
+* bump the tudo group across 1 directory with 5 updates (#138)
+
+#### Manutenção
+
+* Dependabot uma vez por mês em vez de toda semana (#140)
+
+<!-- tezcat: nicska v0.1.12 | Svelte 5 · SvelteKit -->
+
+### 🔬 Code Quality
+
+* ✅ **SRP** (Single Responsibility Principle).
+* ✅ **OCP** (Open/Closed Principle).
+* ✅ **LSP** (Liskov Substitution Principle).
+* ✅ **ISP** (Interface Segregation Principle).
+* ✅ **DIP** (Dependency Inversion Principle).
+* ✅ **Clean Code** (tamanho, nesting, parâmetros).
+
+* 🟢 Score médio **99.9/100** — 645/645 classe(s) aprovada(s).
+
 ## [0.1.11] (2026-12-16)
 
 ### Mudanças
