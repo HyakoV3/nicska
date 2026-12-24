@@ -37,7 +37,7 @@ jobs:
         with:
           node-version: 22
           package-manager-cache: false   # sem cache do npm: nos runners locais o restore levava ~6 min por job (ver ci.yml)
-      - name: JDK 21 (o que já está no runner: nada para baixar)
+      - name: "JDK 21 (o que já está no runner, nada para baixar)"
         # Sem `setup-java`: ele baixa o Temurin da API da Adoptium, que saiu do ar num incidente de segurança deles e derrubou o job. Nos runners locais e nos
         # hospedados o JDK 21 já existe (JAVA_HOME_21_X64 nos hospedados; java-21-openjdk nos locais). O release.yml roda hospedado e segue com o `setup-java`.
         run: |
