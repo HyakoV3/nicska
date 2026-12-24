@@ -202,6 +202,8 @@
   .tentativa > summary { cursor: pointer; list-style: none; }
   .tentativa > summary::-webkit-details-marker { display: none; }
   .tentativa[open] > summary { margin-bottom: 0.4rem; }
+  /* As linhas de botões ficam dentro do <details>, que é UM item da grade do li: o gap do li não chega nelas. Daí a margem, também nas linhas do VideoNaLista (outro componente, por isso :global). */
+  .tentativa > :global(:not(summary)) { margin-top: 0.5rem; }
   .tentativas li { display: grid; gap: 0.3rem; padding: 0.6rem 0.8rem; border: 0.0625rem solid var(--borda-controle); border-radius: 0.75rem; background: var(--superficie); }
   .topo { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.2rem 0.8rem; }
   .total { font-size: 1.4rem; font-variant-numeric: tabular-nums; }
