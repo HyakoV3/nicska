@@ -18,6 +18,16 @@ futuro, alimenta um site com ranking. Feito com **Rust + Tauri 2** e interface e
 
 Os APKs assinados saem em [**Releases**](../../releases) (arquivo `nicska-X.Y.Z.apk`, com `SHA256SUMS`). No Android: baixe o APK, permita a instalação de fontes desconhecidas para o navegador/gerenciador que o abriu e instale. Confira o SHA-256 se quiser. Android 7.0 (API 24) ou mais novo; hoje só arm64.
 
+### Vindo da 0.1.10 ou anterior: faça o backup antes
+
+O pacote do app mudou na 0.1.11 (`io.github.hyakov3.nicska` → `app.nicska`). O Android trata isso como **outro app**: o APK novo **não atualiza** o antigo, instala ao lado, vazio. Seus dados ficam no app antigo.
+
+1. No app **antigo**: Ajustes → Dados e backup → **Exportar backup**.
+2. No app **novo**: **Importar backup** (importar não apaga nada, só entra o que ainda não existe).
+3. Confira o histórico e só então desinstale o antigo.
+
+O backup leva só os números das tentativas, **não o áudio nem o vídeo**: para guardá-los, compartilhe pelo app antigo (botões Vídeo e Áudio de cada tentativa). Da 0.1.11 em diante o pacote não muda mais e atualizar é normal.
+
 **Estado (v0.1.12):** o app funciona (timer com apito e detecção de disparos, revisão, percursos, histórico, gráficos, ranking local, JSON, voz "Standing by", batidas, vibração 3/2/1 para surdos, temas, 3 idiomas) e **grava vídeo da tentativa** (Ajustes → Registro: só áudio ou áudio + vídeo, 720p/1080p/4K, tela cheia ao gravar com o cronômetro e os disparos ao vivo; a Revisão toca o vídeo com os tempos por cima e exporta o MP4 com eles; retenção por espaço e prazo). O vídeo e o 4K ainda **não foram validados em câmera real** e o app ainda **não foi validado no estande**: trate esta versão como teste. O que falta: [`docs/roadmap-pendencias.md`](docs/roadmap-pendencias.md); as ideias: [`docs/roadmap-ideas.md`](docs/roadmap-ideas.md).
 
 ## Como vai funcionar
