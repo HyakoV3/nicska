@@ -1,7 +1,7 @@
 // Guardar, corrigir e apagar uma tentativa (e o áudio dela). Fica entre os percursos e as consultas de tentativas (`tentativas.ts`).
 import { comLimite, pedido, transacao } from "../banco";
 import type { TentativaGuardada } from "../documento";
-import { ArmazenamentoDePercursos } from "./percursos";
+import { ArmazenamentoDeAudios } from "./audios";
 import { apagarVideoNa } from "./videosBase";
 
 /** Quanto se espera o armazenamento guardar uma tentativa antes de desistir e avisar (ms). */
@@ -20,7 +20,7 @@ async function trocarPontos(t: IDBTransaction, { id, pontos }: { id: string; pon
   return nova;
 }
 
-export class ArmazenamentoDeEscritaDeTentativas extends ArmazenamentoDePercursos {
+export class ArmazenamentoDeEscritaDeTentativas extends ArmazenamentoDeAudios {
   /**
    * Guarda uma tentativa e o áudio dela (se houver), numa transação só: ou entram os dois ou nenhum. O áudio entra como **bytes** (`ArrayBuffer`) e não como `Blob`:
    * o `put` de um Blob do MediaRecorder já deixou de confirmar no CI. Devolve a tentativa como ficou (com `audio` preenchido).
@@ -63,11 +63,11 @@ export class ArmazenamentoDeEscritaDeTentativas extends ArmazenamentoDePercursos
     });
   }
 
-  /** O áudio de uma tentativa, ou nulo se não existe (importada de um backup, ou apagada). */
-  async audio(id: string): Promise<Blob | null> {
+  /** A tentativa `id` como está guardada, ou nulo se não existe. */
+  async tentativaPorId(id: string): Promise<TentativaGuardada | null> {
     const b = await this.abrir();
-    const v = await transacao({ banco: b, lojas: ["audios"], modo: "readonly" }, (t) => pedido(t.objectStore("audios").get(id)) as Promise<{ dados: ArrayBuffer; tipo: string } | undefined>);
-    return v ? new Blob([v.dados], { type: v.tipo }) : null;
+    const t = await transacao({ banco: b, lojas: ["tentativas"], modo: "readonly" }, (tr) => pedido(tr.objectStore("tentativas").get(id)) as Promise<TentativaGuardada | undefined>);
+    return t ?? null;
   }
 
   async apagarTentativa(id: string): Promise<void> {
