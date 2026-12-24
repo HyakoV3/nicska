@@ -25,7 +25,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 22
-          cache: npm
+          package-manager-cache: false   # sem cache do npm: nos runners locais o restore levava ~6 min por job (342 a 362 s medidos), e o `npm ci` leva 2 a 3 s
       - run: npm ci
       - name: Auditoria das dependências de produção (falha em alta ou crítica)
         run: npm audit --omit=dev --audit-level=high
@@ -70,7 +70,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 22
-          cache: npm
+          package-manager-cache: false   # sem cache do npm: nos runners locais o restore levava ~6 min por job (342 a 362 s medidos), e o `npm ci` leva 2 a 3 s
       - name: Dependências do Tauri no Linux
         # O apt já travou sem fim nos runners do GitHub: cada tentativa tem limite de tempo e a rede tem retries.
         run: |
@@ -117,7 +117,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 22
-          cache: npm
+          package-manager-cache: false   # sem cache do npm: nos runners locais o restore levava ~6 min por job (342 a 362 s medidos), e o `npm ci` leva 2 a 3 s
       - run: npm ci
       - name: Teste de ponta a ponta (Chrome mudo, microfone falso)
         run: npm run test:e2e
