@@ -1,5 +1,35 @@
 # Changelog
 
+## [0.1.14] (2026-12-26)
+
+### Mudanças
+
+#### Novidades
+
+* backup completo em .zip com o áudio e, se quiser, os vídeos (#153)
+
+#### Correções
+
+* separa o deslocamento do apito do espaçamento entre os tiros nas checagens de tempo (#151)
+
+#### Manutenção
+
+* compilar o APK de teste nas PRs do Android e conferir as permissões num script só (#149)
+* sem cache do npm nos runners locais (o restore levava ~6 min por job) (#148)
+
+<!-- tezcat: nicska v0.1.14 | Svelte 5 · SvelteKit -->
+
+### 🔬 Code Quality
+
+* ✅ **SRP** (Single Responsibility Principle).
+* ✅ **OCP** (Open/Closed Principle).
+* ✅ **LSP** (Liskov Substitution Principle).
+* ✅ **ISP** (Interface Segregation Principle).
+* ✅ **DIP** (Dependency Inversion Principle).
+* ✅ **Clean Code** (tamanho, nesting, parâmetros).
+
+* 🟢 Score médio **99.9/100** — 664/664 classe(s) aprovada(s).
+
 ## [0.1.13] (2026-12-24)
 
 ### Mudanças
