@@ -1,4 +1,5 @@
 <script lang="ts">
+  import MetaDaTentativa from "./MetaDaTentativa.svelte";
   import { untrack } from "svelte";
   import { minimoDe } from "./extremos";
   import EnviarTentativa from "./EnviarTentativa.svelte";
@@ -154,6 +155,7 @@
             {@const hf = hitFactorDaTentativa(x)}
             <span class="meta">{t("pontos.total", { n: pontuar(x.pontos) })}{#if hf !== null} · {t("pontos.hf", { hf: num(hf, 4) })}{/if}{#if percurso.pontos_maximos} · {t("pontos.pct", { p: num((Math.max(0, pontuar(x.pontos)) / percurso.pontos_maximos) * 100, 1) })}{/if}</span>
           {/if}
+          <MetaDaTentativa metas={percurso} feito={{ n: r.n, totalMs: r.total, hf: x.pontos ? hitFactorDaTentativa(x) : null }} />
           {#if pontuando === x.id}
             <Pontuacao bind:pontos={pontosEmEdicao} totalMs={x.disparos_ms.at(-1) ?? null} pontosMaximos={percurso.pontos_maximos} />
             <div class="acoes-linha">

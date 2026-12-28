@@ -4,7 +4,7 @@
   import { camposDe, percursoEditado } from "./edicaoPercurso";
   import { i18n } from "./i18n/index.svelte";
 
-  // O formulário de editar o percurso aberto (nome, disparos, pontos máximos, divisão). Os campos começam com os valores do percurso.
+  // O formulário de editar o percurso aberto (nome, disparos, pontos máximos, metas, divisão). Os campos começam com os valores do percurso.
   let { percurso, onsalvar, oncancelar }: { percurso: Percurso; onsalvar: (novo: Percurso) => void; oncancelar: () => void } = $props();
   const t = (c: Parameters<typeof i18n.t>[0], p?: Record<string, string | number>) => i18n.t(c, p);
   let ed = $state(untrack(() => camposDe(percurso)));
@@ -20,6 +20,8 @@
   <label class="campo"><span>{t("percurso.nome")}</span><input type="text" bind:value={ed.nome} maxlength="80" required /></label>
   <label class="campo"><span>{t("percurso.disparos")}</span><input type="number" inputmode="numeric" min="1" max="500" bind:value={ed.disparos} /></label>
   <label class="campo"><span>{t("percurso.pontos_maximos")}</span><input type="number" inputmode="numeric" min="1" max="100000" bind:value={ed.pontos} /></label>
+  <label class="campo"><span>{t("percurso.meta_tempo")}</span><input type="text" inputmode="decimal" bind:value={ed.metaTempo} /></label>
+  <label class="campo"><span>{t("percurso.meta_hf")}</span><input type="text" inputmode="decimal" bind:value={ed.metaHf} /></label>
   <label class="campo">
     <span>{t("percurso.divisao")}</span>
     <select bind:value={ed.divisao}>

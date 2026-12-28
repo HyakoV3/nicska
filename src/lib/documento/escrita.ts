@@ -40,6 +40,7 @@ export function montarCompartilhado(app: string, { atirador, percurso, tentativa
 }
 
 /** Do percurso, só o que o compartilhado leva (sem o que é local do aparelho). */
-function percursoParaCompartilhar({ id, nome, disparos_minimos, pontos_maximos }: Percurso): Compartilhado["percurso"] {
-  return { id, nome, ...opcional(disparos_minimos, { disparos_minimos }), ...opcional(pontos_maximos, { pontos_maximos }) };
+function percursoParaCompartilhar({ id, nome, disparos_minimos, pontos_maximos, meta_tempo_ms, meta_hf }: Percurso): Compartilhado["percurso"] {
+  const metas = { ...opcional(meta_tempo_ms, { meta_tempo_ms }), ...opcional(meta_hf, { meta_hf }) };
+  return { id, nome, ...opcional(disparos_minimos, { disparos_minimos }), ...opcional(pontos_maximos, { pontos_maximos }), ...metas };
 }

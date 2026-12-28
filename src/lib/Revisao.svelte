@@ -6,7 +6,9 @@
   import Cartao from "./Cartao.svelte";
   import ControleNumerico from "./ControleNumerico.svelte";
   import Pontuacao from "./Pontuacao.svelte";
+  import type { Percurso } from "./documento";
   import { i18n } from "./i18n/index.svelte";
+  import MetaDaTentativa from "./MetaDaTentativa.svelte";
   import { LIMITES_TIMER } from "./preferencias";
   import { edicaoDe, foiEditada, type Edicao } from "./revisao";
   import { CargaDoAudio } from "./revisaoCarga.svelte";
@@ -23,7 +25,7 @@
 
   // O resultado de uma tentativa e a revisão dela: a linha do tempo com o envelope e as marcas, apagar ou inserir disparos (e ouvir o trecho),
   // reprocessar o áudio guardado com outra sensibilidade ou tempo morto. Tudo recalcula na hora; a tentativa fica marcada como editada.
-  let { resultado, aoDescartar, aoSalvar, aoPendente, aoNaoSalva, temPercurso = false, percursoId = null, pontosMaximos, seletor, encoberta = false, aoUsarSensibilidade }: {
+  let { resultado, aoDescartar, aoSalvar, aoPendente, aoNaoSalva, temPercurso = false, percursoId = null, percurso, seletor, encoberta = false, aoUsarSensibilidade }: {
     resultado: Resultado;
     /** Avisa quem desenha a barra fixa se ainda há o que salvar (a Nova tentativa, lá, passa a principal depois de salvar). */
     aoPendente?: (pendente: boolean) => void;
@@ -35,7 +37,8 @@
     temPercurso?: boolean;
     /** O percurso escolhido agora (o cabeçalho do overlay do vídeo mostra o nome e a divisão dele). */
     percursoId?: string | null;
-    pontosMaximos?: number;
+    /** O percurso escolhido: os pontos máximos e as metas. */
+    percurso?: Percurso;
     /** O seletor de percurso (de Timer.svelte), mostrado logo acima do Salvar: no primeiro uso é por onde se cria o percurso. */
     seletor?: Snippet;
     /** A tela cheia da próxima tentativa está aberta por cima (A10): o player e o áudio decodificado são soltos até ela fechar. */
@@ -163,6 +166,8 @@
     </dl>
   {/if}
 
+  {#if percurso}<MetaDaTentativa metas={percurso} feito={{ n: resumo.n, totalMs: resumo.total, hf: pontos ? hitFactor(pontuar(pontos), resumo.total) : null }} />{/if}
+
   <!-- A tela é dividida em cartões que abrem e fecham: Disparos (a linha do tempo e a tabela, onde se edita), Vídeo, Pontuação e Reprocessar. -->
   <Cartao titulo={t("revisao.secao_disparos")} resumo={resumo.n > 0 ? i18n.tn("plural.disparos", { n: resumo.n }) : undefined} name="resultado" bind:aberto={disparosAberto}>
   {#if carregando}
@@ -192,7 +197,7 @@
 
   {#if aoSalvar}
     <Cartao titulo={t("pontos.titulo")} resumo={resumoPontos} name="resultado" bind:aberto={pontuacaoAberta}>
-      <Pontuacao bind:pontos totalMs={resumo.total} {pontosMaximos} semTitulo />
+      <Pontuacao bind:pontos totalMs={resumo.total} pontosMaximos={percurso?.pontos_maximos} semTitulo />
     </Cartao>
   {/if}
 
