@@ -1,6 +1,7 @@
 // A conta da Revisão fora da thread principal (A10): ~200 s de áudio são ~9,6 milhões de amostras, e o reprocesso do detector mais o envelope travavam a tela
 // por uma tarefa longa. Um Worker de uso único recebe as amostras (transferidas ao abrir, sem cópia; copiadas no reprocesso, porque a tela ainda as usa para
 // tocar trechos), roda `calcularRevisao` e devolve. Sem Worker, ou se ele recusa as amostras, calcula aqui mesmo: a mesma função, o mesmo resultado.
+import type { OpcoesReprocesso } from "./revisao";
 import { calcularRevisao, type CalculoDaRevisao, type PedidoDaRevisao } from "./revisaoCalculo";
 
 /** O mínimo de um Worker que se usa (nos testes, um dublê). */
@@ -40,7 +41,7 @@ class Espera {
   private respondeu = (e: MessageEvent) => {
     this.t.terminate();
     const d = e.data as CalculoDaRevisao & { amostras: Float32Array | null };
-    this.resolver({ reprocessado: d.reprocessado, envelope: d.envelope, amostras: d.amostras ?? this.p.amostras });
+    this.resolver({ reprocessado: d.reprocessado, envelope: d.envelope, calibrada: d.calibrada, amostras: d.amostras ?? this.p.amostras });
   };
 
   private falhou = () => {
@@ -79,4 +80,10 @@ export async function calcularForaDaTela(p: PedidoDaRevisao, como: ComoCalcular)
   if (!t) return aqui(p);
   const espera = new Espera(t, p);
   return enviar(t, envioDe(p, como.transferir)) ? espera.resposta : aqui(p);
+}
+
+/** A sensibilidade que acha `tiros` no áudio com os outros ajustes do reprocesso, ou nula. As amostras vão copiadas (a tela segue tocando trechos). */
+export async function procurarSensibilidade(audio: { amostras: Float32Array; taxa: number }, o: { reprocesso: OpcoesReprocesso; tiros: number }, criar?: () => TrabalhadorDaRevisao): Promise<number | null> {
+  const pedido = { amostras: audio.amostras, taxa: audio.taxa, reprocesso: o.reprocesso, envelope: false, calibrarPara: o.tiros };
+  return (await calcularForaDaTela(pedido, { transferir: false, criar })).calibrada ?? null;
 }

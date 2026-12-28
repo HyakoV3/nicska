@@ -2,6 +2,7 @@
   import LinhaComInfo from "./LinhaComInfo.svelte";
   import { onDestroy, onMount, untrack, type Snippet } from "svelte";
   import Aviso from "./Aviso.svelte";
+  import CalibrarSensibilidade from "./CalibrarSensibilidade.svelte";
   import Cartao from "./Cartao.svelte";
   import ControleNumerico from "./ControleNumerico.svelte";
   import Pontuacao from "./Pontuacao.svelte";
@@ -15,13 +16,14 @@
   import VideoDaTentativa from "./VideoDaTentativa.svelte";
   import { novoId } from "./registro";
   import { tocarTrecho } from "./revisaoAudio";
+  import { procurarSensibilidade } from "./revisaoTrabalho";
   import { criarTrabalhador } from "./revisaoTrabalhador";
   import { formatarSegundos, hitFactor, pontuar, resumir, type Pontos } from "./tentativa";
   import type { Resultado } from "./timer";
 
   // O resultado de uma tentativa e a revisão dela: a linha do tempo com o envelope e as marcas, apagar ou inserir disparos (e ouvir o trecho),
   // reprocessar o áudio guardado com outra sensibilidade ou tempo morto. Tudo recalcula na hora; a tentativa fica marcada como editada.
-  let { resultado, aoDescartar, aoSalvar, aoPendente, aoNaoSalva, temPercurso = false, percursoId = null, pontosMaximos, seletor, encoberta = false }: {
+  let { resultado, aoDescartar, aoSalvar, aoPendente, aoNaoSalva, temPercurso = false, percursoId = null, pontosMaximos, seletor, encoberta = false, aoUsarSensibilidade }: {
     resultado: Resultado;
     /** Avisa quem desenha a barra fixa se ainda há o que salvar (a Nova tentativa, lá, passa a principal depois de salvar). */
     aoPendente?: (pendente: boolean) => void;
@@ -38,6 +40,8 @@
     seletor?: Snippet;
     /** A tela cheia da próxima tentativa está aberta por cima (A10): o player e o áudio decodificado são soltos até ela fechar. */
     encoberta?: boolean;
+    /** A sensibilidade calibrada aqui passa a valer nas próximas tentativas. */
+    aoUsarSensibilidade?: (sensibilidade: number) => void;
   } = $props();
   const t = (c: Parameters<typeof i18n.t>[0], p?: Record<string, string | number>) => i18n.t(c, p);
   const seg = (ms: number) => formatarSegundos(ms, i18n.idioma);
@@ -69,10 +73,7 @@
   const editada = $derived(foiEditada(edicao));
 
   onMount(() => void carga.abrir({ opcoes: $state.snapshot(ajustes), zeroEstimadoS: resultado.zeroNoAudioS, inicioOriginal: r0.inicio }));
-  onDestroy(() => {
-    parar?.();
-    carga.soltar();
-  });
+  onDestroy(() => (parar?.(), carga.soltar()));
   // A tela cheia abriu por cima: para o trecho que toca e solta o áudio (o player sai da página logo abaixo); fechou sem começar, o áudio volta.
   $effect(() => {
     const e = encoberta;
@@ -92,18 +93,21 @@
     parar = tocarTrecho(audio, { iniS: c - 0.3, fimS: c + 0.7 });
   }
 
-  async function reprocessarAgora() {
+  const pedido = () => ({ opcoes: $state.snapshot(ajustes), zeroEstimadoS: resultado.zeroNoAudioS, inicioOriginal: r0.inicio });
+  /** Falso se o reprocesso não se aplicou (o áudio foi solto no meio, ou não achou o zero). */
+  async function reprocessarAgora(): Promise<boolean> {
     const usados = $state.snapshot(ajustes);
     reprocessando = true;
-    const r = await carga.reprocessar({ opcoes: usados, zeroEstimadoS: resultado.zeroNoAudioS, inicioOriginal: r0.inicio });
-    reprocessando = false;
-    if (!r) return;
+    const r = await carga.reprocessar(pedido()).finally(() => (reprocessando = false));
+    if (!r) return false;
     edicao = edicaoDe(r.disparosMs);
     inicio = r.inicio;
     ajustesUsados = { ...usados };
-    selecionado = null;
-    confirmando = null;
+    selecionado = confirmando = null;
+    return true;
   }
+  const procurar = async (tiros: number) => audio && (await procurarSensibilidade(audio, { reprocesso: pedido(), tiros }, criarTrabalhador));
+  const aplicar = (sensibilidade: number) => ((ajustes.sensibilidade = sensibilidade), reprocessarAgora());
   // Escolher um disparo (na linha ou na tabela) leva o vídeo até ele.
   $effect(() => {
     if (selecionado !== null && edicao.disparosMs[selecionado] !== undefined) untrack(() => player?.irPara(edicao.disparosMs[selecionado!]));
@@ -179,9 +183,10 @@
   {#if audio}
     <Cartao titulo={t("revisao.reprocessar")} resumo={t("revisao.avancado")} name="resultado" bind:aberto={reprocessarAberto}>
     <LinhaComInfo curto={t("revisao.reprocessar_ajuda_curto")} completo={t("revisao.reprocessar_ajuda")} id="ajuda-revisao-reprocessar-ajuda" />
-    <ControleNumerico rotulo={t("timer.sensibilidade")} ajuda={t("timer.ajuda_sensibilidade")} curta={t("timer.ajuda_sensibilidade_curto")} valor={ajustes.sensibilidade} min={L.sensibilidade.min} max={L.sensibilidade.max} passo={L.sensibilidade.passo} mostrar={(v) => t("timer.unid_pct", { n: Math.round(v * 100) })} aoMudar={(v) => (ajustes.sensibilidade = v)} />
-    <ControleNumerico rotulo={t("timer.tempo_morto")} ajuda={t("timer.ajuda_tempo_morto")} curta={t("timer.ajuda_tempo_morto_curto")} valor={ajustes.tempoMortoMs} min={L.tempoMortoMs.min} max={L.tempoMortoMs.max} passo={L.tempoMortoMs.passo} mostrar={(v) => t("timer.unid_ms", { n: v })} aoMudar={(v) => (ajustes.tempoMortoMs = v)} />
+    <ControleNumerico rotulo={t("timer.sensibilidade")} ajuda={t("timer.ajuda_sensibilidade")} curta={t("timer.ajuda_sensibilidade_curto")} valor={ajustes.sensibilidade} min={L.sensibilidade.min} max={L.sensibilidade.max} passo={L.sensibilidade.passo} mostrar={(v) => t("timer.unid_pct", { n: Math.round(v * 100) })} desabilitado={reprocessando} aoMudar={(v) => (ajustes.sensibilidade = v)} />
+    <ControleNumerico rotulo={t("timer.tempo_morto")} ajuda={t("timer.ajuda_tempo_morto")} curta={t("timer.ajuda_tempo_morto_curto")} valor={ajustes.tempoMortoMs} min={L.tempoMortoMs.min} max={L.tempoMortoMs.max} passo={L.tempoMortoMs.passo} mostrar={(v) => t("timer.unid_ms", { n: v })} desabilitado={reprocessando} aoMudar={(v) => (ajustes.tempoMortoMs = v)} />
     <button class="botao" onclick={reprocessarAgora} disabled={reprocessando || (!mudouAjuste && !editada)}>{t(editada ? "revisao.reprocessar_descarta" : "revisao.reprocessar_botao")}</button>
+    <CalibrarSensibilidade disparos={resumo.n} bind:ocupado={reprocessando} descarta={editada} {procurar} {aplicar} aoUsar={aoUsarSensibilidade} />
     </Cartao>
   {/if}
 
