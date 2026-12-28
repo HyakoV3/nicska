@@ -3,16 +3,26 @@
 // Sobe o servidor de desenvolvimento do Vite e um Chrome com microfone FALSO (`--use-fake-device-for-media-stream`; na Etapa 2 entra
 // `--use-file-for-fake-audio-capture=<wav>` para o detector ouvir áudio real) e confere a concha do app: as abas, a troca entre elas e Ajustes.
 // Precisa de um Chrome ou Chromium instalado (variável CHROME para indicar o caminho).
+import { createServer } from "node:net";
 import { spawn, execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import process from "node:process";
 
-const PORTA_VITE = Number(process.env.NK_PORTA_VITE ?? 5199);
+// Portas livres a cada execução: os runners próprios dividem a máquina, e com portas fixas um teste dirigia o Chrome do outro.
+const portaLivre = () =>
+  new Promise((ok, falha) => {
+    const servidor = createServer().once("error", falha);
+    servidor.listen(0, "127.0.0.1", () => {
+      const { port } = servidor.address();
+      servidor.close(() => ok(port));
+    });
+  });
+const PORTA_VITE = Number(process.env.NK_PORTA_VITE ?? (await portaLivre()));
 // Um valor como literal JavaScript seguro para colar em código injetado na página: JSON, mais "<" e os separadores de linha U+2028/U+2029 escapados.
 const lit = (v) => JSON.stringify(v).replace(/</g, "\\u003c").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
-const PORTA_CHROME = 9340;
+const PORTA_CHROME = await portaLivre();
 const RAIZ = new URL("../../", import.meta.url).pathname;
 
 // O microfone falso do Chrome toca este WAV (o apito de 2700 Hz e quatro tiros de ruído com cauda) em vez de captar. `%noloop`: toca uma vez só.
