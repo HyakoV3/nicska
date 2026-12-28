@@ -5,6 +5,7 @@
 import { MAXIMO_DE_NOMES, type NomeLembrado } from "./nomesDePercurso";
 import { ehNumero, guardar, lerObjeto, limitar, marcaDeUmaVez, type Guardado } from "./preferenciasArmazenamento";
 
+export * from "./preferenciasPar";
 export * from "./preferenciasVideo";
 export * from "./preferenciasLaboratorio";
 

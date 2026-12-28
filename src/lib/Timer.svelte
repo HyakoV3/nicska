@@ -3,6 +3,7 @@
   import Aviso from "./Aviso.svelte";
   import AvisoVoz from "./AvisoVoz.svelte";
   import DicaPrimeiroUso from "./DicaPrimeiroUso.svelte";
+  import ParTime from "./ParTime.svelte";
   import BarraFixa from "./BarraFixa.svelte";
   import Revisao from "./Revisao.svelte";
   import SeletorPercurso from "./SeletorPercurso.svelte";
@@ -35,6 +36,8 @@
   let percursoId = $state<string | null>(null);
   let pontosMaximos = $state<number | undefined>(undefined);
   let timer: Timer | null = null;
+  /** O par time de treino está apitando: o Cronômetro não arma por cima. */
+  let parRodando = $state(false);
   let escuta: Escuta | null = null;
   /** O vídeo da tentativa (modo Áudio + vídeo); só grava se o Standby pedir (`opcoesDeVideoDoApp`). */
   let video: GravadorDeVideo | null = null;
@@ -65,7 +68,7 @@
   // Iniciar: timer parado, aba aberta. Vibra uma vez (80 ms) ao entender. Recomeça sozinho a cada uso do timer.
   $effect(() => {
     const alvo = prefs.batidas;
-    if (!ativa || !alvo || snap.estado !== "parado") return;
+    if (!ativa || !alvo || snap.estado !== "parado" || parRodando) return;
     sensor = "esperando";
     batidasEsgotadas = false;
     return ouvirBatidas(
@@ -149,9 +152,9 @@
 {#if ativa || ocupado}
   <BarraFixa>
     {#if snap.estado === "resultado"}
-      <button class="botao grande-botao" class:primario={!salvarPendente && !descartando} class:secundario={salvarPendente && !descartando} class:perigo={descartando} class:confirmar={descartando} onclick={nova}>{descartando ? t("timer.nova_mesmo") : t("timer.nova")}</button>
+      <button class="botao grande-botao" class:primario={!salvarPendente && !descartando} class:secundario={salvarPendente && !descartando} class:perigo={descartando} class:confirmar={descartando} onclick={nova} disabled={parRodando}>{descartando ? t("timer.nova_mesmo") : t("timer.nova")}</button>
     {:else}
-      <button class="botao grande-botao" class:primario={!ocupado} class:perigo={ocupado} onclick={botao} disabled={snap.estado === "preparando"}>
+      <button class="botao grande-botao" class:primario={!ocupado} class:perigo={ocupado} onclick={botao} disabled={snap.estado === "preparando" || parRodando}>
         {ocupado ? t(snap.estado === "escutando" ? "timer.parar" : "timer.cancelar") : t("timer.standby")}
       </button>
     {/if}
@@ -198,6 +201,7 @@
     {#if snap.estado === "erro"}<button class="botao" onclick={() => timer?.descartar()}>{t("timer.fechar")}</button>{/if}
 
     <TimerAjustes {prefs} {ocupado} {mudarPref} {diag} {taxaSensor} />
+    <ParTime atrasoMinMs={prefs.atrasoMinMs} atrasoMaxMs={prefs.atrasoMaxMs} {ativa} {ocupado} bind:rodando={parRodando} />
 </div>
 
 <style>
