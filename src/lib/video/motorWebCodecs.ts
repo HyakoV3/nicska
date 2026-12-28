@@ -6,6 +6,7 @@
 import { codificarAudio, prepararAudio, TAXA_DO_AUDIO, type AudioDoVideo } from "./audioDaExportacao";
 import { codificarEFechar, coletorDoMp4, esvaziarSeEncheu, primeiraAceita, usarEFechar, type ColetorDoMp4, type Mux, type Saida } from "./codificadores";
 import { conferirSinal } from "./cancelamento";
+import { conferirDuracao } from "./conferirDuracao";
 import { MotorIndisponivel, bitrateDaExportacao, tamanhoDaExportacao, type AoProgresso, type EntradaDaExportacao, type MotorDeExportacao, type PedidoAoMotor } from "./exportacao";
 import { criarDesenhista, criarTela, type Tela } from "./quadroComOverlay";
 import { abrirVideoEscondido, tocarAteOFim, type VideoEscondido } from "./videoEscondido";
@@ -44,15 +45,18 @@ function aCadaQuadro(v: VideoEscondido, enc: VideoEncoder, c: Codificacao & { te
   };
 }
 
-/** O codificador de vídeo que manda ao muxer e conta o que entregou; `conferir` joga o erro dele, ou `MotorIndisponivel` se não veio a configuração (SPS/PPS). */
-type CodificadorDeVideo = { enc: VideoEncoder; erro: () => unknown; conferir: () => void };
+/** O codificador de vídeo que manda ao muxer e conta o que entregou; `conferir` joga o erro dele, ou `MotorIndisponivel` se não veio a configuração (SPS/PPS).
+ * `ateS` é o instante (s) do último quadro que ele entregou, ou nulo. */
+type CodificadorDeVideo = { enc: VideoEncoder; erro: () => unknown; conferir: () => void; ateS: () => number | null };
 function codificadorDeVideo(mux: Mux): CodificadorDeVideo {
   let erro: unknown = null;
   let quadros = 0;
   let comConfig = false;
+  let ate: number | null = null;
   const aoSair = (q: EncodedVideoChunk, m?: EncodedVideoChunkMetadata) => {
     quadros++;
     comConfig ||= !!m?.decoderConfig;
+    if (q.timestamp >= 0) ate = Math.max(ate ?? 0, q.timestamp / 1e6);
     mux.addVideoChunk(q, m);
   };
   const enc = new VideoEncoder({ output: aoSair, error: (e) => (erro = e) });
@@ -60,7 +64,7 @@ function codificadorDeVideo(mux: Mux): CodificadorDeVideo {
     if (erro) throw erro;
     if (quadros === 0 || !comConfig) throw new MotorIndisponivel(`o codificador H.264 do aparelho não entregou a configuração do vídeo (${quadros} quadros)`);
   };
-  return { enc, erro: () => erro, conferir };
+  return { enc, erro: () => erro, conferir, ateS: () => ate };
 }
 
 // Alguns codificadores de aparelho não entregam a configuração (SPS/PPS) com o 1º quadro: sem ela o MP4 não monta. Não é falha da pessoa: passa ao motor B.
@@ -80,6 +84,7 @@ async function codificarVideo(c: Codificacao & { v: VideoEscondido; config: Vide
     await tocarAteOFim(c.v, comSonda(cada, cv), c.sinal);
     await cv.enc.flush();
     cv.conferir();
+    conferirDuracao(cv.ateS(), c.v.duracaoS);
   });
 }
 

@@ -93,6 +93,9 @@ jobs:
       # o Tauri confere se a pasta do front-end existe ao compilar
       - run: npm ci
       - run: npm run build
+      # runner próprio como serviço: depois de um boot o PATH dele vem sem o ~/.cargo/bin ("cargo: command not found")
+      - name: Rust no PATH
+        run: echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         with:
           workspaces: src-tauri
