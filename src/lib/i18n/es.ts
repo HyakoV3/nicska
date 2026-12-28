@@ -22,6 +22,7 @@ export const es: Dicionario = {
   "calibrar.procurando": "Buscando…",
   "calibrar.nao_achou": "Ninguna sensibilidad encontró {n} disparos. Pruebe cambiar el tiempo muerto.",
   "calibrar.achou": "Sensibilidad hallada: {p}%",
+  "calibrar.falhou": "No se pudo buscar ahora. Inténtelo de nuevo.",
   "calibrar.usar": "Usar en los próximos intentos",
   "calibrar.usada": "Vale en los próximos intentos",
   "par.titulo": "Par time (sin micrófono)",

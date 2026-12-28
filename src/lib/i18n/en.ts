@@ -22,6 +22,7 @@ export const en: Dicionario = {
   "calibrar.procurando": "Searching…",
   "calibrar.nao_achou": "No sensitivity found {n} shots. Try changing the dead time.",
   "calibrar.achou": "Sensitivity found: {p}%",
+  "calibrar.falhou": "Could not search right now. Try again.",
   "calibrar.usar": "Use in the next attempts",
   "calibrar.usada": "Set for the next attempts",
   "par.titulo": "Par time (no microphone)",

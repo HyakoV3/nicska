@@ -94,23 +94,20 @@
   }
 
   const pedido = () => ({ opcoes: $state.snapshot(ajustes), zeroEstimadoS: resultado.zeroNoAudioS, inicioOriginal: r0.inicio });
-  async function reprocessarAgora() {
+  /** Falso se o reprocesso não se aplicou (o áudio foi solto no meio, ou não achou o zero). */
+  async function reprocessarAgora(): Promise<boolean> {
     const usados = $state.snapshot(ajustes);
     reprocessando = true;
-    const r = await carga.reprocessar(pedido());
-    reprocessando = false;
-    if (!r) return;
+    const r = await carga.reprocessar(pedido()).finally(() => (reprocessando = false));
+    if (!r) return false;
     edicao = edicaoDe(r.disparosMs);
     inicio = r.inicio;
     ajustesUsados = { ...usados };
-    selecionado = null;
-    confirmando = null;
+    selecionado = confirmando = null;
+    return true;
   }
-  async function calibrar(tiros: number): Promise<number | null> {
-    const achada = audio && (await procurarSensibilidade(audio, { reprocesso: pedido(), tiros }, criarTrabalhador));
-    if (achada !== null) ((ajustes.sensibilidade = achada), await reprocessarAgora());
-    return achada;
-  }
+  const procurar = async (tiros: number) => audio && (await procurarSensibilidade(audio, { reprocesso: pedido(), tiros }, criarTrabalhador));
+  const aplicar = (sensibilidade: number) => ((ajustes.sensibilidade = sensibilidade), reprocessarAgora());
   // Escolher um disparo (na linha ou na tabela) leva o vídeo até ele.
   $effect(() => {
     if (selecionado !== null && edicao.disparosMs[selecionado] !== undefined) untrack(() => player?.irPara(edicao.disparosMs[selecionado!]));
@@ -186,10 +183,10 @@
   {#if audio}
     <Cartao titulo={t("revisao.reprocessar")} resumo={t("revisao.avancado")} name="resultado" bind:aberto={reprocessarAberto}>
     <LinhaComInfo curto={t("revisao.reprocessar_ajuda_curto")} completo={t("revisao.reprocessar_ajuda")} id="ajuda-revisao-reprocessar-ajuda" />
-    <ControleNumerico rotulo={t("timer.sensibilidade")} ajuda={t("timer.ajuda_sensibilidade")} curta={t("timer.ajuda_sensibilidade_curto")} valor={ajustes.sensibilidade} min={L.sensibilidade.min} max={L.sensibilidade.max} passo={L.sensibilidade.passo} mostrar={(v) => t("timer.unid_pct", { n: Math.round(v * 100) })} aoMudar={(v) => (ajustes.sensibilidade = v)} />
-    <ControleNumerico rotulo={t("timer.tempo_morto")} ajuda={t("timer.ajuda_tempo_morto")} curta={t("timer.ajuda_tempo_morto_curto")} valor={ajustes.tempoMortoMs} min={L.tempoMortoMs.min} max={L.tempoMortoMs.max} passo={L.tempoMortoMs.passo} mostrar={(v) => t("timer.unid_ms", { n: v })} aoMudar={(v) => (ajustes.tempoMortoMs = v)} />
+    <ControleNumerico rotulo={t("timer.sensibilidade")} ajuda={t("timer.ajuda_sensibilidade")} curta={t("timer.ajuda_sensibilidade_curto")} valor={ajustes.sensibilidade} min={L.sensibilidade.min} max={L.sensibilidade.max} passo={L.sensibilidade.passo} mostrar={(v) => t("timer.unid_pct", { n: Math.round(v * 100) })} desabilitado={reprocessando} aoMudar={(v) => (ajustes.sensibilidade = v)} />
+    <ControleNumerico rotulo={t("timer.tempo_morto")} ajuda={t("timer.ajuda_tempo_morto")} curta={t("timer.ajuda_tempo_morto_curto")} valor={ajustes.tempoMortoMs} min={L.tempoMortoMs.min} max={L.tempoMortoMs.max} passo={L.tempoMortoMs.passo} mostrar={(v) => t("timer.unid_ms", { n: v })} desabilitado={reprocessando} aoMudar={(v) => (ajustes.tempoMortoMs = v)} />
     <button class="botao" onclick={reprocessarAgora} disabled={reprocessando || (!mudouAjuste && !editada)}>{t(editada ? "revisao.reprocessar_descarta" : "revisao.reprocessar_botao")}</button>
-    <CalibrarSensibilidade disparos={resumo.n} ocupado={reprocessando} descarta={editada} {calibrar} aoUsar={aoUsarSensibilidade} />
+    <CalibrarSensibilidade disparos={resumo.n} bind:ocupado={reprocessando} descarta={editada} {procurar} {aplicar} aoUsar={aoUsarSensibilidade} />
     </Cartao>
   {/if}
 

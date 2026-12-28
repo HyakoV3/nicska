@@ -22,6 +22,7 @@ export const pt = {
   "calibrar.procurando": "Procurando…",
   "calibrar.nao_achou": "Nenhuma sensibilidade achou {n} tiros. Tente mudar o tempo morto.",
   "calibrar.achou": "Sensibilidade achada: {p}%",
+  "calibrar.falhou": "Não deu para procurar agora. Tente de novo.",
   "calibrar.usar": "Usar nas próximas tentativas",
   "calibrar.usada": "Vale nas próximas tentativas",
   "par.titulo": "Par time (sem microfone)",
