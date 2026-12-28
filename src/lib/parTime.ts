@@ -19,7 +19,7 @@ export type DependenciasDoPar = {
 export type PedidoDoPar = PrefsPar & { atrasoMinMs: number; atrasoMaxMs: number };
 
 /** Os dois apitos no relógio do áudio; falso se o áudio recusou (o treino para, em vez de ficar preso na espera). */
-function armar(d: DependenciasDoPar, atrasoMs: number, parMs: number): Promise<boolean> {
+function armar(d: DependenciasDoPar, { atrasoMs, parMs }: { atrasoMs: number; parMs: number }): Promise<boolean> {
   return Promise.all([d.partida.agendar(atrasoMs / 1000), d.par.agendar((atrasoMs + parMs) / 1000)]).then(
     () => true,
     (e) => (console.warn("par time: o áudio não agendou os apitos", e), false),
@@ -55,7 +55,7 @@ export class ParTime {
     const minha = this.geracao;
     const atraso = sortearAtraso({ minMs: p.atrasoMinMs, maxMs: p.atrasoMaxMs }, this.d.sortear());
     this.d.aoMudar({ fase: "espera", rep });
-    const armado = await armar(this.d, atraso, p.parMs);
+    const armado = await armar(this.d, { atrasoMs: atraso, parMs: p.parMs });
     if (minha !== this.geracao) return;
     if (!armado) return this.parar();
     this.daquiA(atraso, () => this.d.aoMudar({ fase: "correndo", rep }));
