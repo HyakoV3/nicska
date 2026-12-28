@@ -49,6 +49,9 @@ jobs:
 
       - name: Rust (versão do rust-toolchain.toml) e alvo do Android
         run: |
+          # runner próprio como serviço: depois de um boot o PATH dele vem sem o ~/.cargo/bin
+          export PATH="$HOME/.cargo/bin:$PATH"
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
           rustup show active-toolchain
           rustup target add aarch64-linux-android
 
