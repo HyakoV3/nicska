@@ -18,6 +18,8 @@ type Cenario = {
   canais?: number;
   amostras?: number;
   configNoPrimeiro?: boolean;
+  /** O instante (s) de cada pedaço de vídeo que o codificador entrega; sem isso o pedaço é só o rótulo. */
+  instantes?: number[];
   erroDeVideoNoQuadro?: number;
   erroDeAudioNoPedaco?: number;
   abortarNoQuadro?: number;
@@ -119,7 +121,8 @@ class CodificadorFalso {
     this.fila.shift();
     if (falha) return this.cb.error(new DOMException(`${this.nome} caiu`, "EncodingError"));
     const meta = this.nome === "video" && i === 0 && c.configNoPrimeiro !== false ? { decoderConfig: { codec: "avc" } } : undefined;
-    this.cb.output(`${this.nome}#${i}`, meta);
+    const instante = this.nome === "video" ? c.instantes?.[i] : undefined;
+    this.cb.output(instante === undefined ? `${this.nome}#${i}` : { timestamp: instante * 1e6 }, meta);
   }
   async flush() {
     anota(`${this.nome}.flush`, this.fila.length);
@@ -240,6 +243,17 @@ describe("caracterização do motor WebCodecs", () => {
       expect(await rodar(cenario)).toMatchSnapshot();
     });
   }
+});
+
+describe("duração do exportado", () => {
+  it("o codificador para de entregar antes do fim: o motor joga, com as durações", async () => {
+    const { fim } = await rodar({ duracaoS: 19.4, quadros: [0, 6.6, 19.3], instantes: [0, 6.6] });
+    expect(fim).toEqual(["jogou", "Error: vídeo curto: 6.6 s de 19.4 s"]);
+  });
+  it("entregou até o fim: sai o arquivo", async () => {
+    const { fim } = await rodar({ duracaoS: 19.4, quadros: [0, 6.6, 19.3], instantes: [0, 6.6, 19.3] });
+    expect(fim).toEqual(["blob", "video/mp4", 3]);
+  });
 });
 
 // Os três achados do revisor automático na #62 (código anterior ao A5), presos aqui com asserções diretas, sem snapshot.

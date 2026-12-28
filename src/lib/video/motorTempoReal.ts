@@ -5,6 +5,7 @@
 // Tudo se solta no fim: faixas, contexto de áudio, gravador, <video> e URL.
 import { comDuracao } from "../webm/duracao";
 import { conferirSinal } from "./cancelamento";
+import { conferirDuracao } from "./conferirDuracao";
 import { bitrateDaExportacao, tamanhoDaExportacao, type MotorDeExportacao, type PedidoAoMotor } from "./exportacao";
 import { criarDesenhista, criarTela, type Tela } from "./quadroComOverlay";
 import { abrirVideoEscondido, tocarAteOFim, type VideoEscondido } from "./videoEscondido";
@@ -68,17 +69,28 @@ async function arquivoGravado(g: Gravacao, tipo: string): Promise<Blob> {
   return limpo === "video/webm" ? comDuracao(blob) : blob;
 }
 
-/** Grava o vídeo inteiro: cada quadro pintado vira um quadro do fluxo; vídeo escondido e gravador pausam e retomam juntos. */
+/** A duração (s) do arquivo gravado como o navegador a lê, ou nula se ele não diz (MP4 em fragmentos pode não dizer) ou não abre: aí não se confere. */
+async function duracaoDoArquivo(blob: Blob, sinal: AbortSignal): Promise<number | null> {
+  const v = await abrirVideoEscondido(blob, { mudo: true, sinal }).catch(() => null);
+  conferirSinal(sinal);
+  v?.soltar();
+  return v?.duracaoS ?? null;
+}
+
+/** Grava o vídeo inteiro: cada quadro pintado vira um quadro do fluxo; vídeo escondido e gravador pausam e retomam juntos. Joga se os quadros pararam antes do fim. */
 async function gravar(v: VideoEscondido, g: Gravacao, c: PedidoAoMotor & { tela: Tela }): Promise<void> {
   const desenhar = criarDesenhista(c.tela, c.entrada.desenho);
   g.gravador.start(1000);
+  let ate: number | null = null;
   const avisos = { pausou: () => g.gravador.state === "recording" && g.gravador.pause(), retomou: () => g.gravador.state === "paused" && g.gravador.resume() };
   await tocarAteOFim(v, (t) => {
+    ate = t;
     desenhar(v.el, t);
     g.faixa.requestFrame?.();
     c.aoProgresso(v.duracaoS ? Math.min(1, t / v.duracaoS) : null);
   }, c.sinal, avisos);
   await pararGravador(g.gravador);
+  conferirDuracao(ate, v.duracaoS);
 }
 
 async function exportar({ entrada, aoProgresso, sinal }: PedidoAoMotor): Promise<Blob> {
@@ -93,7 +105,9 @@ async function exportar({ entrada, aoProgresso, sinal }: PedidoAoMotor): Promise
     await gravar(v, g, { entrada, aoProgresso, sinal, tela });
     conferirSinal(sinal);
     aoProgresso(1);
-    return await arquivoGravado(g, g.gravador.mimeType || tipo);
+    const arquivo = await arquivoGravado(g, g.gravador.mimeType || tipo);
+    conferirDuracao(await duracaoDoArquivo(arquivo, sinal), v.duracaoS);
+    return arquivo;
   } finally {
     if (g) soltarGravacao(g);
     v.soltar();
