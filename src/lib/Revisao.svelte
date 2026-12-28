@@ -1,4 +1,5 @@
 <script lang="ts">
+  import LinhaComInfo from "./LinhaComInfo.svelte";
   import { onDestroy, onMount, untrack, type Snippet } from "svelte";
   import Aviso from "./Aviso.svelte";
   import Cartao from "./Cartao.svelte";
@@ -177,9 +178,9 @@
 
   {#if audio}
     <Cartao titulo={t("revisao.reprocessar")} resumo={t("revisao.avancado")} name="resultado" bind:aberto={reprocessarAberto}>
-    <p class="meta">{t("revisao.reprocessar_ajuda")}</p>
-    <ControleNumerico rotulo={t("timer.sensibilidade")} ajuda={t("timer.ajuda_sensibilidade")} valor={ajustes.sensibilidade} min={L.sensibilidade.min} max={L.sensibilidade.max} passo={L.sensibilidade.passo} mostrar={(v) => t("timer.unid_pct", { n: Math.round(v * 100) })} aoMudar={(v) => (ajustes.sensibilidade = v)} />
-    <ControleNumerico rotulo={t("timer.tempo_morto")} ajuda={t("timer.ajuda_tempo_morto")} valor={ajustes.tempoMortoMs} min={L.tempoMortoMs.min} max={L.tempoMortoMs.max} passo={L.tempoMortoMs.passo} mostrar={(v) => t("timer.unid_ms", { n: v })} aoMudar={(v) => (ajustes.tempoMortoMs = v)} />
+    <LinhaComInfo curto={t("revisao.reprocessar_ajuda_curto")} completo={t("revisao.reprocessar_ajuda")} id="ajuda-revisao-reprocessar-ajuda" />
+    <ControleNumerico rotulo={t("timer.sensibilidade")} ajuda={t("timer.ajuda_sensibilidade")} curta={t("timer.ajuda_sensibilidade_curto")} valor={ajustes.sensibilidade} min={L.sensibilidade.min} max={L.sensibilidade.max} passo={L.sensibilidade.passo} mostrar={(v) => t("timer.unid_pct", { n: Math.round(v * 100) })} aoMudar={(v) => (ajustes.sensibilidade = v)} />
+    <ControleNumerico rotulo={t("timer.tempo_morto")} ajuda={t("timer.ajuda_tempo_morto")} curta={t("timer.ajuda_tempo_morto_curto")} valor={ajustes.tempoMortoMs} min={L.tempoMortoMs.min} max={L.tempoMortoMs.max} passo={L.tempoMortoMs.passo} mostrar={(v) => t("timer.unid_ms", { n: v })} aoMudar={(v) => (ajustes.tempoMortoMs = v)} />
     <button class="botao" onclick={reprocessarAgora} disabled={reprocessando || (!mudouAjuste && !editada)}>{t(editada ? "revisao.reprocessar_descarta" : "revisao.reprocessar_botao")}</button>
     </Cartao>
   {/if}

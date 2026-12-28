@@ -1,4 +1,5 @@
 <script lang="ts">
+  import LinhaComInfo from "./LinhaComInfo.svelte";
   import { i18n } from "./i18n/index.svelte";
   import { PARTES_DO_OVERLAY, lerOverlay, salvarOverlay, type PrefsOverlay } from "./preferencias";
 
@@ -20,7 +21,7 @@
   } as const satisfies Record<(typeof PARTES_DO_OVERLAY)[number], Parameters<typeof i18n.t>[0]>;
 </script>
 
-<p class="meta">{t("ajustes.overlay_ajuda")}</p>
+<LinhaComInfo curto={t("ajustes.overlay_ajuda_curto")} completo={t("ajustes.overlay_ajuda")} id="ajuda-ajustes-overlay-ajuda" />
 <label class="opcao geral"><input type="checkbox" checked={prefs.ligado} onchange={(e) => mudar("ligado", e.currentTarget.checked)} /> <span>{t("ajustes.overlay_ligado")}</span></label>
 <!-- Com o geral desligado as partes ficam travadas (mas lembradas): voltam como estavam ao religar. -->
 <fieldset class="partes" disabled={!prefs.ligado}>
@@ -29,10 +30,9 @@
     <label class="opcao"><input type="checkbox" checked={prefs[k]} onchange={(e) => mudar(k, e.currentTarget.checked)} /> <span>{t(ROTULOS[k])}</span></label>
   {/each}
 </fieldset>
-<p class="meta">{t("ajustes.overlay_privacidade")}</p>
+<LinhaComInfo curto={t("ajustes.overlay_privacidade_curto")} completo={t("ajustes.overlay_privacidade")} id="ajuda-ajustes-overlay-privacidade" />
 
 <style>
-  .meta { margin: 0.4rem 0; }
   .opcao { display: flex; align-items: center; gap: 0.6rem; min-height: 3rem; }
   .opcao input { width: 1.5rem; height: 1.5rem; flex: none; }
   .geral { font-weight: 600; }

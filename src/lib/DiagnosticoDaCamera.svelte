@@ -1,4 +1,5 @@
 <script lang="ts">
+  import LinhaComInfo from "./LinhaComInfo.svelte";
   import Aviso from "./Aviso.svelte";
   import { i18n } from "./i18n/index.svelte";
   import { lerCamerasFisicas, type CameraFisica } from "./video/cameraFisica";
@@ -102,8 +103,8 @@
   }
 </script>
 
-<p class="meta">{t("ajustes.cam_diag_ajuda")}</p>
-<Aviso tipo="info">{t("ajustes.cam_diag_permissao")}</Aviso>
+<LinhaComInfo curto={t("ajustes.cam_diag_ajuda_curto")} completo={t("ajustes.cam_diag_ajuda")} id="ajuda-ajustes-cam-diag-ajuda" />
+<LinhaComInfo curto={t("ajustes.cam_diag_permissao_curto")} completo={t("ajustes.cam_diag_permissao")} id="ajuda-cam-permissao" />
 
 <div class="botoes">
   <button class="botao" onclick={lerHardware} disabled={rodando}>{t("ajustes.cam_diag_ler")}</button>

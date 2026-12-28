@@ -32,6 +32,7 @@ const NOMES = {
   compartilhar: "outline-share", // três pontos ligados (enviar a tentativa: áudio ou vídeo)
   lixeira: "outline-delete", // descartar a tentativa
   x: "outline-close", // fechar uma janela (o "fechar" acima é a seta dos cartões)
+  info: "outline-info", // abrir a explicação de uma ajuda (LinhaComInfo)
 };
 // Só tags de desenho: o corpo do SVG é inserido na página com {@html}, então nada além disso pode passar.
 const TAGS_PERMITIDAS = new Set(["path", "g", "circle", "rect", "ellipse", "line", "polyline", "polygon"]);
