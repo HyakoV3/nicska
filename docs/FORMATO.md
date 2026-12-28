@@ -37,7 +37,7 @@ HF = 28 ÷ 2,70 = **10,3704** (tempo arredondado a centésimos; veja "Hit factor
 | `formato` | `nicska/<versão maior>`. Versão maior nova = formato incompatível; o app recusa o que não conhece |
 | `atirador` | só o apelido (`nome`) e um `id` aleatório. **Nada sensível:** sem número de série da arma, sem CR ou documento |
 | `divisao` | Production, Standard, Open… (lista fixa ou texto livre: pergunta aberta 5 do roadmap) |
-| `percurso` | nome, disparos mínimos e pontos máximos (opcional) |
+| `percurso` | nome, disparos mínimos e pontos máximos (opcional); `meta_tempo_ms` (inteiro, 1 a 600 000) e `meta_hf` (número positivo até 1000), metas de treino opcionais |
 | `tentativas[].id` | identificador único; a importação deduplica por ele |
 | `tentativas[].inicio` | `detectado` (o apito foi ouvido no microfone) ou `estimado` (usou o instante agendado + latência de saída) |
 | `tentativas[].disparos_ms` | crescentes, positivos e abaixo de 10 min |

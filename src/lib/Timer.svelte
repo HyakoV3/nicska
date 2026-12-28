@@ -11,6 +11,7 @@
   import TimerAjustes from "./TimerAjustes.svelte";
   import TimerVivo from "./TimerVivo.svelte";
   import { tocarDescartavel, type montarTentativa } from "./registro";
+  import type { Percurso } from "./documento";
   import { ESPERA_MAXIMA_DAS_BATIDAS_MS, GRACA_DO_CANCELAR_MS } from "./batidas";
   import { Escuta } from "./escuta";
   import { contextoDaEscuta } from "./escutaOperacoes";
@@ -34,7 +35,7 @@
   let snap = $state<Instantaneo>(vazio);
   let prefs = $state<PrefsTimer>(lerTimer());
   let percursoId = $state<string | null>(null);
-  let pontosMaximos = $state<number | undefined>(undefined);
+  let percurso = $state<Percurso | undefined>(undefined);
   let timer: Timer | null = null;
   /** O par time de treino está apitando: o Cronômetro não arma por cima. */
   let parRodando = $state(false);
@@ -166,7 +167,7 @@
 {/if}
 {#snippet seletorDePercurso()}
   <!-- Remonta ao voltar para a aba: a lista de percursos pode ter mudado no Histórico. -->
-  {#key ativa}<SeletorPercurso bind:percursoId bind:pontosMaximos desabilitado={ocupado} />{/key}
+  {#key ativa}<SeletorPercurso bind:percursoId bind:escolhido={percurso} desabilitado={ocupado} />{/key}
 {/snippet}
 <!-- O conteúdo fica montado e só escondido nas outras abas: a Revisão não perde edições nem pontuação ao trocar de aba. -->
 <div class="timer" class:escutando={snap.estado === "escutando"} hidden={!ativa}>
@@ -188,7 +189,7 @@
 
     {#if snap.estado === "resultado" && snap.resultado}
       {#key snap.resultado}
-        <Revisao resultado={snap.resultado} aoPendente={(p) => (salvarPendente = p)} aoNaoSalva={(n) => (naoSalva = n)} aoDescartar={() => timer?.descartar()} aoSalvar={salvar} temPercurso={percursoId !== null} {percursoId} pontosMaximos={pontosMaximos} seletor={seletorDePercurso} encoberta={tela !== "fechada"} aoUsarSensibilidade={(v) => mudarPref("sensibilidade", v)} />
+        <Revisao resultado={snap.resultado} aoPendente={(p) => (salvarPendente = p)} aoNaoSalva={(n) => (naoSalva = n)} aoDescartar={() => timer?.descartar()} aoSalvar={salvar} temPercurso={percursoId !== null} {percursoId} {percurso} seletor={seletorDePercurso} encoberta={tela !== "fechada"} aoUsarSensibilidade={(v) => mudarPref("sensibilidade", v)} />
       {/key}
     {:else}
       <TimerVivo {snap} />

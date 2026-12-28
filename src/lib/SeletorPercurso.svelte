@@ -11,15 +11,16 @@
   import { escolherPercurso, novoId, percursoEscolhido } from "./registro";
 
   // O percurso em que a próxima tentativa será salva: uma pílula [ lista | + ]; o "+" abre uma janela com o formulário de um percurso novo (sem nome pronto: as sugestões vêm do que a pessoa já digitou).
-  let { percursoId = $bindable<string | null>(null), pontosMaximos = $bindable<number | undefined>(undefined), desabilitado = false, memorizar = true }: {
+  let { percursoId = $bindable<string | null>(null), escolhido = $bindable<Percurso | undefined>(undefined), desabilitado = false, memorizar = true }: {
     percursoId?: string | null;
-    pontosMaximos?: number;
+    /** O percurso escolhido, inteiro (pontos máximos e metas saem dele). */
+    escolhido?: Percurso;
     desabilitado?: boolean;
     /** Falso: não lê nem grava o "percurso escolhido" do Cronômetro (a janela de trocar o percurso de uma tentativa salva); parte do `percursoId` recebido. */
     memorizar?: boolean;
   } = $props();
   $effect(() => {
-    pontosMaximos = lista.find((p) => p.id === percursoId)?.pontos_maximos;
+    escolhido = lista.find((p) => p.id === percursoId);
   });
   const t = (c: Parameters<typeof i18n.t>[0], p?: Record<string, string | number>) => i18n.t(c, p);
 

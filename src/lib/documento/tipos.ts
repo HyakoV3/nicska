@@ -8,6 +8,9 @@ export type Percurso = {
   disparos_minimos?: number;
   /** Pontos máximos da pista (para o HF relativo), se se conhece. */
   pontos_maximos?: number;
+  /** Metas de treino (metas.ts): o tempo total máximo (ms) e o hit factor mínimo. */
+  meta_tempo_ms?: number;
+  meta_hf?: number;
   divisao?: string;
   /** ms desde 1970. */
   criado_em: number;
@@ -60,7 +63,7 @@ export type Compartilhado = {
   app: string;
   atirador: { id: string; nome: string };
   divisao?: string;
-  percurso: { id: string; nome: string; disparos_minimos?: number; pontos_maximos?: number };
+  percurso: { id: string; nome: string; disparos_minimos?: number; pontos_maximos?: number; meta_tempo_ms?: number; meta_hf?: number };
   tentativas: Omit<TentativaGuardada, "percurso_id" | "quando" | "audio" | "atirador_id">[];
 };
 
