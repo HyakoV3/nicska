@@ -42,13 +42,13 @@
   <ControleNumerico rotulo={t("timer.sensibilidade")} valor={prefs.sensibilidade} min={L.sensibilidade.min} max={L.sensibilidade.max} passo={L.sensibilidade.passo} mostrar={pct} ajuda={t("timer.ajuda_sensibilidade")} curta={t("timer.ajuda_sensibilidade_curto")} desabilitado={ocupado} aoMudar={(v) => mudarPref("sensibilidade", v)} />
   <ControleNumerico rotulo={t("timer.tempo_morto")} valor={prefs.tempoMortoMs} min={L.tempoMortoMs.min} max={L.tempoMortoMs.max} passo={L.tempoMortoMs.passo} mostrar={ms} ajuda={t("timer.ajuda_tempo_morto")} curta={t("timer.ajuda_tempo_morto_curto")} desabilitado={ocupado} aoMudar={(v) => mudarPref("tempoMortoMs", v)} />
   <ControleNumerico rotulo={t("timer.silencio")} valor={prefs.silencioMs} min={L.silencioMs.min} max={L.silencioMs.max} passo={L.silencioMs.passo} mostrar={s} desabilitado={ocupado} aoMudar={(v) => mudarPref("silencioMs", v)} />
-  <fieldset class="avisos" disabled={ocupado}>
+  <fieldset class="avisos">
     <legend>{t("timer.aviso_standby")}</legend>
-    <label><input type="checkbox" checked={prefs.standbyVibrar} onchange={(e) => mudarPref("standbyVibrar", e.currentTarget.checked)} /> <span>{t("timer.aviso_vibrar")}</span></label>
-    <label><input type="checkbox" checked={prefs.standbyVoz} onchange={(e) => mudarPref("standbyVoz", e.currentTarget.checked)} /> <span>{t("timer.aviso_voz")}</span></label>
-    <label><input type="checkbox" checked={prefs.standbyBipe} disabled={prefs.standbyVoz} onchange={(e) => mudarPref("standbyBipe", e.currentTarget.checked)} /> <span>{t("timer.aviso_bipe")}</span></label>
+    <label><input type="checkbox" checked={prefs.standbyVibrar} disabled={ocupado} onchange={(e) => mudarPref("standbyVibrar", e.currentTarget.checked)} /> <span>{t("timer.aviso_vibrar")}</span></label>
+    <label><input type="checkbox" checked={prefs.standbyVoz} disabled={ocupado} onchange={(e) => mudarPref("standbyVoz", e.currentTarget.checked)} /> <span>{t("timer.aviso_voz")}</span></label>
+    <label><input type="checkbox" checked={prefs.standbyBipe} disabled={ocupado || prefs.standbyVoz} onchange={(e) => mudarPref("standbyBipe", e.currentTarget.checked)} /> <span>{t("timer.aviso_bipe")}</span></label>
     <LinhaComInfo curto={t("timer.aviso_ajuda_curto")} completo={t("timer.aviso_ajuda")} id="ajuda-timer-aviso-ajuda" />
-    <label><input type="checkbox" checked={prefs.vibracao321} onchange={(e) => mudarPref("vibracao321", e.currentTarget.checked)} /> <span>{t("timer.vibracao321")}</span></label>
+    <label><input type="checkbox" checked={prefs.vibracao321} disabled={ocupado} onchange={(e) => mudarPref("vibracao321", e.currentTarget.checked)} /> <span>{t("timer.vibracao321")}</span></label>
     <LinhaComInfo curto={t("timer.vibracao321_ajuda_curto")} completo={t("timer.vibracao321_ajuda")} id="ajuda-timer-vibracao321-ajuda" />
   </fieldset>
   <fieldset class="batidas" disabled={ocupado}>

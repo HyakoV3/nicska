@@ -23,5 +23,5 @@
 <Segmentos id="video-fps" rotulo={t("video.taxa")} opcoes={taxasDa(altura).map((f) => ({ valor: f, texto: `${f} fps` }))} bind:valor={q.fps} aoMudar={salvar} />
 <p class="meta">{t("video.estimativa", { espaco: formatarEspaco(bytesEsperados(30, { altura, fps }), i18n.idioma), minuto: formatarEspaco(bytesEsperados(60, { altura, fps }), i18n.idioma) })}</p>
 <LinhaComInfo curto={t("video.qualidade_aviso_curto")} completo={t("video.qualidade_aviso")} id="ajuda-video-qualidade-aviso" />
-{#if altura === 1080}<div role="status"><LinhaComInfo curto={t("video.aviso_1080_curto")} completo={t("video.aviso_1080")} id="ajuda-video-1080" /></div>{/if}
-{#if altura === 2160}<div role="status"><LinhaComInfo curto={t("video.aviso_4k_curto")} completo={t("video.aviso_4k")} id="ajuda-video-4k" /></div>{/if}
+{#if altura === 1080}<LinhaComInfo curto={t("video.aviso_1080_curto")} completo={t("video.aviso_1080")} id="ajuda-video-1080" papel="status" />{/if}
+{#if altura === 2160}<LinhaComInfo curto={t("video.aviso_4k_curto")} completo={t("video.aviso_4k")} id="ajuda-video-4k" papel="status" />{/if}

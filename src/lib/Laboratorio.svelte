@@ -1,6 +1,5 @@
 <script lang="ts">
   import LinhaComInfo from "./LinhaComInfo.svelte";
-  import Aviso from "./Aviso.svelte";
   import Segmentos from "./Segmentos.svelte";
   import { i18n } from "./i18n/index.svelte";
   import { LATENCIAS_DA_ESCUTA, TAXAS_DO_CRONOMETRO, lerLaboratorio, salvarLaboratorio, type LatenciaDaEscuta, type PrefsLaboratorio, type TaxaDoCronometro } from "./preferencias";
