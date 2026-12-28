@@ -72,8 +72,8 @@ async function arquivoGravado(g: Gravacao, tipo: string): Promise<Blob> {
 /** A duração (s) do arquivo gravado como o navegador a lê, ou nula se ele não diz (MP4 em fragmentos pode não dizer) ou não abre: aí não se confere. */
 async function duracaoDoArquivo(blob: Blob, sinal: AbortSignal): Promise<number | null> {
   const v = await abrirVideoEscondido(blob, { mudo: true, sinal }).catch(() => null);
-  conferirSinal(sinal);
   v?.soltar();
+  conferirSinal(sinal);
   return v?.duracaoS ?? null;
 }
 

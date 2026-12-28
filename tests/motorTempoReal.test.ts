@@ -1,8 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // O motor B (tempo real) recusa o vídeo cortado: quadros que param antes do fim, ou um arquivo gravado mais curto que o original.
-type Cenario = { quadros: number[]; duracaoDoArquivoS: number | null | "nao-abre" };
+type Cenario = { quadros: number[]; duracaoDoArquivoS: number | null | "nao-abre"; cancelarAoAbrirOArquivo?: boolean };
 let c: Cenario;
+let controle: AbortController;
+let soltos: string[] = [];
 const ORIGINAL_S = 19.4;
 
 vi.mock("../src/lib/video/videoEscondido", () => ({
@@ -10,7 +12,8 @@ vi.mock("../src/lib/video/videoEscondido", () => ({
     const gravado = blob.type === "video/mp4";
     const duracaoS = gravado ? c.duracaoDoArquivoS : ORIGINAL_S;
     if (duracaoS === "nao-abre") throw new Error("não abriu");
-    return { el: {}, largura: 720, altura: 1280, duracaoS, soltar: () => {} };
+    if (gravado && c.cancelarAoAbrirOArquivo) controle.abort();
+    return { el: {}, largura: 720, altura: 1280, duracaoS, soltar: () => soltos.push(blob.type) };
   },
   tocarAteOFim: async (_v: unknown, aoQuadro: (t: number) => void) => c.quadros.forEach(aoQuadro),
 }));
@@ -55,9 +58,11 @@ afterEach(() => vi.unstubAllGlobals());
 
 async function exportar(cenario: Cenario): Promise<string> {
   c = cenario;
+  controle = new AbortController();
+  soltos = [];
   const { motorTempoReal } = await import("../src/lib/video/motorTempoReal");
   const entrada = { video: new Blob(["webm"], { type: "video/webm" }), desenho: {} as never };
-  return motorTempoReal.exportar({ entrada, aoProgresso: () => {}, sinal: new AbortController().signal }).then(
+  return motorTempoReal.exportar({ entrada, aoProgresso: () => {}, sinal: controle.signal }).then(
     (b) => b.type,
     (e: Error) => e.message,
   );
@@ -72,6 +77,10 @@ describe("motor tempo real: duração do exportado", () => {
   });
   it("o arquivo gravado sai curto: joga", async () => {
     expect(await exportar({ quadros: [0, 19.3], duracaoDoArquivoS: 6.7 })).toBe("vídeo curto: 6.7 s de 19.4 s");
+  });
+  it("cancelado ao conferir o arquivo: joga e solta os dois vídeos", async () => {
+    expect(await exportar({ quadros: [0, 19.3], duracaoDoArquivoS: 19.4, cancelarAoAbrirOArquivo: true })).toContain("cancelada");
+    expect(soltos.sort()).toEqual(["video/mp4", "video/webm"]);
   });
   it("arquivo sem duração legível: entrega", async () => {
     expect(await exportar({ quadros: [0, 19.3], duracaoDoArquivoS: null })).toBe("video/mp4");
