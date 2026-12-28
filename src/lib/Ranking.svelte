@@ -1,4 +1,5 @@
 <script lang="ts">
+  import LinhaComInfo from "./LinhaComInfo.svelte";
   import { armazenamento } from "./armazenamento";
   import Avatar from "./Avatar.svelte";
   import type { Atirador, Percurso } from "./documento";
@@ -49,7 +50,7 @@
         </select>
       </label>
     {/if}
-    <p class="meta">{t(dados.r.criterio === "hf" ? "ranking.criterio_hf" : "ranking.criterio_tempo")}</p>
+    {#if dados.r.criterio === "hf"}<p class="meta">{t("ranking.criterio_hf")}</p>{:else}<LinhaComInfo curto={t("ranking.criterio_tempo_curto")} completo={t("ranking.criterio_tempo")} id="ajuda-ranking-tempo" />{/if}
     <div class="rolagem">
       <table>
         <thead>
@@ -75,7 +76,7 @@
         </tbody>
       </table>
     </div>
-    <p class="meta">{t("ranking.aviso")}</p>
+    <LinhaComInfo curto={t("ranking.aviso_curto")} completo={t("ranking.aviso")} id="ajuda-ranking-aviso" />
   </section>
 {/if}
 

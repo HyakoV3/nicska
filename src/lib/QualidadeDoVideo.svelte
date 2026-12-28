@@ -1,4 +1,5 @@
 <script lang="ts">
+  import LinhaComInfo from "./LinhaComInfo.svelte";
   import { i18n } from "./i18n/index.svelte";
   import { lerQualidade, salvarQualidade } from "./preferencias";
   import Segmentos from "./Segmentos.svelte";
@@ -21,6 +22,6 @@
 <Segmentos id="video-altura" rotulo={t("video.resolucao")} opcoes={ALTURAS.map((a) => ({ valor: a, texto: rotuloDaAltura(a) }))} bind:valor={q.altura} aoMudar={salvar} />
 <Segmentos id="video-fps" rotulo={t("video.taxa")} opcoes={taxasDa(altura).map((f) => ({ valor: f, texto: `${f} fps` }))} bind:valor={q.fps} aoMudar={salvar} />
 <p class="meta">{t("video.estimativa", { espaco: formatarEspaco(bytesEsperados(30, { altura, fps }), i18n.idioma), minuto: formatarEspaco(bytesEsperados(60, { altura, fps }), i18n.idioma) })}</p>
-<p class="meta">{t("video.qualidade_aviso")}</p>
-{#if altura === 1080}<p class="meta" role="status">{t("video.aviso_1080")}</p>{/if}
-{#if altura === 2160}<p class="meta" role="status">{t("video.aviso_4k")}</p>{/if}
+<LinhaComInfo curto={t("video.qualidade_aviso_curto")} completo={t("video.qualidade_aviso")} id="ajuda-video-qualidade-aviso" />
+{#if altura === 1080}<LinhaComInfo curto={t("video.aviso_1080_curto")} completo={t("video.aviso_1080")} id="ajuda-video-1080" papel="status" />{/if}
+{#if altura === 2160}<LinhaComInfo curto={t("video.aviso_4k_curto")} completo={t("video.aviso_4k")} id="ajuda-video-4k" papel="status" />{/if}

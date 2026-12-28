@@ -1,4 +1,5 @@
 <script lang="ts">
+  import LinhaComInfo from "./LinhaComInfo.svelte";
   import Aviso from "./Aviso.svelte";
   import Cartao from "./Cartao.svelte";
   import { i18n } from "./i18n/index.svelte";
@@ -33,13 +34,12 @@
 
 <Cartao id="cartao-leve" titulo={t("leve.titulo")} resumo={pref.ligado ? t("leve.resumo_ligado") : t("leve.resumo_desligado")} bind:aberto>
   <label class="opcao"><input type="checkbox" checked={pref.ligado} onchange={(e) => escolher(e.currentTarget.checked)} /> <span>{t("leve.interruptor")}</span></label>
-  <p class="meta">{t("leve.ajuda")}</p>
+  <LinhaComInfo curto={t("leve.ajuda_curto")} completo={t("leve.ajuda")} id="ajuda-leve-ajuda" />
 </Cartao>
 
 <style>
   .acoes { display: flex; gap: 0.5rem; margin-top: 0.5rem; }
   .botao { min-height: var(--toque-minimo, 3rem); }
-  .meta { margin: 0.2rem 0 0.8rem; }
   .opcao { display: flex; align-items: center; gap: 0.6rem; min-height: 3rem; font-weight: 600; }
   .opcao input { width: 1.5rem; height: 1.5rem; flex: none; }
 </style>

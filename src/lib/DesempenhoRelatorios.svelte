@@ -1,4 +1,5 @@
 <script lang="ts">
+  import LinhaComInfo from "./LinhaComInfo.svelte";
   import Aviso from "./Aviso.svelte";
   import { mensagemDeErro } from "./dados";
   import { i18n } from "./i18n/index.svelte";
@@ -87,7 +88,7 @@
   }
 </script>
 
-<p class="meta">{t("ajustes.desempenho_ajuda")}</p>
+<LinhaComInfo curto={t("ajustes.desempenho_ajuda_curto")} completo={t("ajustes.desempenho_ajuda")} id="ajuda-ajustes-desempenho-ajuda" />
 {#if relatorios.length === 0}
   <p class="meta">{t("ajustes.desempenho_vazio")}</p>
 {:else}

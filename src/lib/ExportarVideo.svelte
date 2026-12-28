@@ -1,4 +1,5 @@
 <script lang="ts">
+  import LinhaComInfo from "./LinhaComInfo.svelte";
   import { onDestroy, onMount } from "svelte";
   import Aviso from "./Aviso.svelte";
   import Segmentos from "./Segmentos.svelte";
@@ -83,10 +84,10 @@
   <Segmentos id={`${uid}-tempos`} rotulo={t("exportar.escolha")} {opcoes} bind:valor={escolha} />
   {#if motivo}<p class="meta">{t(motivo === "sem_zero" ? "exportar.sem_zero" : "exportar.sem_motor")}</p>{/if}
   {#if escolha === "com"}
-    <p class="meta">{t("exportar.com_ajuda")}</p>
+    <LinhaComInfo curto={t("exportar.com_ajuda_curto")} completo={t("exportar.com_ajuda")} id="ajuda-exportar-com-ajuda" />
     {#if disp && demoraOTamanho(disp)}<p class="meta">{t("exportar.tempo_real")}</p>{/if}
   {:else}
-    <p class="meta">{t("compartilhar_video.nota")}</p>
+    <LinhaComInfo curto={t("compartilhar_video.nota_curto")} completo={t("compartilhar_video.nota")} id="ajuda-compartilhar-video-nota" />
   {/if}
   <div class="acoes">
     <button class="botao primario" onclick={enviar}>{t("exportar.enviar")}</button>

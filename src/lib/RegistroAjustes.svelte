@@ -1,4 +1,5 @@
 <script lang="ts">
+  import LinhaComInfo from "./LinhaComInfo.svelte";
   import Aviso from "./Aviso.svelte";
   import Segmentos from "./Segmentos.svelte";
   import { i18n } from "./i18n/index.svelte";
@@ -26,7 +27,7 @@
   }
 </script>
 
-<p class="meta">{t("ajustes.registro_ajuda")}</p>
+<LinhaComInfo curto={t("ajustes.registro_ajuda_curto")} completo={t("ajustes.registro_ajuda")} id="ajuda-ajustes-registro-ajuda" />
 <Segmentos id="registro-modo" rotulo={t("registro.rotulo")} opcoes={[{ valor: "audio", texto: t("registro.so_audio") }, { valor: "video", texto: t("registro.audio_video") }]} valor={registro.modo} aoMudar={escolherModo} />
 {#if avisoPrivacidade && registro.modo === "video"}
   <Aviso tipo="info">
@@ -36,9 +37,8 @@
 {/if}
 <!-- A câmera fica escolhível mesmo em Só áudio: vale para quando o modo vídeo for ligado. -->
 <Segmentos id="registro-camera" rotulo={t("registro.camera")} opcoes={[{ valor: "traseira", texto: t("registro.traseira") }, { valor: "frontal", texto: t("registro.frontal") }]} valor={registro.camera} aoMudar={(camera) => mudar({ ...registro, camera })} />
-{#if registro.modo === "video"}<p class="meta">{t("registro.distancia")}</p>{/if}
+{#if registro.modo === "video"}<LinhaComInfo curto={t("registro.distancia_curto")} completo={t("registro.distancia")} id="ajuda-registro-distancia" />{/if}
 
 <style>
-  .meta { margin: 0.4rem 0; }
   .msg { margin: 0 0 0.6rem; }
 </style>

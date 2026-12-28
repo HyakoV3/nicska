@@ -1,4 +1,5 @@
 <script lang="ts">
+  import LinhaComInfo from "./LinhaComInfo.svelte";
   import Aviso from "./Aviso.svelte";
   import { exportarBackupCompleto } from "./backupCompleto";
   import { exportarBackup, importarTexto, mensagemDeErro } from "./dados";
@@ -59,7 +60,7 @@
 </script>
 
 <div class="dados">
-  <p class="meta">{t("historico.backup_ajuda")}</p>
+  <LinhaComInfo curto={t("historico.backup_ajuda_curto")} completo={t("historico.backup_ajuda")} id="ajuda-historico-backup-ajuda" />
   <div class="acoes-linha">
     <button class="botao" onclick={exportar}>{t("historico.exportar")}</button>
     <label class="botao arquivo">{t("historico.importar")}<input type="file" accept="application/json,.json,application/zip,.zip" onchange={importar} /></label>

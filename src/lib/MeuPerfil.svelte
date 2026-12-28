@@ -1,4 +1,5 @@
 <script lang="ts">
+  import LinhaComInfo from "./LinhaComInfo.svelte";
   import { armazenamento } from "./armazenamento";
   import { tirarArquivoEscolhido } from "./arquivoEscolhido";
   import { recusarArquivo } from "./avatar";
@@ -66,7 +67,7 @@
         {#if temFoto}<button type="button" class="botao" onclick={remover}>{t("perfil.remover")}</button>{/if}
       </div>
     </div>
-    <p class="meta">{t("perfil.ajuda")}</p>
+    <LinhaComInfo curto={t("perfil.ajuda_curto")} completo={t("perfil.ajuda")} id="ajuda-perfil-ajuda" />
   {/if}
   {#if aviso}<Aviso tipo={aviso.tipo}>{aviso.texto}</Aviso>{/if}
 </div>
