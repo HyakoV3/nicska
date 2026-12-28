@@ -72,6 +72,16 @@ describe("par time", () => {
   });
 });
 
+describe("par time sem áudio", () => {
+  it("o apito que não agenda para o treino", async () => {
+    const log: string[] = [];
+    const mudo = { agendar: async () => Promise.reject(new Error("sem áudio")), cancelar: () => {} };
+    const par = new ParTime({ partida: mudo, par: mudo, em: () => () => {}, sortear: () => 0, aoMudar: (e) => void log.push(e.fase) });
+    await par.iniciar(PEDIDO);
+    expect(log).toEqual(["espera", "parado"]);
+  });
+});
+
 describe("preferências do par time", () => {
   it("padrão, limites e o que foi guardado", () => {
     const m = new Map<string, string>();
@@ -79,5 +89,7 @@ describe("preferências do par time", () => {
     expect(lerPar()).toEqual(parPadrao());
     salvarPar({ parMs: 999_999, repeticoes: 0, descansoMs: 4000 });
     expect(lerPar()).toEqual({ parMs: 30_000, repeticoes: 1, descansoMs: 4000 });
+    salvarPar({ parMs: 2345, repeticoes: 2.5, descansoMs: 4400 });
+    expect(lerPar()).toEqual({ parMs: 2300, repeticoes: 3, descansoMs: 4000 });
   });
 });

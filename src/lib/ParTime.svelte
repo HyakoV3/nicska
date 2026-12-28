@@ -23,6 +23,16 @@
 
   // Os dois apitos dividem um contexto de áudio: o intervalo entre eles sai do mesmo relógio. Criado no 1º toque.
   let contexto: AudioContext | null = null;
+  let fechamento: ReturnType<typeof setTimeout> | undefined;
+  // Fecha o áudio quando o treino acaba (senão a saída fica aberta até o app fechar); `esperaMs` deixa o último apito terminar.
+  function soltarContexto() {
+    void contexto?.close().catch(() => {});
+    contexto = null;
+  }
+  function fecharAudio(esperaMs: number) {
+    clearTimeout(fechamento);
+    fechamento = setTimeout(soltarContexto, esperaMs);
+  }
   const opcoes = { contexto: () => (contexto ??= new AudioContext()), compartilhado: true };
   const par = new ParTime({
     partida: new Apito(opcoes),
@@ -36,6 +46,7 @@
       estado = e;
       rodando = e.fase !== "parado";
       if (rodando) return;
+      fecharAudio(1500);
       tela?.soltar();
       tela = null;
     },
@@ -43,6 +54,7 @@
 
   function alternar() {
     if (rodando) return par.parar();
+    clearTimeout(fechamento);
     tela = manterTelaAcesa();
     void par.iniciar({ ...$state.snapshot(prefs), atrasoMinMs, atrasoMaxMs });
   }
@@ -57,7 +69,7 @@
   const aoEsconder = () => document.hidden && rodando && par.parar();
   onDestroy(() => {
     par.parar();
-    void contexto?.close();
+    fecharAudio(0);
   });
 </script>
 
