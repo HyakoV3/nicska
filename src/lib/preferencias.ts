@@ -102,3 +102,23 @@ export function lerNomesDePercurso(): NomeLembrado[] {
 export function salvarNomesDePercurso(itens: NomeLembrado[]) {
   guardar(CHAVE_NOMES, { itens });
 }
+
+/** O par time de treino (parTime.ts): o tempo do par, quantas repetições e o descanso entre elas. */
+export const LIMITES_PAR = {
+  parMs: { min: 500, max: 30_000, passo: 100 },
+  repeticoes: { min: 1, max: 30, passo: 1 },
+  descansoMs: { min: 2000, max: 30_000, passo: 1000 },
+} as const;
+export const parPadrao = () => ({ parMs: 2000, repeticoes: 5, descansoMs: 5000 });
+const CHAVE_PAR = "prefs.par";
+
+export function lerPar(): ReturnType<typeof parPadrao> {
+  const p = parPadrao();
+  const o = lerObjeto(CHAVE_PAR) ?? {};
+  for (const k of ["parMs", "repeticoes", "descansoMs"] as const) if (ehNumero(o[k])) p[k] = limitar(o[k], LIMITES_PAR[k].min, LIMITES_PAR[k].max);
+  return p;
+}
+
+export function salvarPar(p: ReturnType<typeof parPadrao>) {
+  guardar(CHAVE_PAR, p);
+}
