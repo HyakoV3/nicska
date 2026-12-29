@@ -68,7 +68,7 @@ Os testes em Rust (também rodam no CI): `cargo test --lib` em `src-tauri`. APK 
 
 ## Releases e lojas
 
-Uma tag `vX.Y.Z` roda o workflow [`release.yml`](.github/workflows/release.yml): compila o APK e o AAB assinados, confere assinatura e permissões e publica o GitHub Release. Como funciona, os segredos e o caminho para a Play Store e a App Store: [`docs/release-e-apk-no-github.md`](docs/release-e-apk-no-github.md) e [`docs/lojas.md`](docs/lojas.md). Política de privacidade: [`docs/privacidade.md`](docs/privacidade.md). Como contribuir: [`CONTRIBUTING.md`](CONTRIBUTING.md).
+Uma tag `vX.Y.Z` roda o workflow [`release.yml`](.github/workflows/release.yml): compila o APK e o AAB assinados, confere assinatura e permissões e publica o GitHub Release. Como funciona, os segredos e o caminho para a Play Store e a App Store: [`docs/release-e-apk-no-github.md`](docs/release-e-apk-no-github.md) e [`docs/lojas.md`](docs/lojas.md). Site: <https://nicska.app>. Política de privacidade: <https://nicska.app/privacidade/>. Como contribuir: [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Licença
 

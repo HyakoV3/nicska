@@ -68,6 +68,7 @@ export const pt = {
   "sobre.privacidade": "Suas tentativas e o áudio delas ficam só neste aparelho. O microfone só é usado quando o timer está armado. Nada sai do aparelho sem você mandar. O aplicativo não tem cadastro, anúncios nem coleta de dados.",
   "sobre.codigo_titulo": "Código e conteúdo",
   "sobre.codigo": "O código é livre, sob a licença MIT.",
+  "sobre.politica": "Política de privacidade",
   "ajustes.aparencia": "Aparência",
   "ajustes.modo": "Modo",
   "ajustes.estilo": "Estilo",

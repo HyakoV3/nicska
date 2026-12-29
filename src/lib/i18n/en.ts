@@ -68,6 +68,7 @@ export const en: Dicionario = {
   "sobre.privacidade": "Your attempts and their audio stay only on this device. The microphone is only used while the timer is armed. Nothing leaves the device unless you send it. The app has no sign-up, ads or data collection.",
   "sobre.codigo_titulo": "Code and content",
   "sobre.codigo": "The code is free, under the MIT license.",
+  "sobre.politica": "Privacy policy",
   "ajustes.aparencia": "Appearance",
   "ajustes.modo": "Mode",
   "ajustes.estilo": "Style",
