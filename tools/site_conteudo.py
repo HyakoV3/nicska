@@ -2,7 +2,9 @@
 
 T = {
     "pt": {
-        "lang": "pt-BR", "base": "/", "titulo": "Nicska: shot timer de IPSC para Android",
+        "lang": "pt-BR", "base": "/", "caminho_priv": "/privacidade/", "h_telas": "Por dentro do app",
+        "telas": ["Cronômetro", "Tentativas e meta do percurso", "Splits de uma tentativa", "Evolução por sessão"],
+        "titulo": "Nicska: shot timer de IPSC para Android",
         "desc": "Shot timer gratuito e de código aberto para IPSC: detecta o apito e cada disparo pelo microfone, mostra splits e tempo total, e grava vídeo com os tempos por cima.",
         "h1": "Nicska", "pron": "pronuncia-se “Nísca”",
         "tag": "O shot timer de IPSC que você já tem no bolso.",
@@ -22,10 +24,12 @@ T = {
         "priv_link": "Ler a política de privacidade",
         "aviso": "Projeto independente, sem vínculo com a IPSC, a CBTP nem com fabricantes. Não é cronômetro oficial de prova: pela regra 9.10.1 da IPSC, só o timer de um Range Officer vale como tempo oficial. Use para treinar.",
         "h_apoio": "Apoie o projeto", "apoio": "O Nicska é gratuito e de código aberto. Se ele ajuda no seu treino, você pode apoiar o desenvolvimento pelo GitHub Sponsors. É voluntário e nada muda no app.", "apoio_btn": "Apoiar no GitHub Sponsors",
-        "foot": "Licença MIT", "priv_t": "Privacidade", "outros": "English · Español",
+        "foot": "Licença MIT", "priv_desc": "Política de privacidade do Nicska: o app não acessa a internet e seus dados ficam no aparelho.", "priv_t": "Privacidade", "outros": "English · Español",
     },
     "en": {
-        "lang": "en", "base": "/en/", "titulo": "Nicska: IPSC shot timer for Android",
+        "lang": "en", "base": "/en/", "caminho_priv": "/en/privacy/", "h_telas": "Inside the app (screens in Portuguese)",
+        "telas": ["Timer", "Attempts and the drill goal", "Splits of an attempt", "Progress by session"],
+        "titulo": "Nicska: IPSC shot timer for Android",
         "desc": "Free, open-source IPSC shot timer: it hears the start beep and every shot through the microphone, shows splits and total time, and records video with your times on top.",
         "h1": "Nicska", "pron": "pronounced “NEES-ka”",
         "tag": "The IPSC shot timer you already carry.",
@@ -45,10 +49,12 @@ T = {
         "priv_link": "Read the privacy policy",
         "aviso": "Independent project, not affiliated with IPSC, CBTP or timer makers. Not an official match timer: under IPSC rule 9.10.1 only a Range Officer's timer gives the official time. Use it to train.",
         "h_apoio": "Support the project", "apoio": "Nicska is free and open source. If it helps your training, you can support its development through GitHub Sponsors. It is voluntary and nothing changes in the app.", "apoio_btn": "Support on GitHub Sponsors",
-        "foot": "MIT license", "priv_t": "Privacy", "outros": "Português · Español",
+        "foot": "MIT license", "priv_desc": "Nicska privacy policy: the app does not access the internet and your data stays on your device.", "priv_t": "Privacy", "outros": "Português · Español",
     },
     "es": {
-        "lang": "es", "base": "/es/", "titulo": "Nicska: cronómetro de tiro IPSC para Android",
+        "lang": "es", "base": "/es/", "caminho_priv": "/es/privacidad/", "h_telas": "La app por dentro (pantallas en portugués)",
+        "telas": ["Cronómetro", "Intentos y la meta del recorrido", "Parciales de un intento", "Evolución por sesión"],
+        "titulo": "Nicska: cronómetro de tiro IPSC para Android",
         "desc": "Cronómetro de tiro IPSC gratuito y de código abierto: oye el pitido y cada disparo con el micrófono, muestra parciales y tiempo total, y graba video con los tiempos encima.",
         "h1": "Nicska", "pron": "se pronuncia “Nísca”",
         "tag": "El cronómetro de tiro IPSC que ya llevas en el bolsillo.",
@@ -68,7 +74,7 @@ T = {
         "priv_link": "Leer la política de privacidad",
         "aviso": "Proyecto independiente, sin vínculo con la IPSC, la CBTP ni con fabricantes. No es un cronómetro oficial de competencia: según la regla 9.10.1 de la IPSC solo el timer de un Range Officer da el tiempo oficial. Úsalo para entrenar.",
         "h_apoio": "Apoya el proyecto", "apoio": "Nicska es gratuito y de código abierto. Si te ayuda en tu entrenamiento, puedes apoyar el desarrollo en GitHub Sponsors. Es voluntario y nada cambia en la app.", "apoio_btn": "Apoyar en GitHub Sponsors",
-        "foot": "Licencia MIT", "priv_t": "Privacidad", "outros": "Português · English",
+        "foot": "Licencia MIT", "priv_desc": "Política de privacidad de Nicska: la app no accede a internet y sus datos se quedan en el dispositivo.", "priv_t": "Privacidad", "outros": "Português · English",
     },
 }
 
@@ -97,6 +103,8 @@ h2{font-size:1.6rem;margin:0 0 1.5rem}
 .card{background:var(--sup);border:.0625rem solid var(--borda);border-radius:.9rem;padding:1.1rem 1.2rem}
 .card h3{margin:0 0 .4rem;font-size:1.1rem}.card p{margin:0;color:var(--suave)}
 .aviso{font-size:.9rem;color:var(--suave)}
+.telas{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));margin:0;padding:0;list-style:none}
+.telas img{width:100%;height:auto;border-radius:.9rem;border:.0625rem solid var(--borda)}.telas span{display:block;margin-top:.4rem;font-size:.9rem;color:var(--suave)}
 footer{border-top:.0625rem solid var(--borda);padding:1.5rem 0 2.5rem;color:var(--suave);font-size:.9rem;display:flex;flex-wrap:wrap;gap:.75rem 1.5rem;justify-content:space-between}
 .doc{max-width:46rem;padding:1rem 0 3rem}.doc h1{font-size:2rem;margin-bottom:1rem}.doc h2{font-size:1.3rem;margin:2rem 0 .5rem}.doc li{margin:.25rem 0}
 """

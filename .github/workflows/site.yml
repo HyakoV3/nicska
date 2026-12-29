@@ -1,37 +1,28 @@
 name: site
 
-# Publica a landing page (pasta site/, gerada por tools/gerar-site.py) no GitHub Pages, em nicska.driit.co (site/CNAME).
+# Confere a landing page (site/, gerada por tools/gerar-site.py) e a imagem que a serve em nicska.app. O deploy é do Dokploy.
 on:
-  push:
-    branches: [main]
-    paths: ["site/**", ".github/workflows/site.yml"]
-  workflow_dispatch:
+  pull_request:
+    paths: ["site/**", "deploy/site/**", "tools/gerar-site.py", "tools/site_*.py", "docs/privacidade*.md", ".github/workflows/site.yml"]
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: pages
-  cancel-in-progress: false
 
 jobs:
-  publicar:
+  conferir:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: A pasta site/ está em dia com o gerador
         run: |
           python3 tools/gerar-site.py
           git diff --exit-code -- site || { echo "::error::rode python3 tools/gerar-site.py e faça commit de site/"; exit 1; }
-      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
-      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
-        with:
-          path: site
-      - id: deploy
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+      - name: A imagem sobe e responde
+        run: |
+          docker compose -f deploy/site/docker-compose.yml build
+          docker rm -f site >/dev/null 2>&1 || true
+          docker run -d --name site -p 8080:80 "$(docker compose -f deploy/site/docker-compose.yml config --images)"
+          trap 'docker rm -f site >/dev/null' EXIT
+          curl -fsS -o /dev/null --retry 10 --retry-all-errors --retry-delay 1 http://127.0.0.1:8080/
+          for p in / /en/ /es/ /privacidade/ /en/privacy/ /es/privacidad/ /style.css; do curl -fsS -o /dev/null "http://127.0.0.1:8080$p"; done

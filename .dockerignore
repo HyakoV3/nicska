@@ -1,0 +1,4 @@
+# Só o site vira imagem Docker (deploy/site/).
+*
+!site
+!deploy/site

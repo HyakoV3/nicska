@@ -1,0 +1,20 @@
+# Deploy no Dokploy (Compose Path: deploy/site/docker-compose.yml). Domínios, TLS e rede são da aba Domains (serviço "nginx", porta 80).
+services:
+  nginx:
+    build:
+      context: ../..
+      dockerfile: deploy/site/Dockerfile
+    restart: unless-stopped
+    expose:
+      - "80"
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--spider", "http://127.0.0.1/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"

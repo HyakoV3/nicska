@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Gera a landing page estática em site/ (pt em /, en em /en/, es em /es/, mais /privacidade/).
-
+"""Gera a landing page estática em site/ (pt em /, en em /en/, es em /es/, e a política de privacidade em cada idioma).
 Uso: python3 tools/gerar-site.py
 Os links das lojas ficam em LOJAS: com None o botão aparece como "Em breve"; ao publicar, troque pela URL.
-O GitHub Pages publica a pasta site/ (workflow .github/workflows/site.yml); o domínio vem de site/CNAME.
+A pasta site/ é servida em nicska.app pelo nginx de deploy/site/ (o CI confere que a imagem sobe).
 """
 import html
 from pathlib import Path
@@ -14,7 +13,10 @@ from site_markdown import md_para_html
 
 RAIZ = Path(__file__).resolve().parent.parent
 SITE = RAIZ / "site"
-DOMINIO = "nicska.driit.co"
+DOMINIO = "nicska.app"
+EMAIL = "contato@nicska.app"
+NOMES = {"pt": "Português", "en": "English", "es": "Español"}
+TELAS = ("cronometro", "tentativas", "splits", "evolucao")
 REPO = "https://github.com/HyakoV3/nicska"
 SPONSORS = "https://github.com/sponsors/HyakoV3"
 LOJAS = {"play": None, "appstore": None}  # troque None pela URL quando a loja publicar
@@ -27,11 +29,12 @@ class Cabecalho(NamedTuple):
     titulo: str
     desc: str
     caminho: str
+    chave: str  # "base" ou "caminho_priv": de qual página vêm os endereços nos outros idiomas
 
 
 def head(cab):
     url = f"https://{DOMINIO}{cab.caminho}"
-    alt = "".join(f'<link rel="alternate" hreflang="{h}" href="https://{DOMINIO}{c}">' for h, c in (("pt", "/"), ("en", "/en/"), ("es", "/es/")))
+    alt = "".join(f'<link rel="alternate" hreflang="{h}" href="https://{DOMINIO}{c}">' for h, c in ((h, t[cab.chave]) for h, t in T.items()))
     return f"""<!doctype html>
 <html lang="{cab.lang}">
 <head>
@@ -57,16 +60,29 @@ def botao_loja(t, loja):
     return f'<span class="btn" aria-disabled="true" role="link"><small>{t["soon"]}</small>{rotulo}</span>'
 
 
+def outros_idiomas(idioma, chave):
+    return " · ".join(f'<a href="{T[i][chave]}">{n}</a>' for i, n in NOMES.items() if i != idioma)
+
+
+def telas(t):
+    itens = "".join(
+        f'<li><img src="/img/telas/{nome}.webp" alt="{html.escape(legenda)}" width="720" height="1280" loading="lazy"><span>{html.escape(legenda)}</span></li>'
+        for nome, legenda in zip(TELAS, t["telas"])
+    )
+    return f'<section aria-labelledby="telas"><h2 id="telas">{t["h_telas"]}</h2><ul class="telas">{itens}</ul></section>'
+
+
+def rodape(t, texto):
+    return f'<footer><span>© Nicska · {texto}</span><span><a href="{t["caminho_priv"]}">{t["priv_t"]}</a> · <a href="mailto:{EMAIL}">{EMAIL}</a> · <a href="{REPO}">GitHub</a> · <a href="{SPONSORS}" rel="noopener">Sponsors</a></span></footer>'
+
+
 def pagina(idioma):
     t = T[idioma]
     base = t["base"]
     recs = "".join(f'<div class="card"><h3>{html.escape(a)}</h3><p>{html.escape(b)}</p></div>' for a, b in t["rec"])
-    outros = " · ".join(
-        f'<a href="{c}">{n}</a>' for n, c in (("Português", "/"), ("English", "/en/"), ("Español", "/es/")) if c != base
-    )
-    return head(Cabecalho(t["lang"], t["titulo"], t["desc"], base)) + f"""<body>
+    return head(Cabecalho(t["lang"], t["titulo"], t["desc"], base, "base")) + f"""<body>
 <div class="wrap">
-<div class="top"><span>{outros}</span></div>
+<div class="top"><span>{outros_idiomas(idioma, "base")}</span></div>
 <main>
 <div class="hero">
 <div>
@@ -84,42 +100,46 @@ def pagina(idioma):
 <img src="/img/icone.png" alt="Nicska" width="512" height="512">
 </div>
 <section aria-labelledby="rec"><h2 id="rec">{t['h_rec']}</h2><div class="grade">{recs}</div></section>
-<section aria-labelledby="priv"><h2 id="priv">{t['h_priv']}</h2><p>{html.escape(t['priv'])} <a href="/privacidade/">{t['priv_link']}</a>.</p></section>
+{telas(t)}
+<section aria-labelledby="priv"><h2 id="priv">{t['h_priv']}</h2><p>{html.escape(t['priv'])} <a href="{t['caminho_priv']}">{t['priv_link']}</a>.</p></section>
 <section aria-labelledby="apoio"><h2 id="apoio">{t['h_apoio']}</h2><p>{html.escape(t['apoio'])}</p><p><a class="btn" href="{SPONSORS}" rel="noopener">{t['apoio_btn']}</a></p></section>
 <section><p class="aviso">{html.escape(t['aviso'])}</p></section>
 </main>
-<footer><span>© Nicska · {t['foot']}</span><span><a href="/privacidade/">{t['priv_t']}</a> · <a href="{REPO}">GitHub</a> · <a href="{SPONSORS}" rel="noopener">Sponsors</a></span></footer>
+{rodape(t, t['foot'])}
 </div>
 </body>
 </html>
 """
 
 
-def privacidade():
-    t = T["pt"]
-    corpo = md_para_html((RAIZ / "docs" / "privacidade.md").read_text(encoding="utf-8"))
-    cabecalho = Cabecalho(t["lang"], "Política de privacidade · Nicska", "Política de privacidade do Nicska: o app não acessa a internet e seus dados ficam no aparelho.", "/privacidade/")
+def privacidade(idioma):
+    t = T[idioma]
+    sufixo = "" if idioma == "pt" else f".{idioma}"
+    texto = (RAIZ / "docs" / f"privacidade{sufixo}.md").read_text(encoding="utf-8")
+    cabecalho = Cabecalho(t["lang"], f"{t['priv_t']} · Nicska", t["priv_desc"], t["caminho_priv"], "caminho_priv")
     return head(cabecalho) + f"""<body>
-<div class="wrap"><div class="top"><a href="/">← Nicska</a></div>
-<main class="doc">{corpo}</main>
-<footer><span>© Nicska · MIT</span><span><a href="{REPO}">GitHub</a></span></footer></div>
+<div class="wrap"><div class="top"><a href="{t['base']}">← Nicska</a>&emsp;<span>{outros_idiomas(idioma, "caminho_priv")}</span></div>
+<main class="doc">{md_para_html(texto)}</main>
+{rodape(t, t['foot'])}</div>
 </body>
 </html>
 """
 
 
+def escrever(caminho, texto):
+    """Grava a página de um endereço ("/en/privacy/" vira site/en/privacy/index.html)."""
+    pasta = SITE / caminho.strip("/")
+    pasta.mkdir(parents=True, exist_ok=True)
+    (pasta / "index.html").write_text(texto, encoding="utf-8")
+
+
 def main():
-    for pasta in ("en", "es", "privacidade"):
-        (SITE / pasta).mkdir(parents=True, exist_ok=True)
+    for idioma, t in T.items():
+        escrever(t["base"], pagina(idioma))
+        escrever(t["caminho_priv"], privacidade(idioma))
     (SITE / "style.css").write_text(CSS.strip() + "\n", encoding="utf-8")
-    (SITE / "index.html").write_text(pagina("pt"), encoding="utf-8")
-    (SITE / "en" / "index.html").write_text(pagina("en"), encoding="utf-8")
-    (SITE / "es" / "index.html").write_text(pagina("es"), encoding="utf-8")
-    (SITE / "privacidade" / "index.html").write_text(privacidade(), encoding="utf-8")
-    (SITE / "CNAME").write_text(DOMINIO + "\n", encoding="utf-8")
-    (SITE / ".nojekyll").write_text("", encoding="utf-8")
     (SITE / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: https://{DOMINIO}/sitemap.xml\n", encoding="utf-8")
-    urls = "".join(f"<url><loc>https://{DOMINIO}{c}</loc></url>" for c in ("/", "/en/", "/es/", "/privacidade/"))
+    urls = "".join(f"<url><loc>https://{DOMINIO}{t[chave]}</loc></url>" for chave in ("base", "caminho_priv") for t in T.values())
     (SITE / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n', encoding="utf-8")
     print("site/ gerado")
 

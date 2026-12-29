@@ -15,6 +15,7 @@ def inline(s):
     s = re.sub(r"`(.+?)`", r"<code>\1</code>", s)
     s = re.sub(r"\[(.+?)\]\((https?://[^)]+)\)", r'<a href="\2" rel="noopener">\1</a>', s)
     s = re.sub(r"&lt;(https?://[^&]+)&gt;", r'<a href="\1" rel="noopener">\1</a>', s)
+    s = re.sub(r"&lt;([\w.+-]+@[\w.-]+)&gt;", r'<a href="mailto:\1">\1</a>', s)
     return s.replace("*", "")
 
 

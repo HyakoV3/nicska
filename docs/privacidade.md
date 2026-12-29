@@ -1,6 +1,6 @@
 # Política de privacidade do Nicska
 
-*Última atualização: 2026-11-24. / English summary at the end.*
+*Última atualização: 2026-12-29.*
 
 O Nicska é um aplicativo gratuito e de código aberto (MIT) de cronômetro de tiro esportivo (shot timer). Esta política diz o que ele faz com os seus dados: **quase nada sai do seu aparelho**.
 
@@ -16,7 +16,9 @@ O Nicska é um aplicativo gratuito e de código aberto (MIT) de cronômetro de t
 
 ## Permissões
 - **Microfone** (`RECORD_AUDIO`): ouvir o apito e os disparos durante a tentativa; o serviço em primeiro plano mantém a escuta com a tela bloqueada e mostra uma notificação enquanto isso.
+- **Serviço em primeiro plano** (`FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MICROPHONE` e `FOREGROUND_SERVICE_MEDIA_PLAYBACK`): continuar escutando e tocar o apito com o app em segundo plano ou a tela bloqueada.
 - **Câmera** (`CAMERA`): só no modo "Áudio + vídeo", quando você toca em Standby.
+- **Notificações** (`POST_NOTIFICATIONS`): mostrar a notificação enquanto o cronômetro escuta. **Tela e processador acordados** (`WAKE_LOCK`) e **ajustes de áudio** (`MODIFY_AUDIO_SETTINGS`): para o apito e a escuta não falharem no meio da tentativa.
 - **Vibração** (`VIBRATE`) e **sensor de movimento** (sem permissão): avisos por vibração e o recurso opcional de iniciar batendo no celular.
 
 ## Quando algo sai do aparelho
@@ -28,8 +30,8 @@ Ao gravar áudio ou vídeo no estande, outras pessoas podem aparecer ou ser ouvi
 ## Crianças
 O app não coleta dados de ninguém. O tema (tiro esportivo) é voltado a adultos.
 
-## Contato e mudanças
-Dúvidas ou pedidos: abra uma *issue* em <https://github.com/HyakoV3/nicska/issues> (sem dados pessoais) ou use o relato privado de segurança do repositório. Mudanças nesta política aparecem neste arquivo, com a data no topo.
+## Este site
+O site nicska.app não usa cookies, anúncios nem ferramentas de análise. Como qualquer servidor, o nosso registra em log o endereço IP, a data e a página pedida, para segurança e diagnóstico.
 
----
-**English summary:** Nicska is a free, open-source (MIT) IPSC shot timer. It has no accounts, ads or analytics and does not request the INTERNET permission. Attempts, audio and optional video stay on your device; they leave only when you share or export them. Microphone is used to detect the start beep and shots, camera only in the optional video mode.
+## Contato e mudanças
+Dúvidas ou pedidos: <contato@nicska.app>. Problemas do app também podem ser relatados em <https://github.com/HyakoV3/nicska/issues> (sem dados pessoais). Mudanças nesta política aparecem nesta página, com a data no topo.
