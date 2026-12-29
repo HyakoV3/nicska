@@ -4,7 +4,7 @@ O que o GitHub já faz e o que falta para publicar. Decisões marcadas **[manten
 
 ## Google Play
 
-**Já pronto:** AAB assinado pelo `release.yml`, `targetSdk` 37, `minSdk` 24, sem `INTERNET`, ícone adaptativo e monocromático, textos em 3 idiomas, política de privacidade em <https://nicska.app/privacidade/> (fonte: [`privacidade.md`](privacidade.md), e `.en.md`/`.es.md`).
+**Já pronto:** AAB assinado pelo `release.yml`, `targetSdk` 37, `minSdk` 24, sem `INTERNET`, ícone adaptativo e monocromático, textos em 3 idiomas, política de privacidade em <https://nicska.app/privacidade/> (fonte no repositório `nicska-landingpage`).
 
 **Passo a passo (feito uma vez, no navegador):**
 1. **[mantenedor]** Conta de desenvolvedor do Google Play (taxa única de US$ 25). Contas pessoais novas precisam de **teste fechado com 12 testadores por 14 dias** antes da produção.
