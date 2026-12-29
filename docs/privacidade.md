@@ -16,6 +16,7 @@ O Nicska é um aplicativo gratuito e de código aberto (MIT) de cronômetro de t
 
 ## Permissões
 - **Microfone** (`RECORD_AUDIO`): ouvir o apito e os disparos durante a tentativa; o serviço em primeiro plano mantém a escuta com a tela bloqueada e mostra uma notificação enquanto isso.
+- **Serviço em primeiro plano** (`FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MICROPHONE` e `FOREGROUND_SERVICE_MEDIA_PLAYBACK`): continuar escutando e tocar o apito com o app em segundo plano ou a tela bloqueada.
 - **Câmera** (`CAMERA`): só no modo "Áudio + vídeo", quando você toca em Standby.
 - **Notificações** (`POST_NOTIFICATIONS`): mostrar a notificação enquanto o cronômetro escuta. **Tela e processador acordados** (`WAKE_LOCK`) e **ajustes de áudio** (`MODIFY_AUDIO_SETTINGS`): para o apito e a escuta não falharem no meio da tentativa.
 - **Vibração** (`VIBRATE`) e **sensor de movimento** (sem permissão): avisos por vibração e o recurso opcional de iniciar batendo no celular.

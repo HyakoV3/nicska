@@ -21,6 +21,8 @@ jobs:
       - name: A imagem sobe e responde
         run: |
           docker compose -f deploy/site/docker-compose.yml build
+          docker rm -f site >/dev/null 2>&1 || true
           docker run -d --name site -p 8080:80 "$(docker compose -f deploy/site/docker-compose.yml config --images)"
-          sleep 2
+          trap 'docker rm -f site >/dev/null' EXIT
+          curl -fsS -o /dev/null --retry 10 --retry-all-errors --retry-delay 1 http://127.0.0.1:8080/
           for p in / /en/ /es/ /privacidade/ /en/privacy/ /es/privacidad/ /style.css; do curl -fsS -o /dev/null "http://127.0.0.1:8080$p"; done
