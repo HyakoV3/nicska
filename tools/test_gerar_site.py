@@ -8,8 +8,8 @@ from apoio_testes import AQUI, carregar, pasta_temporaria, rodar_main
 
 gs = carregar("gerar-site.py")
 
-GERADOS = ["style.css", "index.html", "en/index.html", "es/index.html", "privacidade/index.html", "CNAME", ".nojekyll",
-           "robots.txt", "sitemap.xml"]
+GERADOS = ["style.css", "index.html", "en/index.html", "es/index.html", "privacidade/index.html", "en/privacy/index.html",
+           "es/privacidad/index.html", "robots.txt", "sitemap.xml"]
 
 
 class TesteGerarSite(unittest.TestCase):
@@ -29,7 +29,7 @@ class TesteGerarSite(unittest.TestCase):
 
     def test_markdown(self):
         md = ("# Título *com* `código`\n\n## Seção\n- item **forte**\n- [link](https://a.b/c)\n"
-              "texto <https://x.y> & <b>\n---\n   \n- fim")
+              "texto <https://x.y> <a@b.co> & <b>\n---\n   \n- fim")
         self.assertEqual(gs.md_para_html(md), "\n".join([
             "<h1>Título com <code>código</code></h1>",
             "<h2>Seção</h2>",
@@ -37,7 +37,7 @@ class TesteGerarSite(unittest.TestCase):
             "<li>item <strong>forte</strong></li>",
             '<li><a href="https://a.b/c" rel="noopener">link</a></li>',
             "</ul>",
-            '<p>texto <a href="https://x.y" rel="noopener">https://x.y</a> &amp; &lt;b&gt;</p>',
+            '<p>texto <a href="https://x.y" rel="noopener">https://x.y</a> <a href="mailto:a@b.co">a@b.co</a> &amp; &lt;b&gt;</p>',
             "<hr>",
             "<ul>",
             "<li>fim</li>",
