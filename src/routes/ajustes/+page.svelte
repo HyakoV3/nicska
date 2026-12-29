@@ -18,6 +18,7 @@
   import { usarVoltar } from "$lib/navegacao";
   import { ESTILOS, TEMAS, estilo, tema, type Estilo, type Tema } from "$lib/tema.svelte";
   import { CREDITOS, semLicenca, textoDaLicenca } from "$lib/licencas";
+  import LinksDoSite from "$lib/LinksDoSite.svelte";
   import { lerAjustes, lerAvisoIndependenteVisto, lerRegistro, salvarAjustes, salvarAvisoIndependenteVisto } from "$lib/preferencias";
 
   const t = (c: Parameters<typeof i18n.t>[0], p?: Record<string, string | number>) => i18n.t(c, p);
@@ -83,6 +84,7 @@
     <h3>{t(titulo)}</h3>
     <p>{t(texto)}</p>
   {/each}
+  <LinksDoSite />
 {/snippet}
 
 {#snippet creditos()}

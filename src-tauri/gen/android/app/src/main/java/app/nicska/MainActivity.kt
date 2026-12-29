@@ -55,6 +55,8 @@ class MainActivity : TauriActivity() {
     webView.addJavascriptInterface(PonteMemoria(this), "NkMemoria")
     // A ponte da câmera: `window.NkCamera`, só lê as características do hardware (Diagnóstico da câmera); não abre a câmera nem pede permissão.
     webView.addJavascriptInterface(PonteCamera(this), "NkCamera")
+    // A ponte dos links: `window.NkSite`, abre o site do Nicska e o e-mail de contato no app do aparelho (o Nicska não tem internet).
+    webView.addJavascriptInterface(PonteSite(this), "NkSite")
   }
 
   override fun onDestroy() {
