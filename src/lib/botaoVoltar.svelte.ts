@@ -53,11 +53,13 @@ class BotaoVoltar {
   async ligar(): Promise<() => void> {
     try {
       const { onBackButtonPress, exit } = await import("@tauri-apps/api/app");
+      // Falha ao soltar (já solto pela recusa da saída, por exemplo) não tem o que tratar.
+      const soltar = () => void ouvinte.unregister().catch(() => {});
       const ouvinte = await onBackButtonPress(({ canGoBack }) =>
         // Se o Tauri recusar a saída, solta o Voltar: o padrão do sistema fecha o app em vez de deixar a pessoa presa.
-        this.aoVoltar(canGoBack, () => void exit(0).catch(() => void ouvinte.unregister())),
+        this.aoVoltar(canGoBack, () => void exit(0).catch(soltar)),
       );
-      return () => void ouvinte.unregister();
+      return soltar;
     } catch {
       return () => {};
     }
