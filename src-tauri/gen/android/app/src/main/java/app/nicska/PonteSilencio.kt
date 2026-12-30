@@ -9,7 +9,7 @@ import android.webkit.JavascriptInterface
 class PonteSilencio(private val atividade: MainActivity) {
     init {
         // Sobrou silêncio de uma execução que morreu armada: desfaz já na abertura.
-        if (!ServicoAudio.ativo) Silencio.restaurar(atividade, recuperacao = true)
+        if (!ServicoAudio.ativo) Silencio.restaurar(atividade)
     }
 
     @JavascriptInterface
@@ -27,6 +27,9 @@ class PonteSilencio(private val atividade: MainActivity) {
         atividade.startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
         true
     } catch (e: ActivityNotFoundException) {
+        false
+    } catch (e: SecurityException) {
+        android.util.Log.w("nk", "o aparelho recusou abrir o acesso ao Não Perturbe", e)
         false
     }
 }

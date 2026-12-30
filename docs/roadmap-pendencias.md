@@ -156,3 +156,6 @@ O revisor automático estava sem créditos; a mesma revisão rodou localmente (s
 - **2026-11-24: seleção azul e realce de toque desligados na tela cheia da gravação** (e o realce de toque em todo o app), também a pedido do mantenedor.
 - **2026-11-24: botão de doação (PayPal) removido do app, a pedido do mantenedor** (seção em Ajustes, ponte `NkDoacao`/`PonteDoacao.kt`, chaves `doacao.*` e teste). "Qualquer coisa voltamos no futuro": o código está no histórico do Git antes desta data (commit `d00d82a` e anteriores) e no backup local do histórico completo.
 
+## Parar e rearmar o timer em sequência (achado na review da PR #166, 2026-12-30)
+
+- [ ] `desarmar` chama `stopService`, e o `onDestroy` só roda depois: se o Standby for tocado nesse intervalo, `PonteServico.ligar()` vê o serviço ativo e não o religa, e a sessão nova fica sem serviço em primeiro plano (e sem o silêncio). Anterior à opção de silêncio; a janela é de milissegundos.
