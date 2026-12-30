@@ -177,7 +177,7 @@ Referência pronta: `docs/handoff-novidades.md` do repositório `biblioteca-musi
 
 **Resolvido (2026-12-29):** nasce pública, junto do site que já está no ar, mesmo com as lojas em "Em breve"; começa na 0.1.0 (o histórico inteiro é curto). Só entram versões publicadas. Os itens técnicos vêm do `CHANGELOG.md`, que já é público neste repositório.
 
-**Estado:** decidido fazer (2026-12-29), com as duas camadas, pública desde já.
+**Estado:** feita (2026-12-29), em <https://nicska.app/novidades/>, com as duas camadas, pública desde já.
 
 ## I-06 — Silenciar o celular durante a gravação (2026-12-30)
 
