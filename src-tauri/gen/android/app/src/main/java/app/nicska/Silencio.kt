@@ -32,19 +32,28 @@ object Silencio {
         if (!ligado(contexto) || !permitido(contexto)) return
         val avisos = avisos(contexto)
         if (avisos.currentInterruptionFilter != NotificationManager.INTERRUPTION_FILTER_ALL) return
-        guardado(contexto).edit().putBoolean(APLICADO, true).apply()
-        avisos.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_ALARMS)
+        // A marca vem antes da chamada (se o processo morrer logo depois, a abertura seguinte desfaz) e sai se o Android recusar.
+        marcar(contexto, true)
+        if (!filtrar(avisos, NotificationManager.INTERRUPTION_FILTER_ALARMS)) marcar(contexto, false)
     }
 
-    /** O timer parou (ou o app voltou depois de morrer armado): desfaz só o que este app fez. */
+    private fun marcar(contexto: Context, aplicado: Boolean) = guardado(contexto).edit().putBoolean(APLICADO, aplicado).apply()
+
+    /** O acesso pode ser revogado entre a conferência e a chamada: a opção acessória nunca pode derrubar o serviço da escuta. */
+    private fun filtrar(avisos: NotificationManager, filtro: Int): Boolean = try {
+        avisos.setInterruptionFilter(filtro)
+        true
+    } catch (e: SecurityException) {
+        android.util.Log.w("nk", "o Android recusou mudar o Não Perturbe", e)
+        false
+    }
+
+    /** O timer parou (ou o app voltou depois de morrer armado): desfaz só o que este app fez. Sem o acesso, a marca fica para tentar depois. */
     fun restaurar(contexto: Context) {
-        if (!guardado(contexto).getBoolean(APLICADO, false)) return
-        guardado(contexto).edit().putBoolean(APLICADO, false).apply()
-        if (!permitido(contexto)) return
+        if (!guardado(contexto).getBoolean(APLICADO, false) || !permitido(contexto)) return
         val avisos = avisos(contexto)
         val proprio = Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM
-        if (proprio || avisos.currentInterruptionFilter == NotificationManager.INTERRUPTION_FILTER_ALARMS) {
-            avisos.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_ALL)
-        }
+        val desfazer = proprio || avisos.currentInterruptionFilter == NotificationManager.INTERRUPTION_FILTER_ALARMS
+        if (!desfazer || filtrar(avisos, NotificationManager.INTERRUPTION_FILTER_ALL)) marcar(contexto, false)
     }
 }
