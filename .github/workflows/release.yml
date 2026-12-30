@@ -44,8 +44,9 @@ jobs:
           cargo=$(sed -n 's/^version = "\(.*\)"/\1/p' src-tauri/Cargo.toml | head -1)
           echo "package.json=$pkg tauri.conf.json=$tauri Cargo.toml=$cargo"
           [ "$pkg" = "$tauri" ] && [ "$pkg" = "$cargo" ] || { echo "::error::as três versões precisam ser iguais"; exit 1; }
+          # O sufixo de candidata (v0.1.16-rc1) não conta: a tag tem que ser a versão dos arquivos, com ou sem ele.
           if [ "${GITHUB_REF_TYPE}" = tag ]; then
-            [ "${GITHUB_REF_NAME}" = "v$pkg" ] || { echo "::error::a tag ${GITHUB_REF_NAME} não bate com a versão v$pkg"; exit 1; }
+            [[ "${GITHUB_REF_NAME}" =~ ^v${pkg//./\\.}(-rc[0-9]+)?$ ]] || { echo "::error::a tag ${GITHUB_REF_NAME} não bate com a versão v$pkg"; exit 1; }
           fi
           echo "versao=$pkg" >> "$GITHUB_OUTPUT"
 
@@ -175,7 +176,8 @@ jobs:
   play:
     name: Play Store (faixa interna, rascunho)
     # Só roda com o segredo; o app precisa já existir no Play Console (docs/play-store.md).
-    if: github.ref_type == 'tag' && vars.ENVIAR_PLAY_STORE == 'true'
+    # Só a tag final: a candidata tem o mesmo versionCode da final e travaria o envio dela.
+    if: github.ref_type == 'tag' && !contains(github.ref_name, '-') && vars.ENVIAR_PLAY_STORE == 'true'
     needs: android
     runs-on: ubuntu-24.04
     timeout-minutes: 15
