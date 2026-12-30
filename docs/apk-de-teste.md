@@ -11,7 +11,7 @@ O APK de teste do Nicska **não leva conteúdo embutido**: o app só tem código
 ```bash
 npm install
 npm run tauri android init      # só se src-tauri/gen/android não existir
-npm run tauri android build -- --apk --target aarch64
+npm run tauri android build -- --apk --target aarch64 armv7   # armv7: aparelhos com o sistema em 32 bits (alguns Galaxy A13)
 ```
 
 O arquivo sai em `src-tauri/gen/android/app/build/outputs/apk/universal/release/`.

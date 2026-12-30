@@ -16,7 +16,7 @@ futuro, alimenta um site com ranking. Feito com **Rust + Tauri 2** e interface e
 
 ## Baixar e instalar
 
-Os APKs assinados saem em [**Releases**](../../releases) (arquivo `nicska-X.Y.Z.apk`, com `SHA256SUMS`). No Android: baixe o APK, permita a instalação de fontes desconhecidas para o navegador/gerenciador que o abriu e instale. Confira o SHA-256 se quiser. Android 7.0 (API 24) ou mais novo; hoje só arm64.
+Os APKs assinados saem em [**Releases**](../../releases) (arquivo `nicska-X.Y.Z.apk`, com `SHA256SUMS`). No Android: baixe o APK, permita a instalação de fontes desconhecidas para o navegador/gerenciador que o abriu e instale. Confira o SHA-256 se quiser. Android 7.0 (API 24) ou mais novo; arm64 e armv7.
 
 ### Vindo da 0.1.10 ou anterior: faça o backup antes
 

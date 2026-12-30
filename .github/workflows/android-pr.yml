@@ -1,6 +1,6 @@
 name: android-pr
 
-# Compila o APK de teste (arm64, chave descartável) nas PRs que mexem no Android ou no Rust do app, para o Kotlin, o Gradle, o manifesto e os plugins
+# Compila o APK de teste (arm64 e armv7, chave descartável) nas PRs que mexem no Android ou no Rust do app, para o Kotlin, o Gradle, o manifesto e os plugins
 # não quebrarem só na hora do release. Confere as permissões com o mesmo script do release. Não publica nada e nunca vê os segredos de assinatura.
 on:
   pull_request:
@@ -53,7 +53,7 @@ jobs:
           export PATH="$HOME/.cargo/bin:$PATH"
           echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
           rustup show active-toolchain
-          rustup target add aarch64-linux-android
+          rustup target add aarch64-linux-android armv7-linux-androideabi
 
       - name: SDK e NDK do Android
         # Os runners hospedados já trazem o ANDROID_HOME; os locais do nicska não: o SDK fica em ~/Android/Sdk.
@@ -69,13 +69,13 @@ jobs:
       - name: Chave descartável (só para o APK instalar)
         run: keytool -genkeypair -keystore "$RUNNER_TEMP/assinatura.jks" -storepass teste-descartavel -keypass teste-descartavel -alias teste -keyalg RSA -keysize 2048 -validity 3 -dname "CN=Nicska teste" > /dev/null
 
-      - name: Compilar o APK (arm64)
+      - name: Compilar o APK (arm64 e armv7)
         env:
           NICSKA_KEYSTORE: ${{ runner.temp }}/assinatura.jks
           NICSKA_KEYSTORE_PASSWORD: teste-descartavel
           NICSKA_KEY_ALIAS: teste
           NICSKA_KEY_PASSWORD: teste-descartavel
-        run: npm run tauri -- android build --apk --target aarch64 --ci
+        run: npm run tauri -- android build --apk --target aarch64 armv7 --ci
 
       - name: Conferir as permissões
         run: |

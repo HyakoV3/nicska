@@ -41,5 +41,5 @@ Hoje é `app.nicska` (`tauri.conf.json`, `build.gradle.kts`, pacote Kotlin e tes
 
 ## Limites conhecidos
 
-- Só **arm64** (`aarch64`); aparelhos de 32 bits e emuladores x86 não instalam. Dá para acrescentar `--target armv7` (e o alvo do Rust) quando fizer falta.
+- **arm64 e armv7** (`--target aarch64 armv7`), a partir da 0.1.16: o armv7 existe porque alguns aparelhos de 64 bits rodam o sistema em 32 bits (como alguns Galaxy A13), que apareciam como não compatíveis no Play. Emuladores x86 não instalam o APK do release.
 - O APK de release usa a chave de envio; o de teste usa uma chave descartável, **não serve para a loja nem para atualizar um APK de release já instalado**.
