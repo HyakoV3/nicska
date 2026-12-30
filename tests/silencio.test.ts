@@ -4,13 +4,14 @@ import { escolherSilencio, estadoDoSilencio, pedirAcessoAoSilencio } from "../sr
 const ponte = (permitido: boolean) => ({ ligado: vi.fn(() => false), definir: vi.fn(), permitido: vi.fn(() => permitido), pedirAcesso: vi.fn(() => true) });
 
 describe("silêncio com o timer armado", () => {
-  afterEach(() => vi.unstubAllGlobals());
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
   it("não existe fora do Android", () => {
     expect(estadoDoSilencio()).toBeNull();
-    expect(() => {
-      escolherSilencio(true);
-      pedirAcessoAoSilencio();
-    }).not.toThrow();
+    expect(escolherSilencio(true)).toBe(true);
+    expect(pedirAcessoAoSilencio()).toBe(true);
   });
   it("esconde a opção se a ponte falhar", () => {
     vi.spyOn(console, "warn").mockImplementation(() => {});

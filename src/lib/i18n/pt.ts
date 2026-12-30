@@ -251,7 +251,7 @@ export const pt = {
   "timer.silenciar_ajuda": "Do Standby até o fim da escuta, o app liga o Não Perturbe em \"somente alarmes\": ligações e notificações ficam mudas e não entram na gravação; o apito e a voz continuam tocando. Ao parar, o celular volta como estava. Se o Não Perturbe já estava ligado, o app não mexe nele. Precisa do acesso a Não Perturbe, concedido nos ajustes do Android.",
   "timer.silenciar_sem_acesso": "Falta o acesso a Não Perturbe: sem ele o celular não é silenciado.",
   "timer.silenciar_permitir": "Permitir nos ajustes do Android",
-  "timer.silenciar_sem_tela": "Este aparelho não tem a tela para permitir o acesso a Não Perturbe.",
+  "timer.silenciar_sem_tela": "Não deu para abrir a permissão de Não Perturbe neste aparelho.",
   "diag.titulo": "Diagnóstico da última escuta",
   "diag.taxa": "Taxa de amostragem: {hz} Hz",
   "diag.filtros_ok": "Filtros do microfone desligados (eco, ruído e ganho automático): sim",

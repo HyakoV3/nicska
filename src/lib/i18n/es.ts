@@ -251,7 +251,7 @@ export const es: Dicionario = {
   "timer.silenciar_ajuda": "Desde Standby hasta el fin de la escucha, la app activa No molestar en \"solo alarmas\": las llamadas y notificaciones quedan en silencio y no entran en la grabación; el pitido y la voz siguen sonando. Al parar, el teléfono vuelve a como estaba. Si No molestar ya estaba activado, la app no lo toca. Necesita el acceso a No molestar, concedido en los ajustes de Android.",
   "timer.silenciar_sem_acesso": "Falta el acceso a No molestar: sin él el teléfono no se silencia.",
   "timer.silenciar_permitir": "Permitir en los ajustes de Android",
-  "timer.silenciar_sem_tela": "Este aparato no tiene la pantalla para permitir el acceso a No molestar.",
+  "timer.silenciar_sem_tela": "No se pudo abrir el permiso de No molestar en este aparato.",
   "diag.titulo": "Diagnóstico de la última escucha",
   "diag.taxa": "Frecuencia de muestreo: {hz} Hz",
   "diag.filtros_ok": "Filtros del micrófono apagados (eco, ruido y ganancia automática): sí",
