@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onDestroy } from "svelte";
   import { Apito } from "./apito";
+  import { timerEmUso } from "./botaoVoltar.svelte";
   import Cartao from "./Cartao.svelte";
   import ControleNumerico from "./ControleNumerico.svelte";
   import LinhaComInfo from "./LinhaComInfo.svelte";
@@ -62,6 +63,11 @@
     prefs = { ...prefs, [k]: v };
     salvarPar($state.snapshot(prefs));
   }
+  // O Voltar do Android não fecha o app no meio do Standby, da escuta (`ocupado`) ou do par time. Este cartão fica montado junto do Timer.
+  $effect(() => {
+    timerEmUso.agora = ocupado || rodando;
+    return () => void (timerEmUso.agora = false);
+  });
   // Sair da aba ou esconder o app para o treino: ninguém deve ouvir um apito que não espera.
   $effect(() => {
     if (!ativa && rodando) par.parar();

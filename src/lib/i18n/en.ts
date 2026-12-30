@@ -225,6 +225,8 @@ export const en: Dicionario = {
   "timer.cancelar": "Cancel",
   "timer.parar": "Stop",
   "timer.fechar": "Close",
+  "voltar.sair_aviso": "Press back again to exit",
+  "voltar.pare_antes": "Stop the timer before leaving",
   "timer.batidas": "Start by tapping the phone",
   "timer.batidas_0": "Off",
   "timer.batidas_2": "2 taps",
