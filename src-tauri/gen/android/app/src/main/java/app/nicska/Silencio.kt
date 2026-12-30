@@ -19,8 +19,6 @@ object Silencio {
 
     private fun guardado(contexto: Context) = contexto.getSharedPreferences(ARQUIVO, Context.MODE_PRIVATE)
 
-    private fun avisos(contexto: Context) = contexto.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-
     fun ligado(contexto: Context): Boolean = guardado(contexto).getBoolean(LIGADO, false)
 
     fun definir(contexto: Context, ligar: Boolean) = guardado(contexto).edit().putBoolean(LIGADO, ligar).apply()
@@ -48,6 +46,8 @@ object Silencio {
         if (!desfazer || filtrar(avisos, NotificationManager.INTERRUPTION_FILTER_ALL)) marcar(contexto, false)
     }
 }
+
+private fun avisos(contexto: Context) = contexto.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
 /** O acesso pode ser revogado entre a conferência e a chamada: a opção acessória nunca pode derrubar o serviço da escuta. */
 private fun filtrar(avisos: NotificationManager, filtro: Int): Boolean = try {
