@@ -1,11 +1,16 @@
 name: Code Review
 on:
   pull_request:
-    types: [opened, ready_for_review, reopened]
+    # synchronize: cada push na PR é revisado de novo (antes as correções empurradas depois ficavam sem revisão)
+    types: [opened, ready_for_review, reopened, synchronize]
 jobs:
   review:
     # O Dependabot não enxerga os secrets normais (só os do escopo Dependabot), então a revisão falhava sem poder rodar.
-    if: github.actor != 'dependabot[bot]'
+    if: github.actor != 'dependabot[bot]' && github.event.pull_request.draft == false
+    # um push novo cancela a revisão anterior da mesma PR
+    concurrency:
+      group: code-review-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
     runs-on: claude-review  # runners locais dedicados (nicska-7 e -8); sem fallback hospedado de propósito
     timeout-minutes: 20
     env:
