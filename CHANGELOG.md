@@ -1,5 +1,34 @@
 # Changelog
 
+## [0.1.16] (2026-12-30)
+
+### Mudanças
+
+#### Novidades
+
+* silenciar o celular enquanto o timer está armado (#166)
+
+#### Correções
+
+* inclui o armv7 no APK e no AAB (#165)
+
+#### Automação
+
+* o Vandame revisa de novo a cada push na PR (#167)
+
+<!-- tezcat: nicska v0.1.16 | Svelte 5 · SvelteKit -->
+
+### 🔬 Code Quality
+
+* ✅ **SRP** (Single Responsibility Principle).
+* ✅ **OCP** (Open/Closed Principle).
+* ✅ **LSP** (Liskov Substitution Principle).
+* ✅ **ISP** (Interface Segregation Principle).
+* ✅ **DIP** (Dependency Inversion Principle).
+* ✅ **Clean Code** (tamanho, nesting, parâmetros).
+
+* 🟢 Score médio **99.9/100** — 688/688 classe(s) aprovada(s).
+
 ## [0.1.15] (2026-12-29)
 
 ### Mudanças
