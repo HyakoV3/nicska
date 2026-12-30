@@ -17,6 +17,13 @@ describe("silêncio com o timer armado", () => {
     vi.stubGlobal("NkSilencio", { ...ponte(true), ligado: () => { throw new Error("falhou"); } });
     expect(estadoDoSilencio()).toBeNull();
   });
+  it("não deixa o erro da ponte subir ao escolher nem ao pedir o acesso", () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const quebra = () => { throw new Error("falhou"); };
+    vi.stubGlobal("NkSilencio", { ...ponte(false), definir: quebra, pedirAcesso: quebra });
+    expect(escolherSilencio(true)).toBe(false);
+    expect(pedirAcessoAoSilencio()).toBe(false);
+  });
   it("lê o estado da ponte", () => {
     vi.stubGlobal("NkSilencio", ponte(true));
     expect(estadoDoSilencio()).toEqual({ ligado: false, permitido: true });

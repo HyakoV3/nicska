@@ -24,15 +24,29 @@ export function estadoDoSilencio(): EstadoDoSilencio | null {
   return p ? ler(p) : null;
 }
 
-/** Guarda a escolha; ao ligar sem o acesso do Android, abre a tela onde ele é concedido. Falso: o aparelho não tem essa tela. */
-export function escolherSilencio(ligar: boolean): boolean {
-  const p = ponte();
-  if (!p) return true;
+function guardarEPedir(p: Ponte, ligar: boolean): boolean {
   p.definir(ligar);
   return !ligar || p.permitido() || p.pedirAcesso();
 }
 
-/** Falso: o aparelho não tem a tela onde o acesso é concedido. */
+/** A opção é acessória: se a ponte falhar, registra e devolve falso, sem deixar o erro subir para a tela. */
+function semFalhar(chamada: () => boolean): boolean {
+  try {
+    return chamada();
+  } catch (e) {
+    console.warn("silencio: a ponte falhou", e);
+    return false;
+  }
+}
+
+/** Guarda a escolha; ao ligar sem o acesso do Android, abre a tela onde ele é concedido. Falso: não deu para abrir essa tela. */
+export function escolherSilencio(ligar: boolean): boolean {
+  const p = ponte();
+  return p ? semFalhar(() => guardarEPedir(p, ligar)) : true;
+}
+
+/** Falso: não deu para abrir a tela onde o acesso é concedido. */
 export function pedirAcessoAoSilencio(): boolean {
-  return ponte()?.pedirAcesso() ?? true;
+  const p = ponte();
+  return p ? semFalhar(() => p.pedirAcesso()) : true;
 }
