@@ -39,15 +39,6 @@ object Silencio {
 
     private fun marcar(contexto: Context, aplicado: Boolean) = guardado(contexto).edit().putBoolean(APLICADO, aplicado).apply()
 
-    /** O acesso pode ser revogado entre a conferência e a chamada: a opção acessória nunca pode derrubar o serviço da escuta. */
-    private fun filtrar(avisos: NotificationManager, filtro: Int): Boolean = try {
-        avisos.setInterruptionFilter(filtro)
-        true
-    } catch (e: SecurityException) {
-        android.util.Log.w("nk", "o Android recusou mudar o Não Perturbe", e)
-        false
-    }
-
     /** O timer parou (ou o app voltou depois de morrer armado): desfaz só o que este app fez. Sem o acesso, a marca fica para tentar depois. */
     fun restaurar(contexto: Context) {
         if (!guardado(contexto).getBoolean(APLICADO, false) || !permitido(contexto)) return
@@ -56,4 +47,13 @@ object Silencio {
         val desfazer = proprio || avisos.currentInterruptionFilter == NotificationManager.INTERRUPTION_FILTER_ALARMS
         if (!desfazer || filtrar(avisos, NotificationManager.INTERRUPTION_FILTER_ALL)) marcar(contexto, false)
     }
+}
+
+/** O acesso pode ser revogado entre a conferência e a chamada: a opção acessória nunca pode derrubar o serviço da escuta. */
+private fun filtrar(avisos: NotificationManager, filtro: Int): Boolean = try {
+    avisos.setInterruptionFilter(filtro)
+    true
+} catch (e: SecurityException) {
+    android.util.Log.w("nk", "o Android recusou mudar o Não Perturbe", e)
+    false
 }
