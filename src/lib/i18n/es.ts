@@ -225,6 +225,8 @@ export const es: Dicionario = {
   "timer.cancelar": "Cancelar",
   "timer.parar": "Detener",
   "timer.fechar": "Cerrar",
+  "voltar.sair_aviso": "Pulsa atrás otra vez para salir",
+  "voltar.pare_antes": "Detén el timer antes de salir",
   "timer.batidas": "Iniciar con golpes en el celular",
   "timer.batidas_0": "Apagado",
   "timer.batidas_2": "2 golpes",

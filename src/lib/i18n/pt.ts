@@ -225,6 +225,8 @@ export const pt = {
   "timer.cancelar": "Cancelar",
   "timer.parar": "Parar",
   "timer.fechar": "Fechar",
+  "voltar.sair_aviso": "Toque em voltar de novo para sair",
+  "voltar.pare_antes": "Pare o timer antes de sair",
   "timer.batidas": "Iniciar com batidas no celular",
   "timer.batidas_0": "Desligado",
   "timer.batidas_2": "2 batidas",

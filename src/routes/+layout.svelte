@@ -4,8 +4,16 @@
   import { i18n } from "$lib/i18n/index.svelte";
   import { CONSULTA_ESCURO, aplicarEstilo, aplicarTema, estilo, tema } from "$lib/tema.svelte";
   import { sincronizarBarras } from "$lib/barras";
+  import AvisoDoVoltar from "$lib/AvisoDoVoltar.svelte";
+  import { botaoVoltar } from "$lib/botaoVoltar.svelte";
 
   let { children } = $props();
+
+  // O Voltar do Android: volta um passo; na tela inicial, dois toques para sair.
+  $effect(() => {
+    const ligado = botaoVoltar.ligar();
+    return () => void ligado.then((desligar) => desligar());
+  });
 
   // Mantém o atributo lang do documento em sintonia com o idioma escolhido.
   $effect(() => {
@@ -34,6 +42,7 @@
 </script>
 
 {@render children()}
+<AvisoDoVoltar />
 
 <style>
     /* Sem zoom de pinça em todo o app (decisão do mantenedor, 2026-11-24, ver docs/roadmap-pendencias.md). A rolagem continua; o tamanho da fonte do sistema também. */
