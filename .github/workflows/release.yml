@@ -61,7 +61,7 @@ jobs:
       - name: Rust (versão do rust-toolchain.toml) e alvo do Android
         run: |
           rustup show active-toolchain
-          rustup target add aarch64-linux-android
+          rustup target add aarch64-linux-android armv7-linux-androideabi
 
       - name: SDK e NDK do Android
         run: |
@@ -103,14 +103,14 @@ jobs:
 
       - name: Árvore limpa antes de compilar o APK (o commit do build não pode sair com "+")
         run: tools/conferir-arvore-limpa.sh
-      - name: Compilar o APK (arm64)
-        run: npm run tauri -- android build --apk --target aarch64 --ci
+      - name: Compilar o APK (arm64 e armv7)
+        run: npm run tauri -- android build --apk --target aarch64 armv7 --ci
       - name: Árvore limpa antes de compilar o AAB (o APK acima não pode ter sujado nada versionado)
         if: github.ref_type == 'tag'
         run: tools/conferir-arvore-limpa.sh
-      - name: Compilar o AAB (arm64)
+      - name: Compilar o AAB (arm64 e armv7)
         if: github.ref_type == 'tag'
-        run: npm run tauri -- android build --aab --target aarch64 --ci
+        run: npm run tauri -- android build --aab --target aarch64 armv7 --ci
 
       - name: Reunir, conferir e somar (SHA-256)
         run: |
@@ -122,6 +122,13 @@ jobs:
           aab=$(find src-tauri/gen/android/app/build/outputs/bundle -name '*.aab' | head -1 || true)
           [ -n "$aab" ] && cp "$aab" "saida/nicska-$v.aab"
           apksigner verify --verbose --print-certs "saida/nicska-$v.apk"
+          # arm64 e armv7 (aparelhos com o sistema em 32 bits, como alguns Galaxy A13). Sem as duas, o Play filtra esses aparelhos e o build não acusa nada.
+          for arquivo in "saida/nicska-$v.apk" "saida/nicska-$v.aab"; do
+            [ -f "$arquivo" ] || continue
+            for abi in arm64-v8a armeabi-v7a; do
+              unzip -l "$arquivo" | grep "lib/$abi/" > /dev/null || { echo "::error::$arquivo não traz o código nativo de $abi"; exit 1; }
+            done
+          done
           # as permissões (sem INTERNET, só as da lista): o mesmo script da android-pr.yml
           tools/conferir-permissoes-apk.sh "saida/nicska-$v.apk"
           (cd saida && sha256sum * > SHA256SUMS && cat SHA256SUMS)
