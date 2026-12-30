@@ -1,5 +1,43 @@
 # Changelog
 
+## [0.1.15] (2026-12-29)
+
+### Mudanças
+
+#### Novidades
+
+* links para nicska.app, política de privacidade e contato (#162)
+* nicska.app com política de privacidade e telas do app (#160)
+* meta de tempo e de hit factor (#159)
+* calibrar a sensibilidade pelo número de tiros (#158)
+* par time de treino, sem microfone (#157)
+* ajuda longa vira uma linha com ícone de informação (#156)
+
+#### Correções
+
+* recusa o vídeo com os tempos que saiu cortado (#155)
+
+#### Documentação
+
+* ideia I-05, página Novidades no site (#163)
+
+#### Manutenção
+
+* o site mudou para o repositório nicska-landingpage (#161)
+
+<!-- tezcat: nicska v0.1.15 | Svelte 5 · SvelteKit -->
+
+### 🔬 Code Quality
+
+* ✅ **SRP** (Single Responsibility Principle).
+* ✅ **OCP** (Open/Closed Principle).
+* ✅ **LSP** (Liskov Substitution Principle).
+* ✅ **ISP** (Interface Segregation Principle).
+* ✅ **DIP** (Dependency Inversion Principle).
+* ✅ **Clean Code** (tamanho, nesting, parâmetros).
+
+* 🟢 Score médio **99.9/100** — 682/682 classe(s) aprovada(s).
+
 ## [0.1.14] (2026-12-26)
 
 ### Mudanças
