@@ -16,6 +16,14 @@ O que o GitHub já faz e o que falta para publicar. Decisões marcadas **[manten
 
 **Pontos de atenção:** o app lida com **disparos de arma de fogo (tiro esportivo)**. A política do Google permite apps de esporte e treino; evite imagens de arma apontada e descrições que sugiram violência. Deixe claro na ficha que é **não oficial** e não substitui o cronômetro de um Range Officer. A voz embutida do Standby ainda tem a licença a confirmar (ver [`licencas-de-terceiros.md`](licencas-de-terceiros.md)).
 
+### Vídeo do serviço em primeiro plano
+<https://www.youtube.com/shorts/bPgLq4kFMiY> (2026-12-30): o mesmo link vai nos campos de `MEDIA_PLAYBACK` e `MICROPHONE` da declaração no Play Console.
+
+### Países da faixa (55)
+A mesma seleção do Biblioteca Musical (2026-12-18): países de língua portuguesa, espanhola e inglesa. No console, os nomes com inicial acentuada (África do Sul, Índia) ficam no fim da lista; "Estados Unidos" já inclui Porto Rico; "Resto do mundo" fica desmarcado.
+
+África do Sul, Angola, Antígua e Barbuda, Argentina, Austrália, Bahamas, Belize, Bermudas, Bolívia, Botsuana, Brasil, Cabo Verde, Canadá, Chile, Colômbia, Costa Rica, El Salvador, Equador, Espanha, Estados Unidos, Filipinas, Gana, Guatemala, Honduras, Ilhas Cayman, Índia, Irlanda, Jamaica, Japão, Malta, Maurício, México, Moçambique, Namíbia, Nicarágua, Nigéria, Nova Zelândia, Panamá, Paraguai, Peru, Portugal, Quênia, Reino Unido, República Dominicana, Santa Lúcia, São Cristóvão e Névis, Serra Leoa, Singapura, Tanzânia, Trinidad e Tobago, Uganda, Uruguai, Venezuela, Zâmbia, Zimbábue.
+
 ## Apple App Store (depois)
 
 O Tauri 2 compila para iOS (`npm run tauri ios init` gera o projeto Xcode; hoje só há ícones em `src-tauri/icons/ios`). Falta, nesta ordem:
