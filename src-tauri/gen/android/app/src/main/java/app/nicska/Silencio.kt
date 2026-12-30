@@ -15,7 +15,10 @@ import android.os.Build
 object Silencio {
     private const val ARQUIVO = "silencio"
     private const val LIGADO = "ligado"
-    private const val APLICADO = "aplicado"
+    private const val APLICADO_EM = "aplicado_em"
+
+    /** Antes do Android 15 o filtro é global: uma marca mais velha que isto já não diz que o silêncio ligado é o deste app. */
+    private const val VALIDADE_MS = 2 * 60 * 60 * 1000L
 
     private fun guardado(contexto: Context) = contexto.getSharedPreferences(ARQUIVO, Context.MODE_PRIVATE)
 
@@ -35,14 +38,17 @@ object Silencio {
         if (!filtrar(avisos, NotificationManager.INTERRUPTION_FILTER_ALARMS)) marcar(contexto, false)
     }
 
-    private fun marcar(contexto: Context, aplicado: Boolean) = guardado(contexto).edit().putBoolean(APLICADO, aplicado).apply()
+    /** `commit`, não `apply`: a marca tem de estar em disco antes de o filtro mudar, ou um processo morto no meio a perde. */
+    private fun marcar(contexto: Context, aplicado: Boolean) = guardado(contexto).edit().putLong(APLICADO_EM, if (aplicado) System.currentTimeMillis() else 0L).commit()
 
     /** O timer parou (ou o app voltou depois de morrer armado): desfaz só o que este app fez. Sem o acesso, a marca fica para tentar depois. */
     fun restaurar(contexto: Context) {
-        if (!guardado(contexto).getBoolean(APLICADO, false) || !permitido(contexto)) return
+        val aplicadoEm = guardado(contexto).getLong(APLICADO_EM, 0L)
+        if (aplicadoEm == 0L || !permitido(contexto)) return
         val avisos = avisos(contexto)
         val proprio = Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM
-        val desfazer = proprio || avisos.currentInterruptionFilter == NotificationManager.INTERRUPTION_FILTER_ALARMS
+        val recente = System.currentTimeMillis() - aplicadoEm < VALIDADE_MS
+        val desfazer = proprio || (recente && avisos.currentInterruptionFilter == NotificationManager.INTERRUPTION_FILTER_ALARMS)
         if (!desfazer || filtrar(avisos, NotificationManager.INTERRUPTION_FILTER_ALL)) marcar(contexto, false)
     }
 }

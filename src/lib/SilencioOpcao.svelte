@@ -6,9 +6,10 @@
   // "Silenciar o celular enquanto o timer está armado": só no Android, onde a ponte existe. O acesso é concedido fora do app, então o estado é relido na volta.
   let { ocupado }: { ocupado: boolean } = $props();
   let estado = $state(estadoDoSilencio());
+  let semTela = $state(false);
   const reler = () => (estado = estadoDoSilencio());
   function escolher(ligar: boolean) {
-    escolherSilencio(ligar);
+    semTela = !escolherSilencio(ligar);
     reler();
   }
 </script>
@@ -21,7 +22,8 @@
   <LinhaComInfo curto={i18n.t("timer.silenciar_ajuda_curto")} completo={i18n.t("timer.silenciar_ajuda")} id="ajuda-timer-silenciar" />
   {#if estado.ligado && !estado.permitido}
     <p class="meta" role="alert">{i18n.t("timer.silenciar_sem_acesso")}</p>
-    <button type="button" class="botao" onclick={pedirAcessoAoSilencio}>{i18n.t("timer.silenciar_permitir")}</button>
+    <button type="button" class="botao" disabled={ocupado} onclick={() => (semTela = !pedirAcessoAoSilencio())}>{i18n.t("timer.silenciar_permitir")}</button>
+    {#if semTela}<p class="meta" role="alert">{i18n.t("timer.silenciar_sem_tela")}</p>{/if}
   {/if}
 {/if}
 

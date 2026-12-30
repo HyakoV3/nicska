@@ -13,14 +13,15 @@ export function estadoDoSilencio(): EstadoDoSilencio | null {
   return p ? { ligado: p.ligado(), permitido: p.permitido() } : null;
 }
 
-/** Guarda a escolha; ao ligar sem o acesso do Android, abre a tela onde ele é concedido. */
-export function escolherSilencio(ligar: boolean): void {
+/** Guarda a escolha; ao ligar sem o acesso do Android, abre a tela onde ele é concedido. Falso: o aparelho não tem essa tela. */
+export function escolherSilencio(ligar: boolean): boolean {
   const p = ponte();
-  if (!p) return;
+  if (!p) return true;
   p.definir(ligar);
-  if (ligar && !p.permitido()) p.pedirAcesso();
+  return !ligar || p.permitido() || p.pedirAcesso();
 }
 
-export function pedirAcessoAoSilencio(): void {
-  ponte()?.pedirAcesso();
+/** Falso: o aparelho não tem a tela onde o acesso é concedido. */
+export function pedirAcessoAoSilencio(): boolean {
+  return ponte()?.pedirAcesso() ?? true;
 }

@@ -16,6 +16,12 @@ describe("silêncio com o timer armado", () => {
     vi.stubGlobal("NkSilencio", ponte(true));
     expect(estadoDoSilencio()).toEqual({ ligado: false, permitido: true });
   });
+  it("avisa quando o aparelho não tem a tela de acesso", () => {
+    vi.stubGlobal("NkSilencio", { ...ponte(false), pedirAcesso: () => false });
+    expect(escolherSilencio(true)).toBe(false);
+    expect(pedirAcessoAoSilencio()).toBe(false);
+    expect(escolherSilencio(false)).toBe(true);
+  });
   it("só pede o acesso ao ligar sem ele", () => {
     const semAcesso = ponte(false);
     vi.stubGlobal("NkSilencio", semAcesso);

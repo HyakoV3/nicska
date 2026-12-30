@@ -251,6 +251,7 @@ export const en: Dicionario = {
   "timer.silenciar_ajuda": "From Standby until listening ends, the app turns on Do Not Disturb in \"alarms only\": calls and notifications are muted and stay out of the recording; the beep and the voice still play. When it stops, the phone goes back to how it was. If Do Not Disturb was already on, the app leaves it alone. It needs Do Not Disturb access, granted in Android settings.",
   "timer.silenciar_sem_acesso": "Do Not Disturb access is missing: without it the phone is not silenced.",
   "timer.silenciar_permitir": "Allow in Android settings",
+  "timer.silenciar_sem_tela": "This device has no screen to allow Do Not Disturb access.",
   "diag.titulo": "Diagnostics of the last listening",
   "diag.taxa": "Sample rate: {hz} Hz",
   "diag.filtros_ok": "Microphone filters off (echo, noise and auto gain): yes",
