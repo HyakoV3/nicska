@@ -16,7 +16,7 @@ futuro, alimenta um site com ranking. Feito com **Rust + Tauri 2** e interface e
 
 ## Baixar e instalar
 
-Os APKs assinados saem em [**Releases**](../../releases) (arquivo `nicska-X.Y.Z.apk`, com `SHA256SUMS`). No Android: baixe o APK, permita a instalação de fontes desconhecidas para o navegador/gerenciador que o abriu e instale. Confira o SHA-256 se quiser. Android 7.0 (API 24) ou mais novo; arm64 e armv7.
+Os APKs assinados saem em [**Releases**](../../releases) (arquivo `nicska-X.Y.Z.apk`, com `SHA256SUMS`). No Android: baixe o APK, permita a instalação de fontes desconhecidas para o navegador/gerenciador que o abriu e instale. Confira o SHA-256 se quiser. Android 7.0 (API 24) ou mais novo; arm64 e armv7 (armv7 a partir da 0.1.16). Releases com sufixo `-rcN` são candidatas (pré-lançamento), para teste.
 
 ### Vindo da 0.1.10 ou anterior: faça o backup antes
 
@@ -28,7 +28,7 @@ O pacote do app mudou na 0.1.11 (`io.github.hyakov3.nicska` → `app.nicska`). O
 
 O backup comum leva só os números das tentativas, **não o áudio nem o vídeo** (as versões novas têm o **backup completo** em `.zip`, com áudio e, se quiser, vídeos; o app antigo não o gera): para guardá-los, compartilhe pelo app antigo (botões Vídeo e Áudio de cada tentativa). Da 0.1.11 em diante o pacote não muda mais e atualizar é normal.
 
-**Estado (v0.1.16):** o app funciona (timer com apito e detecção de disparos, revisão, percursos, histórico, gráficos, ranking local, JSON, voz "Standing by", batidas, vibração 3/2/1 para surdos, temas, 3 idiomas) e **grava vídeo da tentativa** (Ajustes → Registro: só áudio ou áudio + vídeo, 720p/1080p/4K, tela cheia ao gravar com o cronômetro e os disparos ao vivo; a Revisão toca o vídeo com os tempos por cima e exporta o MP4 com eles; retenção por espaço e prazo). O vídeo e o 4K ainda **não foram validados em câmera real** e o app ainda **não foi validado no estande**: trate esta versão como teste. O que falta: [`docs/roadmap-pendencias.md`](docs/roadmap-pendencias.md); as ideias: [`docs/roadmap-ideas.md`](docs/roadmap-ideas.md).
+**Estado (v0.1.16):** o app funciona (timer com apito e detecção de disparos, revisão, percursos, histórico, gráficos, ranking local, JSON, voz "Standing by", batidas, par time, metas, calibração da sensibilidade, backup completo, silenciar o celular com o timer armado, vibração 3/2/1 para surdos, temas, 3 idiomas) e **grava vídeo da tentativa** (Ajustes → Registro: só áudio ou áudio + vídeo, 720p/1080p/4K, tela cheia ao gravar com o cronômetro e os disparos ao vivo; a Revisão toca o vídeo com os tempos por cima e exporta o MP4 com eles; retenção por espaço e prazo). O vídeo e o 4K ainda **não foram validados em câmera real** e o app ainda **não foi validado no estande**: trate esta versão como teste. O que falta: [`docs/roadmap-pendencias.md`](docs/roadmap-pendencias.md); as ideias: [`docs/roadmap-ideas.md`](docs/roadmap-ideas.md).
 
 ## Como vai funcionar
 
@@ -68,7 +68,7 @@ Os testes em Rust (também rodam no CI): `cargo test --lib` em `src-tauri`. APK 
 
 ## Releases e lojas
 
-Uma tag `vX.Y.Z` roda o workflow [`release.yml`](.github/workflows/release.yml): compila o APK e o AAB assinados, confere assinatura e permissões e publica o GitHub Release. Como funciona, os segredos e o caminho para a Play Store e a App Store: [`docs/release-e-apk-no-github.md`](docs/release-e-apk-no-github.md) e [`docs/lojas.md`](docs/lojas.md). Site: <https://nicska.app>. Política de privacidade: <https://nicska.app/privacidade/>. Como contribuir: [`CONTRIBUTING.md`](CONTRIBUTING.md).
+Uma tag `vX.Y.Z` roda o workflow [`release.yml`](.github/workflows/release.yml): compila o APK e o AAB assinados, confere assinatura e permissões e publica o GitHub Release. Como funciona, os segredos e o caminho para a Play Store e a App Store: [`docs/release-e-apk-no-github.md`](docs/release-e-apk-no-github.md) e [`docs/lojas.md`](docs/lojas.md). Site: <https://nicska.app> ([novidades](https://nicska.app/novidades/)). Política de privacidade: <https://nicska.app/privacidade/>. Como contribuir: [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Licença
 

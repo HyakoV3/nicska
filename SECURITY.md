@@ -15,6 +15,7 @@ sem descrever a falha.
 - O microfone só é usado enquanto o timer está armado, e o áudio das tentativas fica só no aparelho.
 - A permissão `CAMERA` (com `uses-feature` não obrigatório) serve ao **modo Áudio + vídeo** (Ajustes → Registro): a câmera só abre quando a pessoa escolhe esse modo e toca em Standby, e o vídeo fica **só no aparelho**, fora do backup e do JSON; só sai se a pessoa tocar em Vídeo (enviar) e escolher o app. A tela escondida `/spike-video` (medição, EXPERIMENTAL) também a usa. O release continua **sem** `INTERNET`. A exportação com os tempos roda no aparelho (WebCodecs + `mp4-muxer`, MIT) e nada vai para a rede. A política de privacidade está em <https://nicska.app/privacidade/>.
 - A permissão `ACCESS_NOTIFICATION_POLICY` serve à opção **silenciar o celular enquanto o timer está armado** (desligada por padrão): só vale se a pessoa conceder o acesso ao Não Perturbe nos ajustes do Android; o app não lê notificações.
+- Os links do Sobre (site, política de privacidade, contato) abrem no navegador ou no app de e-mail do sistema; o app em si não acessa a rede.
 - Nada sai do aparelho sem a pessoa mandar (compartilhar um arquivo pela folha do sistema).
 - O JSON importado é validado em TypeScript (`src/lib/documento.ts`), com limites de tamanho e de conteúdo, antes de ser guardado. Não há validação em Rust hoje.
 

@@ -1,10 +1,10 @@
 # Nicska — o que já foi implementado (sumário)
 
-Resumo curto do que está feito, com o link para o roadmap completo de cada parte. O que **falta** está em [`../roadmap-pendencias.md`](../roadmap-pendencias.md). Data de referência: 2026-11-23. "Feito" quer dizer no código com testes (testes unitários e e2e no Chrome; a contagem atual sai de `npx vitest run`); **validação em aparelho real fica nas pendências**.
+Resumo curto do que está feito, com o link para o roadmap completo de cada parte. O que **falta** está em [`../roadmap-pendencias.md`](../roadmap-pendencias.md). Data de referência: 2026-12-30. "Feito" quer dizer no código com testes (testes unitários e e2e no Chrome; a contagem atual sai de `npx vitest run`); **validação em aparelho real fica nas pendências**.
 
 | Parte | Estado | Dados básicos | Roadmap completo |
 |---|---|---|---|
-| Etapa 0 — repositório limpo | feito (menos GitHub/CI) | base copiada do biblioteca-musical, só local | [roadmap-desenvolvimento.md](roadmap-desenvolvimento.md) (Etapa 0) |
+| Etapa 0 — repositório limpo | feito | base copiada do biblioteca-musical; repositório público no GitHub, com CI e releases | [roadmap-desenvolvimento.md](roadmap-desenvolvimento.md) (Etapa 0) |
 | Etapa 2 — motor de detecção | feito no código | Goertzel 2700 Hz, janela do apito, tempo morto, reprocessar o áudio | [seção 5](roadmap-desenvolvimento.md) |
 | Etapa 3 — timer e apito | feito | atraso 1 a 4 s, apito saturado, bipe, vibração, "STAND BY" grande | [Etapa 3](roadmap-desenvolvimento.md) |
 | Etapa 4 — resultado e revisão | feito | tempo, indicadores, linha do tempo, apagar/inserir disparos, pontuação e HF | [Etapa 4](roadmap-desenvolvimento.md) |
@@ -12,14 +12,14 @@ Resumo curto do que está feito, com o link para o roadmap completo de cada part
 | Etapa 6 — gráficos e comparação | feito | evolução, splits, distribuição, até 3 sessões | [Etapa 6](roadmap-desenvolvimento.md) |
 | Etapa 8 — exportar/importar JSON | feito | `nicska-backup/1` e `nicska/1`, dedup por id, abrir/compartilhar pelo Android | [Etapa 8](roadmap-desenvolvimento.md), [FORMATO.md](../FORMATO.md) |
 | Etapa 9 — ranking local | feito | HF se todos pontuam, senão tempo; "duvidosas"; filtro de divisão | [Etapa 9](roadmap-desenvolvimento.md), [seção 7](roadmap-desenvolvimento.md) |
-| I-01 — batidas (2 ou 3) | feito (ritmo ajustado no APK 019) | acelerômetro, até 1 s entre batidas, cancela com 1 batida, limite de 10 min | [roadmap-ideas.md](../roadmap-ideas.md) |
-| I-02 — áudio como Ogg/Opus | feito | remux WebM→Ogg sem reencodar, `audio/ogg`, aviso se cair no `.webm` | [roadmap-ideas.md](../roadmap-ideas.md) |
-| I-03 — STAND BY e voz | feito | voz Spruce seca "Standing by" embutida, vem antes do atraso; licença pendente | [roadmap-ideas.md](../roadmap-ideas.md) |
+| I-01 — batidas (2 ou 3) | feito (ritmo ajustado no APK 019) | acelerômetro, até 1 s entre batidas, cancela com 1 batida, limite de 10 min | [roadmap-ideas-feitas.md](roadmap-ideas-feitas.md) |
+| I-02 — áudio como Ogg/Opus | feito | remux WebM→Ogg sem reencodar, `audio/ogg`, aviso se cair no `.webm` | [roadmap-ideas-feitas.md](roadmap-ideas-feitas.md) |
+| I-03 — STAND BY e voz | feito | voz Spruce seca "Standing by" embutida, vem antes do atraso; licença pendente | [roadmap-ideas-feitas.md](roadmap-ideas-feitas.md) |
 | UX/UI passos 1 a 7 | feito | histórico em abas, Resultado, Timer, Dados em Ajustes, níveis de botão, matriz de larguras | [roadmap-ux-ui.md](roadmap-ux-ui.md) |
 | Temas | feito | Normal/Titânio/Telemetria × claro/escuro + Alto contraste AAA; `tools/contraste.py` | [design-tokens.md](../design-tokens.md) |
 | Ícone e fonte | feito (PNG provisório) | ícone fase 2 + monocromático; Sora (OFL) só nos dígitos grandes e "STAND BY" | [design/icone/README.md](../../design/icone/README.md), [licencas-de-terceiros.md](../licencas-de-terceiros.md) |
 | Barras do Android | feito (APK 017) | `NkTema` (`PonteTema.kt`, `src/lib/barras.ts`): ícones e cor da barra de navegação seguem o tema do app | [roadmap-ux-ui.md](roadmap-ux-ui.md) (UX-19) |
-| Ação principal fixa (APK 018) | feito | Standby/Parar/Nova tentativa acima das abas (`BarraFixa.svelte`); Salvar largo, Descartar 34%, Compartilhar 66% | [roadmap-ux-ui.md](roadmap-ux-ui.md) (3.2, 3.3) |
+| Ação principal fixa (APK 018) | feito | Standby/Parar/Nova tentativa acima das abas (`BarraFixa.svelte`); o Salvar fica na Revisão e o Descartar é a lixeira no fim da pílula de enviar (mudou depois do APK 018) | [roadmap-ux-ui.md](roadmap-ux-ui.md) (3.2, 3.3) |
 
 APKs de teste (zips numerados, 001 a 046): [`../apk-de-teste.md`](../apk-de-teste.md).
 
@@ -65,3 +65,21 @@ Feito depois da auditoria, fora das fases do plano (APK 030 a 046; zips em `apk-
 | Histórico | feito | trocar o percurso de uma tentativa salva; exportar legenda `.srt` |
 | Pequenos | feito | taxa do `devicemotion` no diagnóstico, acordeão exclusivo, trilha dos sliders, aliasing do `tanh` medido |
 
+## De 2026-11-24 às versões 0.1.x (até 2026-12-30)
+
+As versões e o que entrou em cada uma estão no [`CHANGELOG.md`](../../CHANGELOG.md). Aqui, o resumo por assunto. O que só se prova no aparelho está nas [pendências](../roadmap-pendencias.md).
+
+| Parte | Estado | Resumo |
+|---|---|---|
+| Publicação no GitHub | feito | repositório público, CI, releases assinados (APK e AAB), `tools/bump.py` e `tools/release.py` |
+| Modo leve e medição (L-01 a L-05) | feito (2026-12-08) | modo leve, prévia sem imagem (experimental, no Laboratório), memória no relatório, [`medicoes-desempenho.md`](../medicoes-desempenho.md); [texto](roadmap-ideas-feitas.md#modo-leve-e-desempenho-de-vídeo-trazido-do-bibliotecamusical-2026-12-08) |
+| Qualidade e auditorias | feito no código | Tezcat strict zerado, auditoria de vídeo (A1 a A12) e [revisão local R1 a R38](../roadmap-revisao-local.md); [itens fechados](roadmap-pendencias-concluidas.md) |
+| Nome de pacote `app.nicska` | feito (0.1.11) | o que o Play Console exige; migração pelo backup |
+| Backup completo | feito (0.1.14) | `.zip` com o áudio e, se a pessoa quiser, os vídeos ([`FORMATO.md`](../FORMATO.md)) |
+| APK de teste nas PRs | feito (0.1.14) | `android-pr.yml` compila e confere as permissões |
+| Treino | feito (0.1.15) | par time sem microfone (não usa o serviço em primeiro plano), calibrar a sensibilidade pelo número de tiros, meta de tempo e de hit factor |
+| Site e links | feito (0.1.15) | <https://nicska.app> com a política de privacidade (repositório `nicska-landingpage`); links no Sobre |
+| I-05 — página Novidades | feito (2026-12-29) | <https://nicska.app/novidades/>, em duas camadas; [texto](roadmap-ideas-feitas.md#i-05--página-novidades-no-site-trazida-do-bibliotecamusical-2026-12-29) |
+| I-06 — silenciar o celular | feito (0.1.16) | opção desligada por padrão, enquanto o timer está armado (`Silencio.kt`); validada só em emulador Android 17; [texto](roadmap-ideas-feitas.md#i-06--silenciar-o-celular-durante-a-gravação-2026-12-30) |
+| armv7 | feito (0.1.16) | APK e AAB com arm64 e armv7 |
+| Candidata de release | feito (0.1.16) | `release.yml` aceita `-rcN` e não envia candidata à Play |

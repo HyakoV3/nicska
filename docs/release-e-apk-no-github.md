@@ -4,7 +4,7 @@ O workflow [`.github/workflows/release.yml`](../.github/workflows/release.yml) g
 
 | Gatilho | O que gera | Para quê |
 |---|---|---|
-| **Tag `vX.Y.Z`** (ex.: `v0.1.0`) | APK **e AAB assinados** com a chave de envio, `SHA256SUMS`, e o **GitHub Release** com tudo anexado (tag com sufixo, como `v0.2.0-rc1`, vira pré-lançamento) | Distribuir uma versão |
+| **Tag `vX.Y.Z`** (ex.: `v0.1.0`) | APK **e AAB assinados** com a chave de envio, `SHA256SUMS`, e o **GitHub Release** com tudo anexado (tag com sufixo, como `v0.2.0-rc1`, vira pré-lançamento; a versão dos arquivos pode vir só com o sufixo `-rcN`, e candidata **não** é enviada à Play) | Distribuir uma versão |
 | **Sob demanda** (Actions → release → Run workflow) | APK de **teste** (chave descartável de 3 dias), só como artefato do job | Baixar um APK do que está na `main` ou numa branch |
 
 A cada PR ou push o `ci.yml` roda (tipos, testes, e2e, Rust, `npm audit`/`cargo audit`); o release **não** roda a cada push (leva uns 15 minutos).
