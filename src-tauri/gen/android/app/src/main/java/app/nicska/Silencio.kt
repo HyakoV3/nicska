@@ -30,9 +30,8 @@ object Silencio {
 
     /** O timer armou: silencia, se a opção está ligada, há acesso e o aparelho não estava já em Não Perturbe. */
     fun aplicar(contexto: Context) {
-        if (!ligado(contexto) || !permitido(contexto)) return
         val avisos = avisos(contexto)
-        if (avisos.currentInterruptionFilter != NotificationManager.INTERRUPTION_FILTER_ALL) return
+        if (!ligado(contexto) || !permitido(contexto) || avisos.currentInterruptionFilter != NotificationManager.INTERRUPTION_FILTER_ALL) return
         // A marca vem antes da chamada (se o processo morrer logo depois, a abertura seguinte desfaz) e sai se o Android recusar.
         if (!marcar(contexto, true)) return
         if (!filtrar(avisos, NotificationManager.INTERRUPTION_FILTER_ALARMS)) marcar(contexto, false)
