@@ -11,7 +11,7 @@ Ideias ainda não decididas ou só parcialmente feitas. Nada aqui está prometid
 | I-02 áudio Ogg/Opus | **feita** | testar WhatsApp, Business, Telegram, Signal |
 | I-03 voz "Standing by" | **feita** (voz Spruce seca); **vibração 3/2/1 feita** (2026-11-24) | licença da voz; volume com abafador; "Reload and Standing By" (padrão desligado); "voz normal" como opção (o **bipe já é opção**: `standbyBipe`; o aviso "só em treino" já existe) |
 | I-04 tempos sobre o vídeo | **feita pelo caminho do vídeo gravado** (V1 a V3: overlay + exportar "Com os tempos") | importar vídeo de fora e rodar o `detector.ts` nele; exportar `.srt`/`.ass` |
-| I-05 página "Novidades" no site | decidida (2026-12-29), em construção no `nicska-landingpage` | desenho e referência prontos no BibliotecaMusical; falta decidir se nasce pública antes do app estar nas lojas |
+| I-05 página "Novidades" no site | decidida (2026-12-29), em construção no `nicska-landingpage` | desenho e referência prontos no BibliotecaMusical; nasce pública e começa na 0.1.0 |
 | V4 quadro a quadro e comparação | aberta | WebCodecs; medir contra o detector |
 | Restos do vídeo | abertas | 4K (depende do S1); posição ajustável do overlay; tela cheia nativa do `<video>` perde o overlay; vídeos órfãos; retenção apagar o recém-salvo; trocar `mp4-muxer` por `mediabunny` (MPL-2.0, decisão sua); avatar viajar (P0b: depende de CONS-014, CSP ativa e validador de cabeçalho) |
 | Varredura "Testar apito" | aberta, só se o apito for fraco | medir aliasing do `tanh`; apito e detector já aceitam outra frequência por parâmetro, falta a preferência e a tela |
@@ -174,7 +174,7 @@ Referência pronta: `docs/handoff-novidades.md` do repositório `biblioteca-musi
 
 **Como encaixa aqui:** o site mora no repositório [`nicska-landingpage`](https://github.com/HyakoV3/nicska-landingpage), gerado por `gerar.py` (textos em `site_conteudo.py`, pt em `/`, `en/`, `es/`) e publicado pelo Dokploy a cada push na `main`. O caminho é `novidades_dados.py` (curadoria à mão), `importar_changelog.py` (lê o `CHANGELOG.md` daqui) e `novidades.py`, o link "Novidades" no topo e as três páginas no `sitemap.xml`. Atenção ao que o handoff lista: preencher o molde antes dos dados, o `## ` sem número e o `#` de PR.
 
-**Dúvidas para decidir:** (1) o app ainda não está nas lojas (`LOJAS` com `None`, botão "Em breve"): a página nasce já pública ou só junto com o lançamento? (2) começar na versão 0.1.14 ou resumir as anteriores numa linha? (3) revisar se algum item técnico expõe algo que não deve ficar público (percurso, regras de prova).
+**Resolvido (2026-12-29):** nasce pública, junto do site que já está no ar, mesmo com as lojas em "Em breve"; começa na 0.1.0 (o histórico inteiro é curto). Só entram versões publicadas. Os itens técnicos vêm do `CHANGELOG.md`, que já é público neste repositório.
 
 **Estado:** decidido fazer (2026-12-29), com as duas camadas, pública desde já.
 
