@@ -1,6 +1,6 @@
 # Medições de desempenho do vídeo
 
-Como medir se a gravação de vídeo segura os quadros, e se o modo leve ([`roadmap-ideas.md`](roadmap-ideas.md), L-01 a L-03) ajuda. Nasceu do problema do celular com bateria baixa perdendo fps ao gravar (§8b de [`roadmap-pendencias.md`](roadmap-pendencias.md)). O que importa para o Nicska é o **vídeo final** e as **estatísticas**; a imagem exibida no WebView pode piorar se isso liberar CPU.
+Como medir se a gravação de vídeo segura os quadros, e se o modo leve ([`roadmap-ideas-feitas.md`](archive/roadmap-ideas-feitas.md), L-01 a L-03) ajuda. Nasceu do problema do celular com bateria baixa perdendo fps ao gravar (§8b de [`roadmap-pendencias.md`](roadmap-pendencias.md)). O que importa para o Nicska é o **vídeo final** e as **estatísticas**; a imagem exibida no WebView pode piorar se isso liberar CPU.
 
 O método vem do `docs/medicoes-redmi-12c.md` do BibliotecaMusical (linha de base, um cenário por vez, commit anotado em cada medição), mas aqui a fonte principal é o **relatório do próprio app**, e o adb só completa o que ele não mede. Não repetir aqui os campos do relatório (ver `src/lib/video/desempenho.ts`), o spike ([`spike-video.md`](spike-video.md)) nem a história do travamento (§8b).
 

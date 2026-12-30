@@ -4,7 +4,7 @@ O APK de teste do Nicska **não leva conteúdo embutido**: o app só tem código
 
 ## Estado de validação
 
-**Último APK validado em aparelho real: nenhum desde o 009.** Os APKs 010 a 046 só foram vistos no emulador e no Chrome (o e2e roda no Chrome). O 027 é o primeiro **sem a permissão `INTERNET`** no release: abrir no aparelho é o teste que falta.
+**Nenhuma validação completa em aparelho registrada desde o APK 009.** Os APKs 010 a 046 só foram vistos no emulador e no Chrome (o e2e roda no Chrome); os relatos de uso das releases 0.1.x no aparelho estão em [`roadmap-pendencias.md`](roadmap-pendencias.md) (§8b). O 027 é o primeiro **sem a permissão `INTERNET`** no release: abrir no aparelho é o teste que falta.
 
 ## Gerar
 
@@ -23,7 +23,7 @@ cd src-tauri/gen/android
 JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 ANDROID_HOME=$HOME/Android/Sdk ./gradlew -q :app:compileArm64DebugKotlin
 ```
 
-O CI não compila o Android: esta é a única conferência do Kotlin antes do aparelho.
+Nas PRs que mexem no Android, o `android-pr.yml` também compila o APK ([`ci.md`](ci.md)).
 
 ## Assinar (obrigatório para instalar)
 
@@ -37,7 +37,7 @@ apksigner verify --print-certs nicska-teste-<commit>.apk
 
 O `verify --print-certs` mostra o certificado: o SHA-256 tem de ser o mesmo da debug keystore em todos os APKs (outro valor faz o Android recusar a atualização por cima de um APK já instalado).
 
-**É chave de DEBUG, só para teste.** A chave de **release** (publicação) é outra decisão (CONS-005, Fase 7 do [`plano-de-acao.md`](plano-de-acao.md)).
+**É chave de DEBUG, só para teste.** Os releases são assinados com a chave de envio, nos segredos do GitHub ([`release-e-apk-no-github.md`](release-e-apk-no-github.md)).
 
 ### Chave de release (publicação): procedimento
 
@@ -56,7 +56,7 @@ Guarde o `.jks` e as senhas **fora do Git** (`*.jks`, `*.keystore`, `keystore.pr
 aapt dump permissions nicska-teste-<commit>.apk
 ```
 
-O release não deve listar `android.permission.INTERNET`. Esperadas: microfone (`RECORD_AUDIO`), notificações, vibração e o serviço em primeiro plano do microfone.
+O release não deve listar `android.permission.INTERNET`. A lista permitida está em [`tools/conferir-permissoes-apk.sh`](../tools/conferir-permissoes-apk.sh) (o mesmo script do release).
 
 ## Nome do arquivo
 

@@ -3,7 +3,7 @@
 **Estado:** proposta da trilha 7D (CONS-015). `src-tauri/tauri.conf.json` continua com `"csp": null`. Uma CSP errada quebra o app (apito, escuta do microfone, gravações), então ela só entra depois de testada **no aparelho** pelo responsável.
 
 ## Por que
-A WebView expõe três pontes nativas (`NkServico`, `NkCompartilhar`, `NkTema`). Sem CSP, qualquer injeção de script futura (por exemplo uma regressão no único `{@html}`, `Icone.svelte:20`, hoje com dado interno) alcançaria as pontes. A CSP é defesa em profundidade.
+A WebView expõe pontes nativas (`NkServico`, `NkCompartilhar`, `NkTema` e outras, os arquivos `Ponte*.kt`). Sem CSP, qualquer injeção de script futura (por exemplo uma regressão no único `{@html}`, `Icone.svelte:20`, hoje com dado interno) alcançaria as pontes. A CSP é defesa em profundidade.
 
 ## O que o app usa (levantado no código)
 - Scripts do próprio pacote; um `<script>` inline em `src/app.html:8` (o Tauri acrescenta nonce/hash aos inline do build quando há CSP).

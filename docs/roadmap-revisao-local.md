@@ -1,5 +1,7 @@
 # Roadmap: revisão local das PRs #100 a #113
 
+**Estado (2026-12-30):** R1 a R38 feitos. O texto abaixo é o registro da revisão, como foi escrito.
+
 Em 2026-12-09 o revisor automático (o bot `vandame`, job "Code Review") falhava em todas as PRs de #101 a #113: o Claude encerra em menos de 1 s, com custo zero e nenhuma chamada ao modelo (provável limite de uso dos tokens do workflow; o log não traz a mensagem). Cinco revisores Sonnet rodaram **a mesma revisão localmente, só leitura**, com os critérios do workflow (divisão por zero, vazamento de recursos, erro engolido, corrida, dados externos, injeção, mudança de comportamento escondida em refatoração). Nada foi postado nas PRs.
 
 Nenhuma das 14 PRs muda comportamento de forma escondida: o detector, a escuta e a exportação seguem iguais (as refatorações têm teste de caracterização). Os achados abaixo são, em sua maioria, **problemas que já existiam** e que o código movido carregou, mais os do código novo do diagnóstico da câmera (#103). "Confirmado" = o revisor leu o código ou reproduziu; "hipótese" = plausível, sem prova.
