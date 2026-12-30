@@ -2,6 +2,7 @@
   import LinhaComInfo from "./LinhaComInfo.svelte";
   import Cartao from "./Cartao.svelte";
   import ControleNumerico from "./ControleNumerico.svelte";
+  import SilencioOpcao from "./SilencioOpcao.svelte";
   import { pedirPermissaoDeMovimento } from "./batidas";
   import { TAXA_MINIMA_BOA_HZ, taxaBaixa } from "./taxaDoSensor";
   import { i18n } from "./i18n/index.svelte";
@@ -50,6 +51,7 @@
     <LinhaComInfo curto={t("timer.aviso_ajuda_curto")} completo={t("timer.aviso_ajuda")} id="ajuda-timer-aviso-ajuda" />
     <label><input type="checkbox" checked={prefs.vibracao321} disabled={ocupado} onchange={(e) => mudarPref("vibracao321", e.currentTarget.checked)} /> <span>{t("timer.vibracao321")}</span></label>
     <LinhaComInfo curto={t("timer.vibracao321_ajuda_curto")} completo={t("timer.vibracao321_ajuda")} id="ajuda-timer-vibracao321-ajuda" />
+    <SilencioOpcao {ocupado} />
   </fieldset>
   <fieldset class="batidas" disabled={ocupado}>
     <legend>{t("timer.batidas")}</legend>

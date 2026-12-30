@@ -57,6 +57,8 @@ class MainActivity : TauriActivity() {
     webView.addJavascriptInterface(PonteCamera(this), "NkCamera")
     // A ponte dos links: `window.NkSite`, abre o site do Nicska e o e-mail de contato no app do aparelho (o Nicska não tem internet).
     webView.addJavascriptInterface(PonteSite(this), "NkSite")
+    // A ponte do silêncio: `window.NkSilencio`, a opção de silenciar o celular enquanto o timer está armado (Não Perturbe).
+    webView.addJavascriptInterface(PonteSilencio(this), "NkSilencio")
   }
 
   override fun onDestroy() {

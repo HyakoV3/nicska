@@ -1,0 +1,32 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { escolherSilencio, estadoDoSilencio, pedirAcessoAoSilencio } from "../src/lib/silencio";
+
+const ponte = (permitido: boolean) => ({ ligado: vi.fn(() => false), definir: vi.fn(), permitido: vi.fn(() => permitido), pedirAcesso: vi.fn(() => true) });
+
+describe("silêncio com o timer armado", () => {
+  afterEach(() => vi.unstubAllGlobals());
+  it("não existe fora do Android", () => {
+    expect(estadoDoSilencio()).toBeNull();
+    expect(() => {
+      escolherSilencio(true);
+      pedirAcessoAoSilencio();
+    }).not.toThrow();
+  });
+  it("lê o estado da ponte", () => {
+    vi.stubGlobal("NkSilencio", ponte(true));
+    expect(estadoDoSilencio()).toEqual({ ligado: false, permitido: true });
+  });
+  it("só pede o acesso ao ligar sem ele", () => {
+    const semAcesso = ponte(false);
+    vi.stubGlobal("NkSilencio", semAcesso);
+    escolherSilencio(false);
+    expect(semAcesso.pedirAcesso).not.toHaveBeenCalled();
+    escolherSilencio(true);
+    expect(semAcesso.definir).toHaveBeenLastCalledWith(true);
+    expect(semAcesso.pedirAcesso).toHaveBeenCalledOnce();
+    const comAcesso = ponte(true);
+    vi.stubGlobal("NkSilencio", comAcesso);
+    escolherSilencio(true);
+    expect(comAcesso.pedirAcesso).not.toHaveBeenCalled();
+  });
+});

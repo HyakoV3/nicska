@@ -1,0 +1,50 @@
+package app.nicska
+
+import android.app.NotificationManager
+import android.content.Context
+import android.os.Build
+
+/**
+ * Silêncio enquanto o timer está armado (ideia I-06): liga o Não Perturbe em "somente alarmes", que cala ligações e notificações e deixa a mídia
+ * (o apito e a voz) tocar, e devolve o aparelho como estava quando o serviço termina. Só age se a pessoa ligou a opção e concedeu o acesso.
+ * O que foi mudado fica marcado em disco: se o processo morrer armado, a abertura seguinte do app desfaz.
+ *
+ * Android 15 em diante (targetSdk 35+): o app não mexe mais no Não Perturbe global; `setInterruptionFilter` liga e desliga uma regra própria, e
+ * pedir `ALL` só desliga essa regra. Antes disso o filtro é global, então só é mudado se estava em `ALL` e só é devolvido se continua como foi deixado.
+ */
+object Silencio {
+    private const val ARQUIVO = "silencio"
+    private const val LIGADO = "ligado"
+    private const val APLICADO = "aplicado"
+
+    private fun guardado(contexto: Context) = contexto.getSharedPreferences(ARQUIVO, Context.MODE_PRIVATE)
+
+    private fun avisos(contexto: Context) = contexto.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+
+    fun ligado(contexto: Context): Boolean = guardado(contexto).getBoolean(LIGADO, false)
+
+    fun definir(contexto: Context, ligar: Boolean) = guardado(contexto).edit().putBoolean(LIGADO, ligar).apply()
+
+    fun permitido(contexto: Context): Boolean = avisos(contexto).isNotificationPolicyAccessGranted
+
+    /** O timer armou: silencia, se a opção está ligada, há acesso e o aparelho não estava já em Não Perturbe. */
+    fun aplicar(contexto: Context) {
+        if (!ligado(contexto) || !permitido(contexto)) return
+        val avisos = avisos(contexto)
+        if (avisos.currentInterruptionFilter != NotificationManager.INTERRUPTION_FILTER_ALL) return
+        guardado(contexto).edit().putBoolean(APLICADO, true).apply()
+        avisos.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_ALARMS)
+    }
+
+    /** O timer parou (ou o app voltou depois de morrer armado): desfaz só o que este app fez. */
+    fun restaurar(contexto: Context) {
+        if (!guardado(contexto).getBoolean(APLICADO, false)) return
+        guardado(contexto).edit().putBoolean(APLICADO, false).apply()
+        if (!permitido(contexto)) return
+        val avisos = avisos(contexto)
+        val proprio = Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM
+        if (proprio || avisos.currentInterruptionFilter == NotificationManager.INTERRUPTION_FILTER_ALARMS) {
+            avisos.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_ALL)
+        }
+    }
+}

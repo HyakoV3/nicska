@@ -12,6 +12,8 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
     <!-- Vibração do app (navigator.vibrate na WebView): confirmação tátil do Standby e das batidas, essencial para quem usa abafador. Sem esta permissão a WebView ignora a vibração. -->
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Opção "silenciar o celular enquanto o timer está armado": Não Perturbe. Só vale se a pessoa conceder o acesso nos ajustes do Android (Silencio.kt). -->
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
 
     <!-- SPIKE EXPERIMENTAL de vídeo (tela escondida /spike-video, docs/spike-video.md): o wry pede CAMERA em tempo de execução para getUserMedia({video}) e a NEGA se ela não estiver declarada aqui.
          Reavaliar (remover ou manter) ANTES do release. A câmera e o autofoco não são obrigatórios: sem eles o app continua instalável (e o manifesto tem leanback). -->
