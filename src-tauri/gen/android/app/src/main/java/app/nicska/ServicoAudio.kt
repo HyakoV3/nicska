@@ -64,6 +64,7 @@ class ServicoAudio : Service() {
         ativo = false
         armado = false
         cpu.soltar()
+        Silencio.restaurar(this)
         super.onDestroy()
     }
 
@@ -98,6 +99,7 @@ class ServicoAudio : Service() {
             encerrar()
         } else {
             cpu.segurar()
+            Silencio.aplicar(this)
         }
         return START_NOT_STICKY
     }

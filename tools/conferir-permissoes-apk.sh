@@ -7,6 +7,7 @@ apk="${1:?uso: conferir-permissoes-apk.sh arquivo.apk}"
 # do timer com a tela apagada; POST_NOTIFICATIONS, da notificação dele. Um plugin novo pode trazer uma permissão sem ninguém notar: qualquer uma fora desta
 # lista falha (e a lista só cresce de propósito, junto com o AndroidManifest.xml). A `<applicationId>.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` é do AndroidX.
 permitidas=(
+  android.permission.ACCESS_NOTIFICATION_POLICY
   android.permission.CAMERA
   android.permission.FOREGROUND_SERVICE
   android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK
