@@ -12,7 +12,7 @@ Seções retiradas de [`../roadmap-pendencias.md`](../roadmap-pendencias.md) em 
 
 ## 8d. Modo leve e desempenho de vídeo (do BibliotecaMusical, 2026-12-08)
 
-Detalhes e confirmação item a item em [`roadmap-ideas.md`](../roadmap-ideas.md) (L-01 a L-05). Ordem: L-04, L-01, L-02, L-03.
+Detalhes e confirmação item a item em [`roadmap-ideas-feitas.md`](roadmap-ideas-feitas.md#modo-leve-e-desempenho-de-vídeo-trazido-do-bibliotecamusical-2026-12-08) (L-01 a L-05). Ordem: L-04, L-01, L-02, L-03.
 
 - [x] [C] **L-04** (feito) escrever `docs/medicoes-desempenho.md` (cenários de vídeo; relatório do Laboratório + adb) e um item de vídeo no roteiro de campo.
 - [x] [C] **L-01** (feito) modo leve: preferência, cartão em Ajustes, preset (overlay ao vivo essencial e `taxaHz` 10), sugestão por RAM, campo no relatório, testes. Falta **[R]** medir o ganho no aparelho (cenário V4 de `medicoes-desempenho.md`).

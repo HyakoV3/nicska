@@ -1,6 +1,6 @@
 # Nicska — pendências
 
-Tudo o que ainda **não** está feito ou validado (atualizado em 2026-12-30). O que já foi feito está resumido em [`archive/roadmap-implementadas.md`](archive/roadmap-implementadas.md), com links para os roadmaps completos; as ideias em aberto, em [`roadmap-ideas.md`](roadmap-ideas.md). Ao concluir um item, mova-o para lá.
+Tudo o que ainda **não** está feito ou validado (atualizado em 2026-12-30). O que já foi feito está resumido em [`archive/roadmap-implementadas.md`](archive/roadmap-implementadas.md), com links para os roadmaps completos; as ideias em aberto, em [`roadmap-ideas.md`](roadmap-ideas.md). Ao concluir um item, mova-o para [`archive/roadmap-pendencias-concluidas.md`](archive/roadmap-pendencias-concluidas.md) e resuma-o em `archive/roadmap-implementadas.md`.
 
 Legenda: **[R]** depende do responsável (decisão, aparelho, conta) · **[C]** é com o Claude · **P1/P2/P3** prioridade.
 
