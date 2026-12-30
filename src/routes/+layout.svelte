@@ -53,6 +53,7 @@
   :global(:focus-visible) { outline: 0.1875rem solid var(--foco); outline-offset: 0.125rem; }
   /* Controles não selecionam texto nem abrem o menu de copiar no toque longo (trazido do BibliotecaMusical). Campos e textos corridos continuam selecionáveis. */
   :global(button, [role="tab"], [role="button"], summary, label, nav a, .botao) { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  :global(input, textarea, select, [contenteditable]) { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
   :global(a) { color: var(--acento); }
   /* Alto contraste (I-06): foco e bordas mais grossos e links sempre sublinhados, para nada depender só de cor. */
   :global(:root[data-tema="alto-contraste"] :focus-visible) { outline-width: 0.25rem; }
