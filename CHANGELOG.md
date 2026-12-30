@@ -1,5 +1,35 @@
 # Changelog
 
+## [0.1.17] (2026-12-30)
+
+### Mudanças
+
+#### Novidades
+
+* Voltar volta um passo e, na tela inicial, dois toques para sair (#173)
+
+#### Correções
+
+* texto de botões, abas e rótulos não é mais selecionável (#172)
+
+#### Documentação
+
+* atualiza a documentação e organiza os roadmaps (#171)
+* link do vídeo do Play e países da faixa (#170)
+
+<!-- tezcat: nicska v0.1.17 | Svelte 5 · SvelteKit -->
+
+### 🔬 Code Quality
+
+* ✅ **SRP** (Single Responsibility Principle).
+* ✅ **OCP** (Open/Closed Principle).
+* ✅ **LSP** (Liskov Substitution Principle).
+* ✅ **ISP** (Interface Segregation Principle).
+* ✅ **DIP** (Dependency Inversion Principle).
+* ✅ **Clean Code** (tamanho, nesting, parâmetros).
+
+* 🟢 Score médio **99.9/100** — 692/692 classe(s) aprovada(s).
+
 ## [0.1.16] (2026-12-30)
 
 ### Mudanças
