@@ -9,7 +9,7 @@ import android.webkit.JavascriptInterface
 class PonteSilencio(private val atividade: MainActivity) {
     init {
         // Sobrou silêncio de uma execução que morreu armada: desfaz já na abertura.
-        if (!ServicoAudio.ativo) Silencio.restaurar(atividade)
+        if (!ServicoAudio.ativo) Silencio.restaurar(atividade, recuperacao = true)
     }
 
     @JavascriptInterface

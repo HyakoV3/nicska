@@ -34,7 +34,7 @@ object Silencio {
         val avisos = avisos(contexto)
         if (avisos.currentInterruptionFilter != NotificationManager.INTERRUPTION_FILTER_ALL) return
         // A marca vem antes da chamada (se o processo morrer logo depois, a abertura seguinte desfaz) e sai se o Android recusar.
-        marcar(contexto, true)
+        if (!marcar(contexto, true)) return
         if (!filtrar(avisos, NotificationManager.INTERRUPTION_FILTER_ALARMS)) marcar(contexto, false)
     }
 
@@ -42,12 +42,13 @@ object Silencio {
     private fun marcar(contexto: Context, aplicado: Boolean) = guardado(contexto).edit().putLong(APLICADO_EM, if (aplicado) System.currentTimeMillis() else 0L).commit()
 
     /** O timer parou (ou o app voltou depois de morrer armado): desfaz só o que este app fez. Sem o acesso, a marca fica para tentar depois. */
-    fun restaurar(contexto: Context) {
+    fun restaurar(contexto: Context, recuperacao: Boolean = false) {
         val aplicadoEm = guardado(contexto).getLong(APLICADO_EM, 0L)
         if (aplicadoEm == 0L || !permitido(contexto)) return
         val avisos = avisos(contexto)
         val proprio = Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM
-        val recente = System.currentTimeMillis() - aplicadoEm < VALIDADE_MS
+        // A validade só vale na recuperação ao abrir o app: no fim normal da sessão, por longa que seja, sempre desfaz. Relógio recuado conta como vencida.
+        val recente = !recuperacao || System.currentTimeMillis() - aplicadoEm in 0L until VALIDADE_MS
         val desfazer = proprio || (recente && avisos.currentInterruptionFilter == NotificationManager.INTERRUPTION_FILTER_ALARMS)
         if (!desfazer || filtrar(avisos, NotificationManager.INTERRUPTION_FILTER_ALL)) marcar(contexto, false)
     }
